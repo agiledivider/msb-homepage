@@ -172,11 +172,13 @@ The CMS is reachable by anyone on the internet and answers on more doors than th
 
 **Implementation notes:** GraphQL off (`graphQL.disable`) and its two routes deleted. `csrf` and `cors` list only the site's origin (`src/lib/requestSecurity.ts`, from `NEXT_PUBLIC_SERVER_URL`; plus localhost in dev): Payload then ignores a login cookie sent with a foreign `Origin`, or with neither `Origin` nor a same-site `Sec-Fetch-Site`. API-key clients (MCP, scripts) are unaffected. Login cookie `Secure` on https, `SameSite=Lax` (Kanidm redirect), `tokenExpiration` 2 h stated explicitly. Tests: `tests/unit/request-security.test.ts`, `tests/integration/stale-draft-cookie.test.ts`; trap in `docs/runtime-traps.md`. `a8192c0`.
 
-### ⏳ S2.6 — Logins and AI keys can't be hammered (S)
+### ✅ S2.6 — Logins and AI keys can't be hammered (S) — 2026-11-26
 **Source:** Falk 2026-11-26 (admin hardening).
 Nothing limits how often someone can try the login, the Kanidm sign-in or the AI access (MCP) for the CMS. A stolen or guessed AI key also works forever. Repeated attempts should be slowed down, and keys should not live forever.
 
 **AC:** many failed attempts from one address within a short time are refused for a while, without locking out editors working normally; an AI key can be given an end date and stops working after it, and the CMS shows when each key was last used; an admin sees refused attempts (log or notification).
+
+**Implementation notes:** `src/lib/failureThrottle.ts` counts failures per IP and door in memory (password login/forgot/reset 10, Kanidm callback 20, MCP 10 per 15 min); past that the door answers 429 with `Retry-After` until the oldest failure ages out, and the closing failure writes one `[throttle]` warn line. Wrapped around Payload's REST GET/POST in `src/app/(payload)/api/[...slug]/route.ts` (keep when regenerating). Client IP = last `X-Forwarded-For` entry (Caddy overwrites it). MCP keys get an optional end date and a last-used stamp (`src/plugins/mcp/keyLifetime.ts`, migration `20261126_175125_mcp_key_lifetime`). Counters reset on restart and aren't shared between instances. Tests: `tests/unit/failure-throttle.test.ts`, `tests/integration/mcp.test.ts`. Checked on staging 2026-11-26: 10× 403 then 429 (Retry-After 899), forged `X-Forwarded-For` still 429, MCP works; confirmed by Falk. 2628c56.
 
 ### ⏳ S2.7 — Only signed-in Verein members can reach the CMS at all (M)
 **Source:** Falk 2026-11-26 (admin hardening).
