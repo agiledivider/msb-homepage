@@ -512,6 +512,12 @@ On an iPhone, when the page is scrolled so that a map sits under the search butt
 **AC:** on an iPhone (and at 375 px in other browsers), tapping the search button always opens the search, wherever the page is scrolled and whatever lies beneath the header (maps included); tapping the map itself still opens its link; the other header buttons behave the same.
 
 **Implementation notes:** the map card's link row has `z-20`, the same as the sticky header, and the card made no stacking context of its own, so both sat in the page's root layer; the map comes later in the page and WebKit (correctly) paints it over the header, including the OSM link's full-card tap area. Blink kept the header on top, so it never showed in Chrome. The card is now `isolate`. Test: `tests/unit/map-card-stacking.test.tsx`. Checked in Blink at 375 px (map links still work, search wins over the map) and by Falk on iPhone.
+
+### ⏳ S5.24 — Visitors see when the MakerSpace is usually open (M)
+**Source:** Falk 2026-11-26 (idea from the SpaceAPI opening-status heatmap on mapall.space).
+The site shows whether the MakerSpace is open right now, but not when it is usually open. Someone planning a first visit, or a member wondering when others are around, has to guess or ask. The Verein's status server already says open or closed at every moment, but nobody keeps that history, so it is lost.
+
+**AC:** the site keeps a record of open and closed over time, from its own status source only, with nothing about who was there; a heatmap by weekday and hour shows how often the space was open over the last weeks, in the site's colours, readable in light and dark mode and at 375 px; it says which period it covers and stays honest while there is little data (e.g. "seit <date>"); when the status source is unreachable, those gaps don't count as closed; editors can choose where it appears or leave it out.
 ---
 
 ## E6 — Playbook retrofit
