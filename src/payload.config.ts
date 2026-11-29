@@ -27,6 +27,7 @@ import { editorialWorkflow } from './plugins/editorial'
 import { isAdmin } from './plugins/editorial/access'
 import { claudeMcp } from './plugins/mcp'
 import { kanidmEnabled, kanidmOAuth } from './plugins/oidc'
+import { previewSharing } from './plugins/previewShare'
 import { sitePublishing } from './plugins/publish'
 import { siteStats } from './plugins/stats'
 
@@ -101,6 +102,8 @@ export default buildConfig({
     backupsAdmin(),
     // Statistik view (/admin/statistik) + the public beacon endpoint, no visitor data (S5.11, D-012).
     siteStats(),
+    // "Teilen": editors share one draft with people who have no CMS account (S5.25).
+    previewSharing(['blog', 'events']),
     // UI-configurable roles & permissions (Roles + Permissions collections).
     // Locked to admins so the permission system can't be edited by others. Any
     // logged-in user may read role names, or their own account shows "Untitled".

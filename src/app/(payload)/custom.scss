@@ -457,9 +457,11 @@ html[data-theme] {
   }
 }
 
-// Editorial status popup (ReviewPanel): Payload caps popups at 10 × base and
-// hides the scrollbar, which cut off the rejection form. Let it grow to the window.
-.editorial-review-popup .popup__scroll-container {
+// Editorial status popup (ReviewPanel) and "Teilen" (SharePanel, S5.25): Payload
+// caps popups at 10 × base and hides the scrollbar, which cut off the rejection
+// form and the share links. Let them grow to the window.
+.editorial-review-popup .popup__scroll-container,
+.preview-share-popup .popup__scroll-container {
   max-height: calc(100vh - 200px);
 }
 

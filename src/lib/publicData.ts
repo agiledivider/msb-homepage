@@ -1,7 +1,8 @@
 import { draftMode, headers } from 'next/headers'
 import type { DataFromCollectionSlug, PaginatedDocs, Sort, Where } from 'payload'
 import { getPayloadClient } from '@/lib/getPayload'
-import { verifyPreviewToken } from '@/lib/previewToken'
+import { isShareToken } from '@/lib/previewShare'
+import { type PreviewTarget, verifyPreviewToken } from '@/lib/previewToken'
 
 /**
  * The single read path from the public frontend into editorial collections.
@@ -18,8 +19,9 @@ import { verifyPreviewToken } from '@/lib/previewToken'
  *                is not enough: it outlives logout (and the login it was set
  *                under), so a logged-out browser would keep seeing drafts.
  *   findForRequest  findPreview when isDraftRequest, findPublic otherwise.
- *   findByPreviewToken  privileged read of the one draft a signed preview link
- *                names (Claude has no CMS session); no draft mode involved.
+ *   findByPreviewToken  privileged read of the one draft a preview link names:
+ *                a signed one (Claude has no CMS session) or one an editor
+ *                shared (S5.25); no draft mode involved.
  *
  * Without this, a plain `payload.find` runs with `overrideAccess: true` and
  * returns drafts — which then leak into `<head>` via generateMetadata even
@@ -94,13 +96,37 @@ export type TokenPreview =
   | { collection: 'events'; doc: DataFromCollectionSlug<'events'> }
 
 /**
- * Privileged: the latest draft of exactly the one document a signed preview link
- * names (see lib/previewToken.ts), or undefined for a bad or expired token.
+ * The document an editor's shared link (lib/previewShare.ts) opens, while it
+ * is neither expired nor withdrawn.
+ */
+async function sharedTarget(token: string, now: Date): Promise<PreviewTarget | undefined> {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'preview-shares',
+    where: {
+      and: [
+        { token: { equals: token } },
+        { revokedAt: { exists: false } },
+        { expiresAt: { greater_than: now.toISOString() } },
+      ],
+    },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const row = docs[0]
+  return row ? { collection: row.docCollection, id: row.docId } : undefined
+}
+
+/**
+ * Privileged: the latest draft of exactly the one document a preview link names
+ * (signed: lib/previewToken.ts; shared by an editor: lib/previewShare.ts), or
+ * undefined for a bad, expired or withdrawn link.
  * Never enables draft mode, so every other read on the page stays public.
  */
 export async function findByPreviewToken(token: string, now: Date, depth = 2): Promise<TokenPreview | undefined> {
   const payload = await getPayloadClient()
-  const target = verifyPreviewToken(token, payload.secret, now)
+  const target = isShareToken(token) ? await sharedTarget(token, now) : verifyPreviewToken(token, payload.secret, now)
   if (!target) return undefined
   const byId = { id: target.id, draft: true, depth, overrideAccess: true } as const
   try {

@@ -26,6 +26,7 @@ import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { ReviewPanel as ReviewPanel_812323546135d17338b9452fd3f00174 } from '../../../plugins/editorial/components/ReviewPanel'
 import { HeroPreviewButton as HeroPreviewButton_03026fad8d70bf6dd501024a562f1d95 } from '../../../components/HeroPreviewButton'
+import { SharePanel as SharePanel_359f99cb419abd06b46f94296e6d8a42 } from '../../../plugins/previewShare/components/SharePanel'
 import { PublishButton as PublishButton_7d02673e38ba1662132c2fde10adbd73 } from '../../../plugins/editorial/components/PublishButton'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { Nav as Nav_965175d01b56876a09418037afb35340 } from '../../../components/admin/Nav'
@@ -72,6 +73,7 @@ export const importMap = {
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "/plugins/editorial/components/ReviewPanel#ReviewPanel": ReviewPanel_812323546135d17338b9452fd3f00174,
   "/components/HeroPreviewButton#HeroPreviewButton": HeroPreviewButton_03026fad8d70bf6dd501024a562f1d95,
+  "/plugins/previewShare/components/SharePanel#SharePanel": SharePanel_359f99cb419abd06b46f94296e6d8a42,
   "/plugins/editorial/components/PublishButton#PublishButton": PublishButton_7d02673e38ba1662132c2fde10adbd73,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
   "/components/admin/Nav#Nav": Nav_965175d01b56876a09418037afb35340,

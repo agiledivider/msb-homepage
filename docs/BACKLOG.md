@@ -521,11 +521,14 @@ The site shows whether the MakerSpace is open right now, but not when it is usua
 
 **AC:** the site keeps a record of open and closed over time, from its own status source only, with nothing about who was there; a heatmap by weekday and hour shows how often the space was open over the last weeks, in the site's colours, readable in light and dark mode and at 375 px; it says which period it covers and stays honest while there is little data (e.g. "seit <date>"); when the status source is unreachable, those gaps don't count as closed; editors can choose where it appears or leave it out.
 
-### ⏳ S5.25 — Editors share a draft preview with people who have no CMS access (S)
+### ✅ S5.25 — Editors share a draft preview with people who have no CMS access (S) — 2026-11-29
+**Status:** ✅ done 2026-11-29 (Falk).
 **Source:** Falk 2026-11-29.
 An editor who wants feedback on a blog post or event before it goes live (from a Vorstand member, a guest who runs the event, a partner) has no way to show it to someone without a CMS account. Only Claude can get a preview link today, and it expires after 15 minutes, which is too short for someone who reads it later.
 
 **AC:** on a blog post or event in the CMS, an editor gets a preview link and chooses how long it stays valid (e.g. 1 hour, 1 day, 7 days); the link shows that one draft, in the hero and on its own page, without a login, to anyone who has it; it shows no other draft and can't be changed to reach another one; after its lifetime it shows "not found"; an editor can withdraw a link before it expires; the preview is clearly marked as an unpublished draft and is never indexed by search engines; usable at 375 px.
+
+**Implementation notes:** "Teilen" chip in the document controls of blog and events (`src/plugins/previewShare/`): lifetime 1 Stunde / 1 Tag / 7 Tage (`src/lib/previewShare.ts`), list of active links with copy and "Zurückziehen". Links are rows in the hidden `preview-shares` collection (random 24-byte token, document, expiry, withdrawn-at, creator; generic API closed to everyone), made and withdrawn through `/api/preview-share/{create,list,revoke}` behind the CMS gate, only by CMS accounts for documents they can read. The public side reuses `/preview/link`: `findByPreviewToken` tells a share token (32 chars) from Claude's signed 15-minute token and checks the row is neither expired nor withdrawn. Popup height uncapped in `custom.scss` like the review popup. Migration `20261129_145641_preview_shares`. Tests: `tests/integration/preview-share.test.ts`. Checked in headless Chrome: created a 7-day link as editor, opened it logged out at 375 px, withdrew it, link then 404; confirmed by Falk.
 ---
 
 ## E6 — Playbook retrofit

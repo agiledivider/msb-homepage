@@ -2,7 +2,7 @@
 
 Generated from [BACKLOG.md](BACKLOG.md) by `scripts/backlog-summary.sh`; don't edit by hand.
 
-**27 open · 56 done** · ✅ 56 · ⏳ 26 · ⏭️ 1
+**26 open · 57 done** · ✅ 57 · ⏳ 25 · ⏭️ 1
 
 ## Blockers (2/2 done)
 
@@ -31,7 +31,7 @@ All done.
 
 - ⏳ [S4.8 — Feed site patterns back into the styleguide (S)](BACKLOG.md#L321)
 
-## E5 — Visitor and editor features (14/25 done)
+## E5 — Visitor and editor features (15/25 done)
 
 - ⏳ [S5.3 — Editors can set every label on the homepage carousel and lists (M)](BACKLOG.md#L366)
 - ⏳ [S5.4 — Visitors buy tickets or register on the event page (M)](BACKLOG.md#L372)
@@ -43,15 +43,14 @@ All done.
 - ⏳ [S5.21 — Members hand their AI a photo of any size (S)](BACKLOG.md#L497)
 - ⏳ [S5.22 — Editors schedule content to go live at a set time (M)](BACKLOG.md#L502)
 - ⏳ [S5.24 — Visitors see when the MakerSpace is usually open (M)](BACKLOG.md#L518)
-- ⏳ [S5.25 — Editors share a draft preview with people who have no CMS access (S)](BACKLOG.md#L524)
 
 ## E6 — Playbook retrofit (6/11 done)
 
-- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L554)
-- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L559)
-- ⏳ [S6.5 — One command proves "done" (S)](BACKLOG.md#L564)
-- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L569)
-- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L574)
+- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L557)
+- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L562)
+- ⏳ [S6.5 — One command proves "done" (S)](BACKLOG.md#L567)
+- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L572)
+- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L577)
 
 ## E7 — Legacy migration (1/1 done)
 
