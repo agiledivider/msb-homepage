@@ -47,6 +47,9 @@ export const richTextConverters: JSXConvertersFunction = ({ defaultConverters })
     return typeof fallback === 'function' ? fallback(args) : null
   },
   blocks: {
+    // Invisible jump mark; scroll-mt keeps the section clear of the sticky header.
+    anchor: ({ node }: { node: { fields: { anchor?: string | null } } }) =>
+      node.fields.anchor ? <span id={node.fields.anchor} className="block scroll-mt-24" aria-hidden /> : null,
     polaroidCard: ({ node }: { node: { fields: PolaroidFields } }) => {
       const { image, caption, rotate } = node.fields
       return (

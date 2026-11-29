@@ -27,3 +27,32 @@ Stand: 26.11.2026
 
 - [ ] **Impressum und Datenschutzerklärung prüfen** und schriftlich bestätigen (Story S1.2 in `docs/BACKLOG.md`).
 - [ ] **Abschnitt „Reichweitenmessung“ der Datenschutzerklärung bestätigen** (26.11.2026, S5.11): die Website zählt Aufrufe ohne Cookies und ohne Besucherdaten; der Text beschreibt, was gezählt wird und warum. Die Zahlen stehen im CMS unter „Statistik“.
+
+## Datenschutzerklärung für den ganzen Verein (29.11.2026)
+
+Die Seite `/datenschutz` wird die eine Datenschutzerklärung des Vereins. Fünf neue Abschnitte liegen im CMS als **Entwurf** an der Seite „Datenschutz“; online ist weiter die bisherige Fassung. Andere Dienste verlinken die Abschnitte über feste Sprungmarken, die sich nicht mehr ändern dürfen:
+
+| Abschnitt | Sprungmarke | Story | Quelle (msb-research) |
+|---|---|---|---|
+| Tickets und Anmeldungen zu Veranstaltungen | `/datenschutz#tickets` | S5.4 (vor dem Start Pflicht) | `datenschutz/pretix.md` |
+| Mitgliedschaft und Mitgliederverwaltung | `/datenschutz#mitglieder` | S1.6 | `datenschutz/vereinsruhe.md` |
+| Vereinskonto und Anmeldung | `/datenschutz#vereinskonto` | – | `datenschutz/kanidm.md` |
+| Chat (Zulip) | `/datenschutz#zulip` | – | `datenschutz/zulip.md` |
+| Discord | `/datenschutz#discord` | – | `datenschutz/discord.md` |
+
+Im Entwurf stehen noch Markierungen: **[eckige Klammern]** sind offene Entscheidungen, **⚠ (6.x Nr. y)** heißt, der Satz stimmt erst, wenn der genannte Punkt aus Abschnitt 6 der Quelldatei umgesetzt ist. Beide müssen vor der Freigabe entschieden und aus dem Text entfernt sein.
+
+- [ ] **Jeden Abschnitt prüfen und schriftlich freigeben**, danach im CMS veröffentlichen (wie S1.2).
+- [ ] **Verantwortlicher:** Der bestehende Abschnitt sagt „Verantwortlich für die Datenverarbeitung *auf dieser Website*“. Wenn die Seite für alle Dienste gilt, sollte er das sagen.
+- [ ] **Tickets (pretix)** – offen laut `pretix.md` Abschnitt 6:
+  - Zahlungsanbieter und E-Mail-Anbieter eintragen (Klammern im Text; 6.1 Nr. 2 und 4).
+  - Löschung drei Monate nach der Veranstaltung erst, wenn die Shredder-Routine eingeführt ist (⚠ 6.2 Nr. 3).
+  - Danach in pretix die Datenschutzerklärung verlinken (6.2 Nr. 1); bis dahin auf `https://makerspacebonn.de/datenschutz`.
+- [ ] **Mitglieder (Vereinsruhe)** – offen laut `vereinsruhe.md` Abschnitt 6:
+  - Fristen in Klammern: abgelehnter Antrag [90] Tage, Server-Protokolle [14] Tage, Login-Konto [3 Monate] nach Austritt (6.1 Nr. 1).
+  - Backup-Anbieter, Steuerberatung ja/nein, Kontaktadresse office@ oder datenschutz@ (6.1 Nr. 2, 6).
+  - Der Text stimmt erst, wenn Vereinsruhe die Punkte 6.2 Nr. 1–8 umgesetzt hat (Löschen nach Austritt, Zugang endet, Aufräumen, vollständige Auskunft …) oder der Verein sie von Hand erledigt.
+  - Für S1.6 fehlt danach noch der Link von „Mitmachen“ und aus dem Aufnahmeantrag.
+- [ ] **Vereinskonto (Kanidm)** – offen laut `kanidm.md` Abschnitt 6: Server und Standort [in Klammern] (6.1 Nr. 1); nur nötige Gruppen an Dienste (⚠ 6.2 Nr. 1), Protokolle nach [14] Tagen löschen (⚠ 6.2 Nr. 3), Datensicherungen [7] Tage (⚠ 6.2 Nr. 2), Konto [3 Monate] nach Austritt löschen (⚠ 6.3 Nr. 1).
+- [ ] **Zulip** – offen laut `zulip.md` Abschnitt 6: eigener Jitsi statt meet.jit.si (⚠ 6.2 Nr. 2), Benachrichtigungen [mit/ohne Nachrichtentext] (⚠ 6.2 Nr. 6), Gravatar aus (⚠ 6.2 Nr. 1), Aufbewahrung [2 Jahre] Kanäle / [1 Jahr] Direktnachrichten beschließen (⚠ 6.2 Nr. 5, 6.3 Nr. 1), Ablauf beim Austritt mit [3 Monaten] (⚠ 6.2 Nr. 7).
+- [ ] **Discord** – offen laut `discord.md` Abschnitt 6: klarstellen, dass Discord freiwillig ist und alles Wichtige auch ohne Discord erreichbar ist (⚠ 6.3 Nr. 1); Bot löscht Mitgliedscodes beim Austritt (⚠ 6.2 Nr. 4); Export und `!image` ausgeliefert entfernt (⚠ 6.2 Nr. 1, 2).
