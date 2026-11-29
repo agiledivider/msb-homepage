@@ -29,6 +29,7 @@ import * as migration_20261126_131630_hide_from_hero from './20261126_131630_hid
 import * as migration_20261126_160623_event_free_signup from './20261126_160623_event_free_signup';
 import * as migration_20261126_175125_mcp_key_lifetime from './20261126_175125_mcp_key_lifetime';
 import * as migration_20261126_184836_site_stats from './20261126_184836_site_stats';
+import * as migration_20261129_115926_supporters_logo_dark from './20261129_115926_supporters_logo_dark';
 
 export const migrations = [
   {
@@ -184,6 +185,11 @@ export const migrations = [
   {
     up: migration_20261126_184836_site_stats.up,
     down: migration_20261126_184836_site_stats.down,
-    name: '20261126_184836_site_stats'
+    name: '20261126_184836_site_stats',
+  },
+  {
+    up: migration_20261129_115926_supporters_logo_dark.up,
+    down: migration_20261129_115926_supporters_logo_dark.down,
+    name: '20261129_115926_supporters_logo_dark'
   },
 ];

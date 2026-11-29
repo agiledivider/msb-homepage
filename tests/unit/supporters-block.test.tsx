@@ -64,6 +64,32 @@ describe('Supporters block', () => {
     expect(html).toContain('Stellt uns die Räume zur Verfügung.')
   })
 
+  it('swaps in the dark-mode logo when the site is dark', () => {
+    const html = render({
+      supporters: [
+        {
+          name: 'SISTRIX',
+          logo: { url: '/api/media/file/logo-sistrix.webp' },
+          logoDark: { url: '/api/media/file/logo-sistrix-white.webp' },
+          current: true,
+        },
+      ],
+    })
+    expect(html).toMatch(/src="\/api\/media\/file\/logo-sistrix.webp" alt="SISTRIX" class="[^"]*dark:hidden/)
+    expect(html).toMatch(/src="\/api\/media\/file\/logo-sistrix-white.webp" alt="" class="[^"]*hidden[^"]*dark:block/)
+  })
+
+  it('links a supporter with a text to its homepage as readable text too', () => {
+    const html = render({
+      supporters: [
+        { name: 'SISTRIX', url: 'https://www.sistrix.de/', description: 'Hat zwei Laser gespendet.', current: true },
+      ],
+    })
+    expect(html).toMatch(
+      /<a href="https:\/\/www.sistrix.de\/" target="_blank" rel="noopener noreferrer"[^>]*>sistrix.de/,
+    )
+  })
+
   it('shows the name when there is no logo', () => {
     expect(render()).toMatch(/>Bonner Spendenparlament</)
   })

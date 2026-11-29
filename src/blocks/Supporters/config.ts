@@ -38,6 +38,22 @@ export const Supporters: Block = {
           fields: [
             { name: 'logo', type: 'upload', relationTo: 'media', label: 'Logo', admin: { width: '50%' } },
             {
+              name: 'logoDark',
+              type: 'upload',
+              relationTo: 'media',
+              label: 'Logo für dunklen Modus',
+              admin: {
+                width: '50%',
+                description:
+                  'Optional: helle Fassung (z. B. weiße Schrift), falls das Logo auf dunklem Grund verschwindet.',
+              },
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
               name: 'current',
               type: 'checkbox',
               label: 'Fördert uns aktuell',

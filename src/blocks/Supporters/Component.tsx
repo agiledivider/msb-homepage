@@ -8,6 +8,7 @@ type Supporter = {
   url?: string | null
   description?: string | null
   logo?: Logo | number | string | null
+  logoDark?: Logo | number | string | null
   current?: boolean | null
 }
 
@@ -20,31 +21,67 @@ export type SupportersBlock = {
   supporters?: Supporter[] | null
 }
 
-const logoUrl = (s: Supporter) => (typeof s.logo === 'object' && s.logo?.url ? s.logo.url : null)
+const mediaUrl = (m: Supporter['logo']) => (typeof m === 'object' && m?.url ? m.url : null)
+
+/** "https://www.sistrix.de/" → "sistrix.de"; the raw value if it isn't a URL. */
+const hostLabel = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
+
+/** The logo in its own colours; with a dark-mode variant, each shows only in its theme. */
+function LogoImg({
+  url,
+  darkUrl,
+  alt,
+  className,
+}: {
+  url: string
+  darkUrl: string | null
+  alt: string
+  className: string
+}) {
+  const base = 'h-full w-auto max-w-full object-contain object-left'
+  return darkUrl ? (
+    <>
+      {/* biome-ignore lint/performance/noImgElement: SVG logos, no responsive sizes needed */}
+      <img src={url} alt={alt} className={`block dark:hidden ${base} ${className}`} />
+      {/* biome-ignore lint/performance/noImgElement: SVG logos, no responsive sizes needed */}
+      <img src={darkUrl} alt="" className={`hidden dark:block ${base} ${className}`} />
+    </>
+  ) : (
+    // biome-ignore lint/performance/noImgElement: SVG logos, no responsive sizes needed
+    <img src={url} alt={alt} className={`block ${base} ${className}`} />
+  )
+}
 
 /**
  * One supporter. Current supporters (`lg`) show their logo in its own colours
  * (Falk 2026-11-22). Former ones show it in a single colour (a mask filled with
  * the muted ink), cross-fading to the logo's own colours on hover or keyboard
  * focus. Without a logo the name stands in. Linked when there is a URL.
+ * A dark-mode logo (e.g. white text) replaces the logo while the site is dark.
  */
 function SupporterMark({ s, size }: { s: Supporter; size: 'lg' | 'sm' }) {
-  const url = logoUrl(s)
+  const url = mediaUrl(s.logo)
+  const darkUrl = mediaUrl(s.logoDark)
   // Same height for every logo (square logos stay legible), natural width up to a cap so long wordmarks don't dominate.
   const box = size === 'lg' ? 'h-16 max-w-[16rem]' : 'h-14 max-w-[15rem]'
   const mark = url ? (
     size === 'lg' ? (
       <span className={`block ${box}`}>
-        {/* biome-ignore lint/performance/noImgElement: SVG logos, no responsive sizes needed */}
-        <img src={url} alt={s.name} className="block h-full w-auto max-w-full object-contain object-left" />
+        <LogoImg url={url} darkUrl={darkUrl} alt={s.name} className="" />
       </span>
     ) : (
       <span className={`relative block ${box}`}>
-        {/* biome-ignore lint/performance/noImgElement: SVG logos, no responsive sizes needed */}
-        <img
-          src={url}
+        <LogoImg
+          url={url}
+          darkUrl={darkUrl}
           alt={s.name}
-          className="block h-full w-auto max-w-full object-contain object-left opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+          className="opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
         />
         <span
           aria-hidden
@@ -90,8 +127,23 @@ function Group({ items, size }: { items: Supporter[]; size: 'lg' | 'sm' }) {
             <div className="shrink-0 md:w-64">
               <SupporterMark s={s} size={size} />
             </div>
-            {s.description ? (
-              <p className="m-0 max-w-[62ch] text-[16.5px] leading-[1.7] text-ink">{s.description}</p>
+            {s.description || s.url ? (
+              <div className="max-w-[62ch]">
+                {s.description ? <p className="m-0 text-[16.5px] leading-[1.7] text-ink">{s.description}</p> : null}
+                {s.url ? (
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-flex min-h-11 items-center text-[16.5px] font-semibold text-brand-text underline underline-offset-4"
+                  >
+                    {hostLabel(s.url)}
+                    <span aria-hidden className="ml-1">
+                      ↗
+                    </span>
+                  </a>
+                ) : null}
+              </div>
             ) : null}
           </li>
         ))}
