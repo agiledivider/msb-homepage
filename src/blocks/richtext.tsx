@@ -1,5 +1,6 @@
 import type { SerializedLinkNode } from '@payloadcms/richtext-lexical'
 import { type JSXConvertersFunction, LinkJSXConverter } from '@payloadcms/richtext-lexical/react'
+import { InlineImage, type InlineImageMedia } from '@/components/InlineImage'
 import type { MediaResource } from '@/components/Media'
 import { Polaroid } from '@/components/Polaroid'
 
@@ -36,6 +37,15 @@ type PolaroidFields = { image?: MediaResource; caption?: string | null; rotate?:
 export const richTextConverters: JSXConvertersFunction = ({ defaultConverters }) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
+  // Photos get the framed InlineImage; PDFs and unpopulated uploads keep Payload's default.
+  upload: (args) => {
+    const media = args.node.value
+    if (media && typeof media === 'object' && (media as InlineImageMedia).mimeType?.startsWith('image/')) {
+      return <InlineImage media={media as InlineImageMedia} />
+    }
+    const fallback = defaultConverters.upload
+    return typeof fallback === 'function' ? fallback(args) : null
+  },
   blocks: {
     polaroidCard: ({ node }: { node: { fields: PolaroidFields } }) => {
       const { image, caption, rotate } = node.fields
