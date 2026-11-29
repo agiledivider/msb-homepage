@@ -1,0 +1,45 @@
+# Caddy site block for the CMS app with its gate (S2.7, DEPLOY.md "CMS gate").
+# Caddy runs as a container in the `proxy` network; docker-compose.prod.yml puts
+# the app there as msb-web and the gate (oauth2-proxy) as msb-gate.
+#
+# Everyone reaches the public site. /admin and /api only pass with a Kanidm
+# session at the gate; without one the browser is sent to the Kanidm sign-in.
+# Open without a session (keep in sync with tests/fitness/cms-gate.test.ts):
+#   /api/media/file/*   images and PDFs on the public pages
+#   /api/stats/hit      the page-view beacon (S5.11)
+#   /api/mcp, /api/mcp/*  Claude's access, protected by its own AI key (S2.6 throttle)
+#
+# Break-glass (Kanidm down): comment out the `forward_auth` block below, reload
+# Caddy, and switch on password login (DEPLOY.md). Undo both when Kanidm is back.
+
+payload.example.org {
+	@cms {
+		path /admin /admin/* /api/*
+		not path /api/media/file/* /api/stats/hit /api/mcp /api/mcp/*
+	}
+
+	# the gate's own sign-in, callback and sign-out
+	handle /oauth2/* {
+		reverse_proxy msb-gate:4180
+	}
+
+	handle @cms {
+		forward_auth msb-gate:4180 {
+			uri /oauth2/auth
+			@signed_out status 401
+			# the gate answers with the redirect to Kanidm; it brings the
+			# browser back to this address (query included) after sign-in
+			handle_response @signed_out {
+				rewrite * /oauth2/start
+				reverse_proxy msb-gate:4180 {
+					header_up X-Auth-Request-Redirect {http.request.orig_uri}
+				}
+			}
+		}
+		reverse_proxy msb-web:3000
+	}
+
+	handle {
+		reverse_proxy msb-web:3000
+	}
+}

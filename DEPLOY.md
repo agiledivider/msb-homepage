@@ -88,10 +88,10 @@ admin, you can drop the `INIT_ADMIN_*` vars.
 
 ## Single sign-on (Kanidm / OIDC)
 
-Optional. When configured, `/admin/login` gains a **"Sign in with Kanidm"**
-button next to the normal email/password form — password login stays available,
-so keep one local admin as a break-glass account for when the IdP is
-unreachable. Leave the vars unset for password-only login.
+Required on servers: the CMS gate (below) and the CMS login both use it, and
+password login is off there (D-009). `/admin/login` shows a **"Sign in with
+Kanidm"** button; keep one local admin with a strong password as the break-glass
+account. Locally (`pnpm dev`) Kanidm is optional and password login stays on.
 
 ### Configure Kanidm
 
@@ -130,7 +130,8 @@ their `dienst_<client>` group and delete their sessions in the CMS. Kanidm accou
 to CMS accounts by email, and only a verified email (`email_verified: true`) is
 accepted; anything else is refused at login.
 
-The redirect URL must be exactly `<NEXT_PUBLIC_SERVER_URL>/api/users/oauth/kanidm/callback`.
+The client has two redirect URLs: `<NEXT_PUBLIC_SERVER_URL>/api/users/oauth/kanidm/callback`
+(CMS login) and `<NEXT_PUBLIC_SERVER_URL>/oauth2/callback` (CMS gate); the script adds both.
 Kanidm's PKCE (S256) and HTTP-Basic token auth are both handled by the app.
 
 ### Configure the app
@@ -168,6 +169,37 @@ password login off, its password can't be used by anyone else.
 
 If neither Kanidm (`KANIDM_*`) nor password login is available, the app logs a
 warning at start: nobody can log in.
+
+## CMS gate (S2.7, D-013)
+
+`/admin` and `/api` only reach the app with a Kanidm session. Caddy asks the
+`gate` service (oauth2-proxy) via `forward_auth`; without a session the browser
+goes to the Kanidm sign-in and comes back to the page it asked for. Only members
+of `dienst_payload` get through (Kanidm's scope map). Editors then click "Sign in
+with Kanidm" in the CMS as before; Kanidm already knows them, so no second
+password. Everything else stays public: the site, `/api/media/file/*` (images,
+PDFs), `/api/stats/hit` (beacon) and `/api/mcp` (Claude, with its AI key).
+
+Setup, once per server:
+
+1. Kanidm: re-run `scripts/kanidm-setup.sh --url <site> --apply` (adds the
+   `/oauth2/callback` redirect URL; nothing else changes).
+2. `.env`: `GATE_COOKIE_SECRET=` from `openssl rand -hex 16`. `KANIDM_*` must be set.
+3. The compose file joins the app (`msb-web`) and the gate (`msb-gate`) to Caddy's
+   external network `proxy` (`PROXY_NETWORK` if yours has another name). The
+   app's host port is bound to 127.0.0.1: a public port would bypass the gate.
+4. Caddy: use the site block from `deploy/Caddyfile.example` (your domain in the
+   first line), then reload Caddy.
+5. Check: in a private window `/admin` leads to Kanidm; `curl -sI <site>/api/users/me`
+   answers 302 to Kanidm; the start page and its images load.
+
+If the gate is down, `/admin` and `/api` answer 502 and the public site keeps
+working. The gate does not start while Kanidm is unreachable.
+
+**Break-glass (Kanidm down):** comment out the `forward_auth { … }` block in
+Caddy's site block and reload Caddy, then switch on password login (above) and
+log in with the local admin. Undo both as soon as Kanidm is back: until then
+the CMS is open to the internet again, protected only by its login.
 
 ## What persists
 

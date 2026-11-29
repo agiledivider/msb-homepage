@@ -19,6 +19,8 @@
 #   dienst_payload_reviewer  role Reviewer: approves and publishes   (cms_roles: editor, reviewer)
 #   dienst_payload_admin     role Administrator: also users and roles (cms_roles: editor, admin)
 #   reviewer and admin are nested in dienst_payload, so each person needs one group
+#   redirect URLs: <url>/api/users/oauth/kanidm/callback (CMS login) and
+#   <url>/oauth2/callback (the CMS gate, S2.7); both admit dienst_payload only
 #
 # Runs on your own machine with the kanidm CLI, logged in as --account
 # (kanidm login -D idm_admin@idm.msbid.de); the CMS server needs no kanidm.
@@ -48,7 +50,7 @@ while [ $# -gt 0 ]; do
     --issuer) need_arg "$@"; issuer=$2; shift 2 ;;
     --account) need_arg "$@"; account=$2; shift 2 ;;
     --apply) apply=true; shift ;;
-    -h | --help) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) die "unknown option $1 (see --help)" ;;
   esac
 done
@@ -72,6 +74,8 @@ users="dienst_${client}"
 reviewers="dienst_${client}_reviewer"
 admins="dienst_${client}_admin"
 callback="${url}/api/users/oauth/kanidm/callback"
+# the CMS gate in front of /admin and /api (S2.7) signs in with the same client
+gate_callback="${url}/oauth2/callback"
 
 step() { printf '\n\033[36m[kanidm-setup]\033[0m %s\n' "$1"; }
 # run <cmd...>: print it; execute only with --apply
@@ -117,6 +121,7 @@ run kanidm group add-members "$users" "$reviewers" "$admins"
 step "OAuth2 client $client"
 ensure oauth2 "$client" kanidm system oauth2 create "$client" "$display" "$url"
 run kanidm system oauth2 add-redirect-url "$client" "$callback"
+run kanidm system oauth2 add-redirect-url "$client" "$gate_callback"
 run kanidm system oauth2 enable-strict-redirect-url "$client"
 run kanidm system oauth2 prefer-short-username "$client"
 

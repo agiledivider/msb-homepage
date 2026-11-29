@@ -2,3 +2,4 @@
 # read-only). NEVER commit them.
 *
 !.gitignore
+!Caddyfile.example

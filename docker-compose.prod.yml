@@ -11,8 +11,15 @@ services:
   web:
     image: ${IMAGE:-msb-homepage:latest}
     restart: unless-stopped
+    # Caddy (container in the `proxy` network) reaches the app as msb-web:3000.
+    # The host port is for the server itself only (break-glass, curl), never public:
+    # a public port would skip the CMS gate (S2.7).
     ports:
-      - '${PORT:-3000}:3000'
+      - '127.0.0.1:${PORT:-3000}:3000'
+    networks:
+      default:
+      proxy:
+        aliases: [msb-web]
     environment:
       NODE_ENV: production
       # SQLite file lives on the `db` volume
@@ -41,6 +48,39 @@ services:
     volumes:
       - db:/app/data
       - media:/app/public/media
+
+  # The CMS gate (S2.7, DEPLOY.md "CMS gate"): Caddy asks it via forward_auth
+  # before /admin and /api reach the app; without a Kanidm session it sends the
+  # browser to the Kanidm sign-in. Uses the CMS's own Kanidm client (its scope map
+  # admits only dienst_<client>) with the extra redirect URL <site>/oauth2/callback.
+  gate:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+    restart: unless-stopped
+    environment:
+      OAUTH2_PROXY_PROVIDER: oidc
+      OAUTH2_PROXY_OIDC_ISSUER_URL: ${KANIDM_ISSUER:?set KANIDM_ISSUER in .env}/oauth2/openid/${KANIDM_CLIENT_ID:?set KANIDM_CLIENT_ID in .env}
+      OAUTH2_PROXY_CLIENT_ID: ${KANIDM_CLIENT_ID}
+      OAUTH2_PROXY_CLIENT_SECRET: ${KANIDM_CLIENT_SECRET:?set KANIDM_CLIENT_SECRET in .env}
+      OAUTH2_PROXY_REDIRECT_URL: ${NEXT_PUBLIC_SERVER_URL}/oauth2/callback
+      OAUTH2_PROXY_SCOPE: openid email profile
+      OAUTH2_PROXY_CODE_CHALLENGE_METHOD: S256
+      # who may pass is decided by Kanidm's scope map, not by the email address
+      OAUTH2_PROXY_EMAIL_DOMAINS: '*'
+      # required — generate with: openssl rand -hex 16  (32 characters)
+      OAUTH2_PROXY_COOKIE_SECRET: ${GATE_COOKIE_SECRET:?set GATE_COOKIE_SECRET in .env}
+      OAUTH2_PROXY_COOKIE_NAME: __Host-msb_gate
+      OAUTH2_PROXY_COOKIE_SECURE: 'true'
+      OAUTH2_PROXY_COOKIE_SAMESITE: lax
+      OAUTH2_PROXY_COOKIE_EXPIRE: 12h
+      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: 'true'
+      OAUTH2_PROXY_REVERSE_PROXY: 'true'
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
+      # auth-only: Caddy forwards to the app itself
+      OAUTH2_PROXY_UPSTREAMS: static://202
+      OAUTH2_PROXY_SILENCE_PING_LOGGING: 'true'
+    networks:
+      proxy:
+        aliases: [msb-gate]
 
   # Nightly off-server backup of the db + media volumes (restic). Operations
   # (restore, choosing a target): DEPLOY.md "Backups".
@@ -75,3 +115,10 @@ services:
 volumes:
   db:
   media:
+
+networks:
+  # Caddy's network (an external one, created with the Caddy stack). Name it
+  # with PROXY_NETWORK if yours is called differently.
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-proxy}
