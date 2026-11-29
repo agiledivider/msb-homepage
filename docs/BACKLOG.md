@@ -520,6 +520,12 @@ On an iPhone, when the page is scrolled so that a map sits under the search butt
 The site shows whether the MakerSpace is open right now, but not when it is usually open. Someone planning a first visit, or a member wondering when others are around, has to guess or ask. The Verein's status server already says open or closed at every moment, but nobody keeps that history, so it is lost.
 
 **AC:** the site keeps a record of open and closed over time, from its own status source only, with nothing about who was there; a heatmap by weekday and hour shows how often the space was open over the last weeks, in the site's colours, readable in light and dark mode and at 375 px; it says which period it covers and stays honest while there is little data (e.g. "seit <date>"); when the status source is unreachable, those gaps don't count as closed; editors can choose where it appears or leave it out.
+
+### ⏳ S5.25 — Editors share a draft preview with people who have no CMS access (S)
+**Source:** Falk 2026-11-29.
+An editor who wants feedback on a blog post or event before it goes live (from a Vorstand member, a guest who runs the event, a partner) has no way to show it to someone without a CMS account. Only Claude can get a preview link today, and it expires after 15 minutes, which is too short for someone who reads it later.
+
+**AC:** on a blog post or event in the CMS, an editor gets a preview link and chooses how long it stays valid (e.g. 1 hour, 1 day, 7 days); the link shows that one draft, in the hero and on its own page, without a login, to anyone who has it; it shows no other draft and can't be changed to reach another one; after its lifetime it shows "not found"; an editor can withdraw a link before it expires; the preview is clearly marked as an unpublished draft and is never indexed by search engines; usable at 375 px.
 ---
 
 ## E6 — Playbook retrofit
