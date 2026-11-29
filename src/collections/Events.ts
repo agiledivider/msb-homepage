@@ -1,6 +1,8 @@
+import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import type { CollectionConfig } from 'payload'
 import { checkPermission } from 'payload-rbac-plugin'
 import { publicRead } from '../access/publicRead'
+import { PolaroidCard } from '../blocks/PolaroidCard/config'
 import { hideFromHeroField } from '../fields/hideFromHero'
 import { slugField } from '../fields/slug'
 import { TITLE_MAX, titleField } from '../fields/title'
@@ -155,6 +157,10 @@ export const Events: CollectionConfig = {
       type: 'richText',
       label: 'Details',
       admin: { description: 'Der ausführliche Text auf der Seite des Events.' },
+      // Same editor as blog posts: photos can go in as a Polaroid block.
+      editor: lexicalEditor({
+        features: ({ defaultFeatures }) => [...defaultFeatures, BlocksFeature({ blocks: [PolaroidCard] })],
+      }),
     },
     slugField(),
     {
