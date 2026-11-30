@@ -23,6 +23,9 @@ new one, use uploadMedia (public https URL or base64 content) and set its ID as
 the post's cover or the event's image. Uploaded files are public right away.
 For an AI-made image pass aiLabel "generated" ("edited" for an AI-changed photo);
 the site draws the KI label itself, so never put a label into the file.
+For every image pass people: "none" (no recognisable person) or "consent" (the
+people shown agreed, for the website by name; parents for children). Ask the
+editor if you don't know; never guess.
 To check how a post or event looks (homepage hero and its own page), call
 previewLink and open the link in a browser; it is valid for 15 minutes.
 Keep titles short: at most 70 characters for blog posts and 60 for events

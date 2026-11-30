@@ -160,7 +160,17 @@ export const Workshops: CollectionConfig = {
             { name: 'role', type: 'text', label: 'Rolle', admin: { width: '50%', placeholder: 'Werkstattpat:in' } },
           ],
         },
-        { name: 'photo', type: 'upload', relationTo: 'media', label: 'Foto (optional)' },
+        {
+          name: 'photo',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Foto (optional)',
+          // S1.10: a portrait is always a recognisable person.
+          admin: {
+            description:
+              'Nur mit Einwilligung der Person, die die Website nennt. Beim Bild unter „Personen auf dem Bild“ „Einwilligung liegt vor“ wählen.',
+          },
+        },
         {
           type: 'row',
           fields: [

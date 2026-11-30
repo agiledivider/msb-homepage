@@ -1,7 +1,7 @@
 /**
  * media-upload — put a local image or PDF into the CMS media library.
  *
- *   pnpm media:upload <file> --alt "Was zu sehen ist" [--ai generated|edited] [--max 1600]
+ *   pnpm media:upload <file> --alt "Was zu sehen ist" --people none|consent [--ai generated|edited] [--max 1600]
  *
  * Shrinks images to at most --max px on the long side (EXIF rotation applied,
  * metadata dropped), then calls the CMS's own `uploadMedia` MCP tool, so the
@@ -20,6 +20,7 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 import sharp from 'sharp'
 import { z } from 'zod'
+import { PEOPLE_ANSWERS, type PeopleAnswer } from '../src/fields/peopleConsent'
 
 const MAX_BYTES = 10 * 1024 * 1024 // the server's limit for one upload
 const TIMEOUT_MS = 60_000
@@ -39,7 +40,13 @@ export function parseEnv(env: Record<string, string | undefined>): Env {
   throw new Error(res.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('\n'))
 }
 
-export type Options = { file: string; alt: string; ai: z.infer<typeof AiLabel>; max: number }
+export type Options = {
+  file: string
+  alt: string
+  ai: z.infer<typeof AiLabel>
+  people: PeopleAnswer | undefined
+  max: number
+}
 
 export function parseCli(argv: string[]): Options {
   const { values, positionals } = parseArgs({
@@ -48,6 +55,7 @@ export function parseCli(argv: string[]): Options {
     options: {
       alt: { type: 'string' },
       ai: { type: 'string', default: 'none' },
+      people: { type: 'string' },
       max: { type: 'string', default: '1600' },
     },
   })
@@ -56,10 +64,18 @@ export function parseCli(argv: string[]): Options {
   if (!values.alt?.trim()) problems.push('--alt is required: what the image shows, in German')
   const ai = AiLabel.safeParse(values.ai)
   if (!ai.success) problems.push('--ai must be generated or edited')
+  const people = values.people === undefined ? undefined : z.enum(PEOPLE_ANSWERS).safeParse(values.people)
+  if (people && !people.success) problems.push('--people must be none or consent')
   const max = Number(values.max)
   if (!Number.isInteger(max) || max < 200) problems.push('--max must be a whole number of pixels, at least 200')
   if (problems.length) throw new Error(problems.join('\n'))
-  return { file: positionals[0], alt: (values.alt ?? '').trim(), ai: ai.success ? ai.data : 'none', max }
+  return {
+    file: positionals[0],
+    alt: (values.alt ?? '').trim(),
+    ai: ai.success ? ai.data : 'none',
+    people: people?.success ? people.data : undefined,
+    max,
+  }
 }
 
 export type Prepared = { data: Buffer; filename: string }
@@ -104,7 +120,7 @@ export type Upload = { mediaId: number; message: string }
 export async function uploadViaMcp(
   env: Env,
   file: Prepared,
-  meta: { alt: string; ai: Options['ai'] },
+  meta: { alt: string; ai: Options['ai']; people?: Options['people'] },
   fetchFn: typeof fetch = fetch,
 ): Promise<Upload> {
   const headers: Record<string, string> = {
@@ -132,7 +148,13 @@ export async function uploadViaMcp(
 
   const { msg } = await rpc(2, 'tools/call', {
     name: 'uploadMedia',
-    arguments: { data: file.data.toString('base64'), filename: file.filename, alt: meta.alt, aiLabel: meta.ai },
+    arguments: {
+      data: file.data.toString('base64'),
+      filename: file.filename,
+      alt: meta.alt,
+      aiLabel: meta.ai,
+      people: meta.people,
+    },
   })
   if (msg.error) throw new Error(`CMS refused the upload: ${msg.error.message}`)
   const text = (msg.result?.content ?? []).map((c) => c.text ?? '').join('\n')

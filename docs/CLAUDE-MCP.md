@@ -50,6 +50,11 @@ under KI-Zugänge if a device is lost.
   photo) on upload. The site draws the styleguide's KI label over the visible
   corner of every crop; don't bake a label into the file. Editors set it in the
   media sidebar ("KI-Kennzeichen").
+- **People on photos (S1.10):** every image upload needs `people: "none"` (no
+  recognisable person) or `"consent"` (the people shown agreed, with the website
+  named; parents for children). Without it the upload is refused. Claude asks the
+  editor rather than guessing. Editors answer in the media sidebar ("Personen auf
+  dem Bild"); older photos show "Noch nicht geklärt" until someone answers.
 - An image dropped into a chat can't be uploaded as a file: Claude sees the
   picture, not its bytes. Give a link, or use Claude Code / Desktop on a file on disk.
 - Without a valid key the endpoint answers 401.

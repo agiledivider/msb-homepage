@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { CollectionConfig } from 'payload'
+import { peopleConsentField } from '../fields/peopleConsent'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -13,7 +14,7 @@ export const Media: CollectionConfig = {
   admin: {
     group: 'Inhalte',
     useAsTitle: 'alt',
-    defaultColumns: ['filename', 'alt', 'mimeType', 'aiLabel', 'uploadedByClaude', 'updatedAt'],
+    defaultColumns: ['filename', 'alt', 'mimeType', 'people', 'aiLabel', 'uploadedByClaude', 'updatedAt'],
   },
   upload: {
     // MEDIA_DIR lets prod point uploads at a mounted volume (standalone builds
@@ -36,6 +37,7 @@ export const Media: CollectionConfig = {
   },
   fields: [
     { name: 'alt', type: 'text', required: true },
+    peopleConsentField(), // S1.10
     {
       // Styleguide "Bilder": AI images carry the KI label. The site draws it over
       // the visible corner of every crop (components/Media.tsx), so the file

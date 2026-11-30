@@ -1,5 +1,6 @@
 import type { PayloadRequest } from 'payload'
 import { z } from 'zod'
+import { isPhotoType, PEOPLE_ANSWERS, PEOPLE_RULE } from '../../fields/peopleConsent'
 import { type FetchDeps, fetchPublicFile } from './fetchPublicFile'
 import { MAX_UPLOAD_BYTES, safeFileName, sniffType } from './mediaFile'
 
@@ -17,6 +18,14 @@ const parameters = {
     .describe(
       'KI label (styleguide): "generated" if an AI made the whole image, "edited" if a real photo was changed with AI. ' +
         'The site draws the label over the image corner; never bake it into the file.',
+    ),
+  people: z
+    .enum(PEOPLE_ANSWERS)
+    .optional()
+    .describe(
+      'Required for images (S1.10): "none" if no recognisable person is shown, "consent" if the people shown agreed. ' +
+        'Ask the editor; never guess. ' +
+        PEOPLE_RULE,
     ),
 }
 
@@ -52,12 +61,16 @@ export const makeUploadMediaTool = (fetchDeps: FetchDeps = {}) => ({
 
     const type = sniffType(bytes)
     if (!type) throw new Error('only JPEG, PNG, GIF, WebP and PDF files can be uploaded')
+    if (isPhotoType(type.mimeType) && !args.people)
+      throw new Error(
+        `people is required for images: ask the editor whether recognisable people are shown ("none") or they consented ("consent"). ${PEOPLE_RULE}`,
+      )
     const wanted = args.filename ?? (args.url ? new URL(args.url).pathname : undefined)
     const name = safeFileName(wanted, type.ext)
 
     const doc = await req.payload.create({
       collection: 'media',
-      data: { alt: args.alt, aiLabel: args.aiLabel } as never,
+      data: { alt: args.alt, aiLabel: args.aiLabel, people: args.people } as never,
       file: { data: Buffer.from(bytes), mimetype: type.mimeType, name, size: bytes.length },
       user: req.user,
       overrideAccess: false,

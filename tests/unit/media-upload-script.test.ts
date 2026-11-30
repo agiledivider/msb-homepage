@@ -34,17 +34,20 @@ const aFakeCms = (toolText: string, opts: { isError?: boolean; sse?: boolean } =
 
 describe('media:upload command line', () => {
   it('reads file, alt text, AI label and size', () => {
-    expect(parseCli(['photo.jpg', '--alt', ' Ein Drucker ', '--ai', 'edited', '--max', '1200'])).toEqual({
+    expect(
+      parseCli(['photo.jpg', '--alt', ' Ein Drucker ', '--ai', 'edited', '--people', 'none', '--max', '1200']),
+    ).toEqual({
       file: 'photo.jpg',
       alt: 'Ein Drucker',
       ai: 'edited',
+      people: 'none',
       max: 1200,
     })
   })
 
   it('names every problem at once', () => {
-    expect(() => parseCli(['--ai', 'maybe', '--max', 'big'])).toThrow(
-      /one file[\s\S]*--alt is required[\s\S]*--ai must be[\s\S]*--max must be/,
+    expect(() => parseCli(['--ai', 'maybe', '--people', 'maybe', '--max', 'big'])).toThrow(
+      /one file[\s\S]*--alt is required[\s\S]*--ai must be[\s\S]*--people must be[\s\S]*--max must be/,
     )
   })
 
