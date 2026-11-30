@@ -122,6 +122,12 @@ The site has no favicon, so its tabs, bookmarks and search results show a blank 
 
 **Implementation notes:** `scripts/icons.ts` (`pnpm icons`, `--check`) renders everything from `public/logo/signet-green.svg` into `public/` (copied by `publish:static`): `icons/icon.svg` + `favicon.ico` (16/32/48, PNG inside), `icons/apple-touch-icon.png` (180), `icon-192/512` and a maskable 512 on Papier, `manifest.webmanifest`; the CMS gets `icons/admin-icon.svg`/`-32.png` on Tannennacht via `admin.meta.icons`. Site links in the frontend layout's `metadata.icons`/`manifest`. Enforced by `tests/fitness/icons.test.ts`. Not yet checked on a real iPhone/Android home screen. f88881e.
 
+### ⏳ S1.8 — Visitors' browsers never contact the status service (S)
+**Source:** msb-research `datenschutz/status.md` 6.2 Nr. 1 (2026-11-30).
+The open/closed status in the top strip and footer is fetched by every visitor's browser straight from status.makerspacebonn.de, every few minutes. So the IP address of every homepage visitor lands in the logs of a separate server (privately run for the Verein under an AVV), and the Datenschutzerklärung has to explain that. The homepage itself should fetch the status and hand it to the browser.
+
+**AC:** while browsing the site, the browser's network tab shows no request to status.makerspacebonn.de; top strip and footer still show the current status, at most a few minutes late; if the status service is down, the fallback looks as it does today; afterwards the "Öffnungsstatus" paragraph is no longer needed in the Datenschutzerklärung.
+
 ---
 
 ## E2 — Security hardening (audit 2026-11-20)
