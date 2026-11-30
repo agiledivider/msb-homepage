@@ -30,7 +30,7 @@ Stand: 26.11.2026
 
 ## Datenschutzerklärung für den ganzen Verein (29.11.2026)
 
-Die Seite `/datenschutz` wird die eine Datenschutzerklärung des Vereins. Fünf neue Abschnitte liegen im CMS als **Entwurf** an der Seite „Datenschutz“; online ist weiter die bisherige Fassung. Andere Dienste verlinken die Abschnitte über feste Sprungmarken, die sich nicht mehr ändern dürfen:
+Die Seite `/datenschutz` wird die eine Datenschutzerklärung des Vereins. Sieben neue Abschnitte liegen im CMS als **Entwurf** an der Seite „Datenschutz“; online ist weiter die bisherige Fassung. Andere Dienste verlinken die Abschnitte über feste Sprungmarken, die sich nicht mehr ändern dürfen:
 
 | Abschnitt | Sprungmarke | Story | Quelle (msb-research) |
 |---|---|---|---|
@@ -39,6 +39,8 @@ Die Seite `/datenschutz` wird die eine Datenschutzerklärung des Vereins. Fünf 
 | Vereinskonto und Anmeldung | `/datenschutz#vereinskonto` | – | `datenschutz/kanidm.md` |
 | Chat (Zulip) | `/datenschutz#zulip` | – | `datenschutz/zulip.md` |
 | Discord | `/datenschutz#discord` | – | `datenschutz/discord.md` |
+| Wiki | `/datenschutz#wiki` | – | `datenschutz/xwiki.md` |
+| Videokonferenzen | `/datenschutz#videokonferenzen` | – | `datenschutz/videokonferenzen-umfragen.md` |
 
 Im Entwurf stehen noch Markierungen: **[eckige Klammern]** sind offene Entscheidungen, **⚠ (6.x Nr. y)** heißt, der Satz stimmt erst, wenn der genannte Punkt aus Abschnitt 6 der Quelldatei umgesetzt ist. Beide müssen vor der Freigabe entschieden und aus dem Text entfernt sein.
 
@@ -56,3 +58,5 @@ Im Entwurf stehen noch Markierungen: **[eckige Klammern]** sind offene Entscheid
 - [ ] **Vereinskonto (Kanidm)** – offen laut `kanidm.md` Abschnitt 6: Server und Standort [in Klammern] (6.1 Nr. 1); nur nötige Gruppen an Dienste (⚠ 6.2 Nr. 1), Protokolle nach [14] Tagen löschen (⚠ 6.2 Nr. 3), Datensicherungen [7] Tage (⚠ 6.2 Nr. 2), Konto [3 Monate] nach Austritt löschen (⚠ 6.3 Nr. 1).
 - [ ] **Zulip** – offen laut `zulip.md` Abschnitt 6: eigener Jitsi statt meet.jit.si (⚠ 6.2 Nr. 2), Benachrichtigungen [mit/ohne Nachrichtentext] (⚠ 6.2 Nr. 6), Gravatar aus (⚠ 6.2 Nr. 1), Aufbewahrung [2 Jahre] Kanäle / [1 Jahr] Direktnachrichten beschließen (⚠ 6.2 Nr. 5, 6.3 Nr. 1), Ablauf beim Austritt mit [3 Monaten] (⚠ 6.2 Nr. 7).
 - [ ] **Discord** – offen laut `discord.md` Abschnitt 6: klarstellen, dass Discord freiwillig ist und alles Wichtige auch ohne Discord erreichbar ist (⚠ 6.3 Nr. 1); Bot löscht Mitgliedscodes beim Austritt (⚠ 6.2 Nr. 4); Export und `!image` ausgeliefert entfernt (⚠ 6.2 Nr. 1, 2).
+- [ ] **Wiki (XWiki)** – offen laut `xwiki.md` Abschnitt 6: Protokolle nach [14] Tagen löschen, Benachrichtigungen nach einem Jahr (⚠ 6.2 Nr. 5); YouTube und Shopify entfernen (⚠ 6.2 Nr. 1); Autorennamen nur für Angemeldete (⚠ 6.2 Nr. 2, Entscheidung 6.3 Nr. 1); Anmeldung mit Vereinskonto, Selbstregistrierung zu (⚠ 6.2 Nr. 3, 4); Profil [drei Monate] nach Austritt löschen; die nach einem Mitglied benannte Seite mit der Person klären (6.3 Nr. 2). Danach den Datenschutz-Link im Wiki auf `/datenschutz#wiki` umstellen (6.3 Nr. 3).
+- [ ] **Videokonferenzen (BigBlueButton, Jitsi)** – offen laut `videokonferenzen-umfragen.md` Abschnitt 6: der ganze Jitsi-Absatz steht in Klammern, bis entschieden ist, ob Jitsi bleibt (6.2 Nr. 3, 6.3 Nr. 3; Jitsi ist gerade offline); Aufnahmeregel beschließen (⚠ 6.3 Nr. 1) und Lernanalyse aus oder nur für Workshops (6.3 Nr. 2); Löschfristen in BBB prüfen und setzen: Inhalte nach fünf Tagen (⚠ 6.1 Nr. 2), Aufnahmen nach [90] Tagen und Protokolle nach [14] Tagen (⚠ 6.2 Nr. 1); Konto [drei Monate] nach Austritt löschen. Danach den Datenschutz-Link in Greenlight auf `/datenschutz#videokonferenzen` umstellen (6.2 Nr. 2). Einen Abschnitt „Umfragen“ (LimeSurvey) gibt es erst, wenn der Dienst wieder läuft (Zertifikat seit 28.07.2026 abgelaufen, 6.2 Nr. 4).
