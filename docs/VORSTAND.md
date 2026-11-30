@@ -30,7 +30,7 @@ Stand: 26.11.2026
 
 ## Datenschutzerklärung für den ganzen Verein (29.11.2026)
 
-Die Seite `/datenschutz` wird die eine Datenschutzerklärung des Vereins. Neun neue Abschnitte (unter acht Sprungmarken) liegen im CMS als **Entwurf** an der Seite „Datenschutz“; online ist weiter die bisherige Fassung. Andere Dienste verlinken die Abschnitte über feste Sprungmarken, die sich nicht mehr ändern dürfen:
+Die Seite `/datenschutz` wird die eine Datenschutzerklärung des Vereins. Zehn neue Abschnitte (unter neun Sprungmarken) liegen im CMS als **Entwurf** an der Seite „Datenschutz“; online ist weiter die bisherige Fassung. Andere Dienste verlinken die Abschnitte über feste Sprungmarken, die sich nicht mehr ändern dürfen:
 
 | Abschnitt | Sprungmarke | Story | Quelle (msb-research) |
 |---|---|---|---|
@@ -42,6 +42,7 @@ Die Seite `/datenschutz` wird die eine Datenschutzerklärung des Vereins. Neun n
 | Wiki | `/datenschutz#wiki` | – | `datenschutz/xwiki.md` |
 | Videokonferenzen | `/datenschutz#videokonferenzen` | – | `datenschutz/videokonferenzen-umfragen.md` |
 | Schließberechtigung und Öffnungszeiten | `/datenschutz#zutritt` | – | `datenschutz/zutritt.md`, `datenschutz/engel.md` |
+| Inventar-App | `/datenschutz#inventar` | – | `datenschutz/inventar.md` (Text: `msb-inventory/docs/Datenschutz.md` §6, a7123dc) |
 
 Im Entwurf stehen noch Markierungen: **[eckige Klammern]** sind offene Entscheidungen, **⚠ (6.x Nr. y)** heißt, der Satz stimmt erst, wenn der genannte Punkt aus Abschnitt 6 der Quelldatei umgesetzt ist. Beide müssen vor der Freigabe entschieden und aus dem Text entfernt sein.
 
@@ -66,3 +67,4 @@ Im Entwurf stehen noch Markierungen: **[eckige Klammern]** sind offene Entscheid
   - Im Verein regeln (`zutritt.md` 6.2): eine Liste der Schließberechtigten an einem Ort (z. B. Vereinsruhe), Abmeldung bei der Telekom am selben Tag und Karte zurück, nur Name und Art der Berechtigung an die Telekom, Frist für die eigene Liste [ein Jahr].
   - Heribert fragen (`engel.md` 6.1): wo engel läuft, was je Person gespeichert wird, wer die Einträge sieht, wie der Abgleich mit dem Google Kalender läuft, wie lange vergangene Einträge bleiben.
   - Vorstand (`engel.md` 6.2): Namen der Öffner nicht öffentlich, Frist für vergangene Einträge [drei Monate], bei privatem Server ein AVV oder Umzug auf eine Instanz des Vereins.
+- [ ] **Inventar-App (zeug.makerspacebonn.de)** – offen laut `inventar.md` Abschnitt 6: Löschfristen aus Abschnitt 5 beschließen; die letzte, kursive Zeile im Text („[Speicherdauer, Rechtsgrundlage und Ansprechpartner ergänzen]“) ist ein Platzhalter dafür. In der App umsetzen: Löschfristen PRIV-002 bis PRIV-006 und Gruppenliste nicht mehr protokollieren (ARCH-011), beides im Backlog von `msb-inventory`. Google als Unterauftragsverarbeiter für Gemini genehmigen (Anlage 3 des AVV); zieht die App zum Verein um, braucht es einen eigenen bezahlten Zugang des Vereins.
