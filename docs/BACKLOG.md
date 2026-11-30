@@ -138,11 +138,13 @@ Photos uploaded to the CMS keep their original file, with all its metadata, publ
 
 **Implementation notes:** an empty `upload.constructorOptions` in `src/collections/Media.ts` makes Payload send the original through sharp too (`.rotate()`, EXIF/XMP/IPTC dropped); without a sharp option it stores the original byte-for-byte (`docs/runtime-traps.md`). Side effects: JPEG originals are re-encoded at quality 80, Display P3 photos become sRGB. `src/seed/stripMediaMetadata.ts` runs in the prod seed at every start and sweeps every image in the media folder, including files no record points to (61 on staging); clean files cost only a header read. Staging check 2026-11-30: 1006 images, 0 with metadata, `IMG_5981` clean. Not covered: PDF metadata. Test: `tests/integration/media-metadata.test.ts` (9a9abe0, fabdb63).
 
-### ⏳ S1.10 — Photos of recognisable people only with consent (S)
+### ✅ S1.10 — Photos of recognisable people only with consent (S) — 2026-11-30
 **Source:** msb-datenschutz `homepage.md` 6.3, decided by Falk 2026-11-30.
 The Verein decided that photos showing recognisable people are only published with their consent, and that this consent names the channels (website, Instagram, Facebook, LinkedIn); for children their parents consent. Today nothing in the CMS asks about it, so an editor can upload and use any photo without thinking of it.
 
 **AC:** every photo in the media library records either "recognisable people: consent given" or "no recognisable people"; an editor uploading a photo is asked about it and told what the consent must cover (named channels, parents for children); the same applies to the photo of a Werkstatt contact person; photos already in the library show that the question is still open, so editors can catch up.
+
+**Implementation notes:** select field `people` on media (`src/fields/peopleConsent.ts`): `none`, `consent`, `open`. A new raster image from someone logged in (CMS editor, Claude via MCP) must answer `none` or `consent`; `open` is only kept on images that already had it. Seeds and scripts without a user get `open`. PDFs and SVG logos are not asked. The field hint names the channels and parental consent; the Werkstatt contact photo field points to it. Migration `20261130_215636_media_people_consent` marks existing images `open` (271 on staging). MCP `uploadMedia` refuses a photo without `people`, before anything is stored; `media:upload --people none|consent`. Media list: column plus larger, uncropped previews (`custom.scss`). Grid view: S9.7. Verified on staging 2026-11-30 via MCP (refusal, 271 open, SVGs unasked). Tests: `tests/integration/media-people.test.ts`, `mcp.test.ts`, `tests/unit/media-upload-script.test.ts` (d4c142f).
 
 ---
 
@@ -713,6 +715,12 @@ With the admin sidebar collapsed to icons, the logout is no longer visible, so a
 **AC:** with the sidebar collapsed, logging out is one visible, labelled control (icon with a tooltip or text for screen readers); it behaves like the existing logout; with the sidebar open nothing changes; usable at 375 px.
 
 **Implementation notes:** the closed-sidebar rail (S9.1) ends with a logout link at the bottom (`NavRail.tsx`), same URL and label as Payload's own button (`admin.routes.logout`, `authentication:logOut`), tooltip on hover/focus. Payload's button in the open sidebar now uses the same Font Awesome icon (`faRightFromBracket`, `nav-logout` in `scripts/nav-icons.ts`). Phones keep the overlay menu, logout at its bottom as before. Test: `tests/unit/nav-rail-logout.test.tsx`. Checked in Blink at 1280 px (logout ends the session) and 375 px.
+
+### ⏳ S9.7 — Editors browse the media library as a grid of pictures (S)
+**Source:** Falk, 2026-11-30, while checking photos for S1.10.
+The media library only has a table. Even with larger previews, an editor looking for a picture or going through photos (e.g. answering "Personen auf dem Bild" for older uploads) sees only a few per screen and has to read file names. A grid of pictures would let them scan the library by eye.
+
+**AC:** the media library offers a grid view next to the existing list, and the editor can switch between them; each tile shows the picture uncropped, large enough to see who is on it, with its alt text and whether "Personen auf dem Bild" is still open; clicking a tile opens the medium; search, filters and folders work as in the list; PDFs and logos show something recognisable; usable at 375 px.
 ---
 
 ## E10 — Werkstätten
