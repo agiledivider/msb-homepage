@@ -1,16 +1,15 @@
-'use client'
-
-import { useEffect, useState } from 'react'
 import { z } from 'zod'
 
 /**
- * Live opening state from the MakerSpace's SpaceAPI (status.makerspacebonn.de).
- * Used by the top strip and the footer. The API returns only open/closed and an
- * optional "open until"; regular hours are not part of it (checked 2026-11-22).
+ * Live opening state from the MakerSpace's SpaceAPI (status.makerspacebonn.de),
+ * shown in the top strip. The API returns only open/closed and an optional
+ * "open until"; regular hours are not part of it (checked 2026-11-22).
+ *
+ * Only the server talks to the SpaceAPI (src/lib/spaceStateSource.ts); browsers
+ * ask this site's STATUS_ENDPOINT, so no visitor IP reaches the status host (S1.8).
  */
 export const SPACE_API = 'https://status.makerspacebonn.de/api/spaceapi'
-const REFRESH_MS = 5 * 60 * 1000 // refresh every five minutes
-const TIMEOUT_MS = 8000
+export const STATUS_ENDPOINT = '/status.json'
 
 const SpaceStateSchema = z.object({
   open: z.boolean(),
@@ -27,6 +26,14 @@ export function parseSpaceApi(body: unknown): SpaceState | null {
   return parsed.success ? parsed.data.state : null
 }
 
+const StatusResponseSchema = z.object({ state: SpaceStateSchema.nullable() })
+
+/** Parses this site's STATUS_ENDPOINT body; null for unknown or malformed. */
+export function parseStatusResponse(body: unknown): SpaceState | null {
+  const parsed = StatusResponseSchema.safeParse(body)
+  return parsed.success ? parsed.data.state : null
+}
+
 /** German labels mirroring the original SpaceAPI iframe script (short = mobile, full = desktop). */
 export function stateLabels(state: SpaceState): { short: string; full: string } {
   if (!state.open) return { short: 'Geschlossen', full: 'Der MakerSpace ist geschlossen' }
@@ -36,31 +43,4 @@ export function stateLabels(state: SpaceState): { short: string; full: string } 
       full: `Der MakerSpace ist für Mitglieder bis ${state.openUntil} geöffnet.`,
     }
   return { short: 'Für Mitglieder geöffnet', full: 'Der MakerSpace ist für Mitglieder geöffnet' }
-}
-
-/** Live state, refreshed every five minutes; null until the first answer (or if the API is down). */
-export function useSpaceState(): SpaceState | null {
-  const [state, setState] = useState<SpaceState | null>(null)
-
-  useEffect(() => {
-    let active = true
-    const load = async () => {
-      try {
-        const res = await fetch(SPACE_API, { signal: AbortSignal.timeout(TIMEOUT_MS) })
-        if (!res.ok) return
-        const next = parseSpaceApi(await res.json())
-        if (active && next) setState(next)
-      } catch {
-        // Network error or timeout: keep the last known state (or the fallback).
-      }
-    }
-    load()
-    const id = setInterval(load, REFRESH_MS)
-    return () => {
-      active = false
-      clearInterval(id)
-    }
-  }, [])
-
-  return state
 }

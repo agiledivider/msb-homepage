@@ -25,8 +25,10 @@ describe('security headers', () => {
     expect(csp).not.toContain('unsafe-eval')
   })
 
-  it("let the site reach the SpaceAPI for the top strip's open/closed state", () => {
-    expect(contentSecurityPolicy()).toContain(`connect-src 'self' ${new URL(SPACE_API).origin}`)
+  it('keep browsers away from the status host: the server fetches the state (S1.8)', () => {
+    const csp = contentSecurityPolicy()
+    expect(csp).toContain("connect-src 'self';")
+    expect(csp).not.toContain(new URL(SPACE_API).origin)
   })
 
   it('leave HSTS out and allow HMR in development', () => {

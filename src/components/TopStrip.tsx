@@ -1,6 +1,7 @@
 'use client'
 
-import { stateLabels, useSpaceState } from '@/lib/spaceState'
+import { stateLabels } from '@/lib/spaceState'
+import { useSpaceState } from '@/lib/useSpaceState'
 
 /** Thin status strip above the header (live opening state + address). */
 

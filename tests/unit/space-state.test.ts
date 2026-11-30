@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseSpaceApi, stateLabels } from '@/lib/spaceState'
+import { parseSpaceApi, parseStatusResponse, stateLabels } from '@/lib/spaceState'
 
 describe('parseSpaceApi', () => {
   it.each([
@@ -32,5 +32,16 @@ describe('stateLabels', () => {
     [{ open: true, openUntil: '21:00' }, 'Für Mitglieder bis 21:00 geöffnet.'],
   ])('%j → %s', (state, short) => {
     expect(stateLabels(state).short).toBe(short)
+  })
+})
+
+describe('parseStatusResponse (/status.json)', () => {
+  it.each([
+    ['open', { state: { open: true, openUntil: '21:00' } }, { open: true, openUntil: '21:00' }],
+    ['unknown', { state: null }, null],
+    ['malformed', { state: { open: 'yes' } }, null],
+    ['not JSON shape', 'Bad Gateway', null],
+  ])('%s', (_name, body, expected) => {
+    expect(parseStatusResponse(body)).toEqual(expected)
   })
 })

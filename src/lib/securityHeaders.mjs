@@ -22,8 +22,8 @@ export function contentSecurityPolicy({ dev = false } = {}) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    // the top strip's open/closed state comes from the SpaceAPI (src/lib/spaceState.ts)
-    `connect-src 'self' https://status.makerspacebonn.de${dev ? ' ws: wss:' : ''}`,
+    // same origin only: the open/closed state comes via /status.json (S1.8)
+    `connect-src 'self'${dev ? ' ws: wss:' : ''}`,
     "media-src 'self'",
     "worker-src 'self' blob:",
     // the CMS live preview and the hero preview frame the site itself

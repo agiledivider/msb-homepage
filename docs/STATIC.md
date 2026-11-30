@@ -158,6 +158,7 @@ together with the code.
 | Paged lists | `/blog/seite/N` and `/events/archiv/<year>` are all in `dist/` and the sitemap | S5.10, S5.9 |
 | Images | KI label and focal point render in the bundle; image ladder covers every width used | S4.5, S5.7, `static-image-ladder` |
 | Documents | PDFs from the Verein page are copied into the bundle | S3.3 |
+| Open/closed state | **breaks in a static bundle:** the top strip asks the site's own `/status.json` (the server fetches the SpaceAPI, so no visitor IP reaches status.makerspacebonn.de); a bundle has no server, so the strip only shows its fallback text. Fix: let the host proxy `/status.json` to the SpaceAPI, or go back to the browser fetching it directly (old implementation: `src/lib/spaceState.ts` and the `connect-src` entry in `src/lib/securityHeaders.mjs` at `31a533b`; that brings the Öffnungsstatus paragraph back into the Datenschutzerklärung) | S1.8 |
 | Legacy redirects | the bundle carries the same 301 rules as `src/proxy.ts` | S1.3, S7.1 |
 | e2e | the `dist/` bundle gets its own e2e run | S6.6 |
 | Statistics | the bundle has no beacon (nothing to count to); counting needs the beacon pointed at the app's `/api/stats/hit` (cross-origin: CORS + CSP `connect-src`) or nginx-log counting | S5.11 |
