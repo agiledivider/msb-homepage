@@ -5,6 +5,7 @@ import { seedSiteContent } from './content'
 import { upsertLegacyArticles } from './legacy'
 import { fillLegacyAuthors } from './legacyAuthors'
 import { upsertLegalPages } from './legal'
+import { stripMediaMetadata } from './stripMediaMetadata'
 import { convertVereinPage } from './vereinLayout'
 import { upsertWorkshops } from './workshops'
 
@@ -112,6 +113,8 @@ const run = async () => {
   await upsertWorkshops(payload)
   // Old Joomla posts lost their author on import (S5.13): fill the empty ones.
   await fillLegacyAuthors(payload)
+  // Photos uploaded before S1.9 still carry GPS/camera data on disk: strip once.
+  await stripMediaMetadata(payload)
 
   payload.logger.info('✓ prod seed done')
 }

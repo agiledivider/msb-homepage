@@ -27,6 +27,12 @@ export const Media: CollectionConfig = {
     // Show a preview (the 400px size) as the thumbnail in the admin list + cells.
     adminThumbnail: 'thumbnail',
     mimeTypes: ['image/*', 'application/pdf'],
+    // S1.9: no GPS position or camera model in any public file. Payload keeps the
+    // original byte-for-byte unless some sharp option is set; any constructorOptions
+    // (even empty) routes it through sharp, which applies the EXIF orientation and
+    // drops EXIF/XMP/IPTC (withMetadata stays off). Guarded by
+    // tests/integration/media-metadata.test.ts. Files from before: stripMediaMetadata.
+    constructorOptions: {},
   },
   fields: [
     { name: 'alt', type: 'text', required: true },
