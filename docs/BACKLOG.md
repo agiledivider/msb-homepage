@@ -128,11 +128,13 @@ The open/closed status in the top strip and footer is fetched by every visitor's
 
 **AC:** while browsing the site, the browser's network tab shows no request to status.makerspacebonn.de; top strip and footer still show the current status, at most a few minutes late; if the status service is down, the fallback looks as it does today; afterwards the "Öffnungsstatus" paragraph is no longer needed in the Datenschutzerklärung.
 
-### ⏳ S1.9 — Photos on the site give away no location or device (S)
+### ✅ S1.9 — Photos on the site give away no location or device (S) — 2026-11-30
 **Source:** msb-datenschutz `homepage.md` 6.2, decided by Falk 2026-11-30.
 Photos uploaded to the CMS keep their original file, with all its metadata, publicly reachable. A phone photo on staging still carries GPS coordinates and the phone model, so anyone can find out where it was taken and with what. Uploaded photos should lose this metadata, the original included.
 
 **AC:** a photo uploaded through the CMS (or by Claude) with GPS and camera data is served without them, in every size and as the original; the picture still looks the same (orientation kept); photos already on the server have been checked once and cleaned where needed, including the one on staging known to carry GPS data.
+
+**Implementation notes:** an empty `upload.constructorOptions` in `src/collections/Media.ts` makes Payload send the original through sharp too (`.rotate()`, EXIF/XMP/IPTC dropped); without a sharp option it stores the original byte-for-byte (`docs/runtime-traps.md`). Side effects: JPEG originals are re-encoded at quality 80, Display P3 photos become sRGB. `src/seed/stripMediaMetadata.ts` runs in the prod seed at every start and sweeps every image in the media folder, including files no record points to (61 on staging); clean files cost only a header read. Staging check 2026-11-30: 1006 images, 0 with metadata, `IMG_5981` clean. Not covered: PDF metadata. Test: `tests/integration/media-metadata.test.ts` (9a9abe0, fabdb63).
 
 ### ⏳ S1.10 — Photos of recognisable people only with consent (S)
 **Source:** msb-datenschutz `homepage.md` 6.3, decided by Falk 2026-11-30.
