@@ -30,7 +30,7 @@ Stand: 26.11.2026
 
 ## Datenschutzerklärung für den ganzen Verein (29.11.2026)
 
-Die Seite `/datenschutz` wird die eine Datenschutzerklärung des Vereins. Sieben neue Abschnitte liegen im CMS als **Entwurf** an der Seite „Datenschutz“; online ist weiter die bisherige Fassung. Andere Dienste verlinken die Abschnitte über feste Sprungmarken, die sich nicht mehr ändern dürfen:
+Die Seite `/datenschutz` wird die eine Datenschutzerklärung des Vereins. Neun neue Abschnitte (unter acht Sprungmarken) liegen im CMS als **Entwurf** an der Seite „Datenschutz“; online ist weiter die bisherige Fassung. Andere Dienste verlinken die Abschnitte über feste Sprungmarken, die sich nicht mehr ändern dürfen:
 
 | Abschnitt | Sprungmarke | Story | Quelle (msb-research) |
 |---|---|---|---|
@@ -41,6 +41,7 @@ Die Seite `/datenschutz` wird die eine Datenschutzerklärung des Vereins. Sieben
 | Discord | `/datenschutz#discord` | – | `datenschutz/discord.md` |
 | Wiki | `/datenschutz#wiki` | – | `datenschutz/xwiki.md` |
 | Videokonferenzen | `/datenschutz#videokonferenzen` | – | `datenschutz/videokonferenzen-umfragen.md` |
+| Schließberechtigung und Öffnungszeiten | `/datenschutz#zutritt` | – | `datenschutz/zutritt.md`, `datenschutz/engel.md` |
 
 Im Entwurf stehen noch Markierungen: **[eckige Klammern]** sind offene Entscheidungen, **⚠ (6.x Nr. y)** heißt, der Satz stimmt erst, wenn der genannte Punkt aus Abschnitt 6 der Quelldatei umgesetzt ist. Beide müssen vor der Freigabe entschieden und aus dem Text entfernt sein.
 
@@ -60,3 +61,8 @@ Im Entwurf stehen noch Markierungen: **[eckige Klammern]** sind offene Entscheid
 - [ ] **Discord** – offen laut `discord.md` Abschnitt 6: klarstellen, dass Discord freiwillig ist und alles Wichtige auch ohne Discord erreichbar ist (⚠ 6.3 Nr. 1); Bot löscht Mitgliedscodes beim Austritt (⚠ 6.2 Nr. 4); Export und `!image` ausgeliefert entfernt (⚠ 6.2 Nr. 1, 2).
 - [ ] **Wiki (XWiki)** – offen laut `xwiki.md` Abschnitt 6: Protokolle nach [14] Tagen löschen, Benachrichtigungen nach einem Jahr (⚠ 6.2 Nr. 5); YouTube und Shopify entfernen (⚠ 6.2 Nr. 1); Autorennamen nur für Angemeldete (⚠ 6.2 Nr. 2, Entscheidung 6.3 Nr. 1); Anmeldung mit Vereinskonto, Selbstregistrierung zu (⚠ 6.2 Nr. 3, 4); Profil [drei Monate] nach Austritt löschen; die nach einem Mitglied benannte Seite mit der Person klären (6.3 Nr. 2). Danach den Datenschutz-Link im Wiki auf `/datenschutz#wiki` umstellen (6.3 Nr. 3).
 - [ ] **Videokonferenzen (BigBlueButton, Jitsi)** – offen laut `videokonferenzen-umfragen.md` Abschnitt 6: der ganze Jitsi-Absatz steht in Klammern, bis entschieden ist, ob Jitsi bleibt (6.2 Nr. 3, 6.3 Nr. 3; Jitsi ist gerade offline); Aufnahmeregel beschließen (⚠ 6.3 Nr. 1) und Lernanalyse aus oder nur für Workshops (6.3 Nr. 2); Löschfristen in BBB prüfen und setzen: Inhalte nach fünf Tagen (⚠ 6.1 Nr. 2), Aufnahmen nach [90] Tagen und Protokolle nach [14] Tagen (⚠ 6.2 Nr. 1); Konto [drei Monate] nach Austritt löschen. Danach den Datenschutz-Link in Greenlight auf `/datenschutz#videokonferenzen` umstellen (6.2 Nr. 2). Einen Abschnitt „Umfragen“ (LimeSurvey) gibt es erst, wenn der Dienst wieder läuft (Zertifikat seit 28.07.2026 abgelaufen, 6.2 Nr. 4).
+- [ ] **Zutritt (Telekom-Karten, Pforte, engel)** – fast alle Klammern hängen an Antworten von außen:
+  - Telekom fragen (`zutritt.md` 6.1): welche Daten sie zu Karteninhabern und zur Pfortenliste speichert, ob und wie lange sie Türöffnungen protokolliert, Link zu ihrer Datenschutzinformation, Vertragsgrundlage, Ablauf beim An- und Abmelden.
+  - Im Verein regeln (`zutritt.md` 6.2): eine Liste der Schließberechtigten an einem Ort (z. B. Vereinsruhe), Abmeldung bei der Telekom am selben Tag und Karte zurück, nur Name und Art der Berechtigung an die Telekom, Frist für die eigene Liste [ein Jahr].
+  - Heribert fragen (`engel.md` 6.1): wo engel läuft, was je Person gespeichert wird, wer die Einträge sieht, wie der Abgleich mit dem Google Kalender läuft, wie lange vergangene Einträge bleiben.
+  - Vorstand (`engel.md` 6.2): Namen der Öffner nicht öffentlich, Frist für vergangene Einträge [drei Monate], bei privatem Server ein AVV oder Umzug auf eine Instanz des Vereins.
