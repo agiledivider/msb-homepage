@@ -123,19 +123,19 @@ The site has no favicon, so its tabs, bookmarks and search results show a blank 
 **Implementation notes:** `scripts/icons.ts` (`pnpm icons`, `--check`) renders everything from `public/logo/signet-green.svg` into `public/` (copied by `publish:static`): `icons/icon.svg` + `favicon.ico` (16/32/48, PNG inside), `icons/apple-touch-icon.png` (180), `icon-192/512` and a maskable 512 on Papier, `manifest.webmanifest`; the CMS gets `icons/admin-icon.svg`/`-32.png` on Tannennacht via `admin.meta.icons`. Site links in the frontend layout's `metadata.icons`/`manifest`. Enforced by `tests/fitness/icons.test.ts`. Not yet checked on a real iPhone/Android home screen. f88881e.
 
 ### ⏳ S1.8 — Visitors' browsers never contact the status service (S)
-**Source:** msb-research `datenschutz/status.md` 6.2 Nr. 1 (2026-11-30).
+**Source:** msb-datenschutz `status.md` 6.2 Nr. 1 (2026-11-30).
 The open/closed status in the top strip and footer is fetched by every visitor's browser straight from status.makerspacebonn.de, every few minutes. So the IP address of every homepage visitor lands in the logs of a separate server (privately run for the Verein under an AVV), and the Datenschutzerklärung has to explain that. The homepage itself should fetch the status and hand it to the browser.
 
 **AC:** while browsing the site, the browser's network tab shows no request to status.makerspacebonn.de; top strip and footer still show the current status, at most a few minutes late; if the status service is down, the fallback looks as it does today; afterwards the "Öffnungsstatus" paragraph is no longer needed in the Datenschutzerklärung.
 
 ### ⏳ S1.9 — Photos on the site give away no location or device (S)
-**Source:** msb-research `datenschutz/homepage.md` 6.2, decided by Falk 2026-11-30.
+**Source:** msb-datenschutz `homepage.md` 6.2, decided by Falk 2026-11-30.
 Photos uploaded to the CMS keep their original file, with all its metadata, publicly reachable. A phone photo on staging still carries GPS coordinates and the phone model, so anyone can find out where it was taken and with what. Uploaded photos should lose this metadata, the original included.
 
 **AC:** a photo uploaded through the CMS (or by Claude) with GPS and camera data is served without them, in every size and as the original; the picture still looks the same (orientation kept); photos already on the server have been checked once and cleaned where needed, including the one on staging known to carry GPS data.
 
 ### ⏳ S1.10 — Photos of recognisable people only with consent (S)
-**Source:** msb-research `datenschutz/homepage.md` 6.3, decided by Falk 2026-11-30.
+**Source:** msb-datenschutz `homepage.md` 6.3, decided by Falk 2026-11-30.
 The Verein decided that photos showing recognisable people are only published with their consent, and that this consent names the channels (website, Instagram, Facebook, LinkedIn); for children their parents consent. Today nothing in the CMS asks about it, so an editor can upload and use any photo without thinking of it.
 
 **AC:** every photo in the media library records either "recognisable people: consent given" or "no recognisable people"; an editor uploading a photo is asked about it and told what the consent must cover (named channels, parents for children); the same applies to the photo of a Werkstatt contact person; photos already in the library show that the question is still open, so editors can catch up.
