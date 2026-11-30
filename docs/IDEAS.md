@@ -4,8 +4,6 @@
 
 <!-- Once an idea is sliced into BACKLOG.md, remove it from here. -->
 
-- update hero preview on draft save.
-- logging in general, what should we log?
 
 # Ideas for later
 

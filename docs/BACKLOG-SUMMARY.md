@@ -2,7 +2,7 @@
 
 Generated from [BACKLOG.md](BACKLOG.md) by `scripts/backlog-summary.sh`; don't edit by hand.
 
-**27 open · 60 done** · ✅ 60 · ⏳ 26 · ⏭️ 1
+**33 open · 60 done** · ✅ 60 · ⏳ 32 · ⏭️ 1
 
 ## Blockers (2/2 done)
 
@@ -31,7 +31,7 @@ All done.
 
 - ⏳ [S4.8 — Feed site patterns back into the styleguide (S)](BACKLOG.md#L345)
 
-## E5 — Visitor and editor features (15/25 done)
+## E5 — Visitor and editor features (15/28 done)
 
 - ⏳ [S5.3 — Editors can set every label on the homepage carousel and lists (M)](BACKLOG.md#L390)
 - ⏳ [S5.4 — Visitors buy tickets or register on the event page (M)](BACKLOG.md#L396)
@@ -43,22 +43,28 @@ All done.
 - ⏳ [S5.21 — Members hand their AI a photo of any size (S)](BACKLOG.md#L521)
 - ⏳ [S5.22 — Editors schedule content to go live at a set time (M)](BACKLOG.md#L526)
 - ⏳ [S5.24 — Visitors see when the MakerSpace is usually open (M)](BACKLOG.md#L542)
+- ⏳ [S5.26 — The hero preview shows an editor's change as soon as the draft is saved (S)](BACKLOG.md#L557)
+- ⏳ [S5.27 — Editors give a photo in a text its own visible caption (S)](BACKLOG.md#L563)
+- ⏳ [S5.28 — Editors check the focal point in the shapes the site crops to (S)](BACKLOG.md#L569)
 
-## E6 — Playbook retrofit (6/11 done)
+## E6 — Playbook retrofit (6/12 done)
 
-- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L581)
-- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L586)
-- ⏳ [S6.5 — One command proves "done" (S)](BACKLOG.md#L591)
-- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L596)
-- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L601)
+- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L600)
+- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L605)
+- ⏳ [S6.5 — One command proves "done" (S)](BACKLOG.md#L610)
+- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L615)
+- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L620)
+- ⏳ [S6.12 — Errors on the live site are recorded and noticed (M)](BACKLOG.md#L668)
 
 ## E7 — Legacy migration (1/1 done)
 
 All done.
 
-## E9 — Admin area polish (6/7 done)
+## E9 — Admin area polish (6/9 done)
 
-- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L719)
+- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L745)
+- ⏳ [S9.8 — Editors see where a picture or document is used (S)](BACKLOG.md#L751)
+- ⏳ [S9.9 — A picture or document that is still used can't be deleted (S)](BACKLOG.md#L757)
 
 ## E10 — Werkstätten (4/4 done)
 

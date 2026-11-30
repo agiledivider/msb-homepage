@@ -553,6 +553,25 @@ An editor who wants feedback on a blog post or event before it goes live (from a
 **AC:** on a blog post or event in the CMS, an editor gets a preview link and chooses how long it stays valid (e.g. 1 hour, 1 day, 7 days); the link shows that one draft, in the hero and on its own page, without a login, to anyone who has it; it shows no other draft and can't be changed to reach another one; after its lifetime it shows "not found"; an editor can withdraw a link before it expires; the preview is clearly marked as an unpublished draft and is never indexed by search engines; usable at 375 px.
 
 **Implementation notes:** "Teilen" chip in the document controls of blog and events (`src/plugins/previewShare/`): lifetime 1 Stunde / 1 Tag / 7 Tage (`src/lib/previewShare.ts`), list of active links with copy and "Zurückziehen". Links are rows in the hidden `preview-shares` collection (random 24-byte token, document, expiry, withdrawn-at, creator; generic API closed to everyone), made and withdrawn through `/api/preview-share/{create,list,revoke}` behind the CMS gate, only by CMS accounts for documents they can read. The public side reuses `/preview/link`: `findByPreviewToken` tells a share token (32 chars) from Claude's signed 15-minute token and checks the row is neither expired nor withdrawn. Popup height uncapped in `custom.scss` like the review popup. Migration `20261129_145641_preview_shares`. Tests: `tests/integration/preview-share.test.ts`. Checked in headless Chrome: created a 7-day link as editor, opened it logged out at 375 px, withdrew it, link then 404; confirmed by Falk.
+
+### ⏳ S5.26 — The hero preview shows an editor's change as soon as the draft is saved (S)
+**Source:** IDEAS.md, 2026-11-30.
+While editing a blog post or event, the hero preview next to the form keeps showing the old state after the editor saves a draft, so they can't trust it to show how the start page will look.
+
+**AC:** after saving a draft of a post or event, the hero preview shows the saved text and image without reloading the page; this works for the hero settings' own slide too; nothing changes on the live start page until the item is published; works at 375 px.
+
+### ⏳ S5.27 — Editors give a photo in a text its own visible caption (S)
+**Source:** IDEAS.md, 2026-11-30.
+A photo inside a text can only carry an alt text, which is for screen readers and not shown. Many imported photos have file names or titles as alt text, so there is no good way to put a visible line under a photo ("Unser neuer Lasercutter, 2025").
+
+**AC:** an editor adds an optional caption to a photo in a blog post, event or page text; visitors see it under the photo, in the site's style; photos without a caption look as today; alt text stays a separate field; readable at 375 px.
+
+### ⏳ S5.28 — Editors check the focal point in the shapes the site crops to (S)
+**Source:** IDEAS.md, 2026-11-30 (Falk: the "Preview Sizes" button should show whether an image keeps a good focus in other shapes).
+An editor sets an image's focal point so that hero, cards and polaroids keep the subject in view, but the CMS's size preview only shows the image scaled to different widths, never cropped. To see whether a face survives the polaroid or the narrow hero on a phone, the editor has to publish and look at the site.
+
+**AC:** for an image, the editor sees it cropped the way the site shows it (at least polaroid, card and hero, desktop and phone) with the current focal point; moving the focal point updates these previews; the previews match what visitors then see; usable at 375 px.
+
 ---
 
 ## E6 — Playbook retrofit
@@ -645,6 +664,13 @@ After a push, a new image is ready for staging only after the app image has been
 **AC:** one run produces one contact sheet per slide, each showing that slide at every phone size; a run that cannot reach a slide says so and exits with an error instead of saving the wrong picture.
 
 **Implementation notes:** the clicks landed before React had hydrated (in dev the load event fires earlier), so nothing switched and the script saved whatever slide was showing. `showFace` in `scripts/hero-shots.ts` pauses the auto-flip and clicks until the pill reports itself current (20 s limit), checks again right before the shot, and throws otherwise; a page without a hero fails too. Checked: `pnpm hero:shots /` gives three different slides at all seven sizes, `pnpm hero:shots /verein` exits 1.
+
+### ⏳ S6.12 — Errors on the live site are recorded and noticed (M)
+**Source:** IDEAS.md, 2026-11-30 (Falk: "logging errors").
+When a page, the CMS, a save or a background job fails on the server, the error only lands in the container output, mixed with everything else, without a request to trace it by, and nobody hears about it until an editor or visitor complains.
+
+**AC:** every server error is recorded with time, what was requested and enough detail to find the cause, but no passwords, tokens or personal data; errors can be looked up for at least the last 14 days and no longer; a sudden error (e.g. the start page fails or a save breaks) reaches the admins as a notification, without a flood for repeats; a test error shows up in both places.
+
 ---
 
 ## E7 — Legacy migration
@@ -721,6 +747,20 @@ With the admin sidebar collapsed to icons, the logout is no longer visible, so a
 The media library only has a table. Even with larger previews, an editor looking for a picture or going through photos (e.g. answering "Personen auf dem Bild" for older uploads) sees only a few per screen and has to read file names. A grid of pictures would let them scan the library by eye.
 
 **AC:** the media library offers a grid view next to the existing list, and the editor can switch between them; each tile shows the picture uncropped, large enough to see who is on it, with its alt text and whether "Personen auf dem Bild" is still open; clicking a tile opens the medium; search, filters and folders work as in the list; PDFs and logos show something recognisable; usable at 375 px.
+
+### ⏳ S9.8 — Editors see where a picture or document is used (S)
+**Source:** IDEAS.md, 2026-11-30.
+Before an editor replaces, renames or removes a medium, they can't tell which pages, posts, events or Werkstätten show it, so they risk breaking a page they didn't look at.
+
+**AC:** opening a medium in the CMS lists every page, post, event, Werkstatt and setting that uses it, each a link to that entry, drafts marked as such; a medium used nowhere says so; the list is up to date after an entry changes.
+
+### ⏳ S9.9 — A picture or document that is still used can't be deleted (S)
+**Source:** IDEAS.md, 2026-11-30.
+Deleting a medium that a page, post or event still shows leaves a broken image or a dead link on the site, and nobody notices until a visitor does.
+
+**AC:** deleting a medium that is still used is refused with a message naming where it is used; an unused medium can be deleted as before; this also holds for deleting several media at once.
+
+**Needs:** S9.8
 ---
 
 ## E10 — Werkstätten
