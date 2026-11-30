@@ -30,19 +30,25 @@ Stand: 26.11.2026
 
 ## Datenschutzerklärung für den ganzen Verein (29.11.2026)
 
-Die Seite `/datenschutz` wird die eine Datenschutzerklärung des Vereins. Zehn neue Abschnitte (unter neun Sprungmarken) liegen im CMS als **Entwurf** an der Seite „Datenschutz“; online ist weiter die bisherige Fassung. Andere Dienste verlinken die Abschnitte über feste Sprungmarken, die sich nicht mehr ändern dürfen:
+Die Seite `/datenschutz` wird die eine Datenschutzerklärung des Vereins. Der Entwurf an der Seite „Datenschutz“ im CMS hat einen überarbeiteten Website-Teil und 16 neue Abschnitte unter 15 Sprungmarken; online ist weiter die bisherige Fassung. Andere Dienste verlinken die Abschnitte über feste Sprungmarken, die sich nicht mehr ändern dürfen:
 
-| Abschnitt | Sprungmarke | Story | Quelle (msb-research) |
+| Abschnitt | Sprungmarke | Story | Quelle (`msb-datenschutz`, privat) |
 |---|---|---|---|
-| Tickets und Anmeldungen zu Veranstaltungen | `/datenschutz#tickets` | S5.4 (vor dem Start Pflicht) | `datenschutz/pretix.md` |
-| Mitgliedschaft und Mitgliederverwaltung | `/datenschutz#mitglieder` | S1.6 | `datenschutz/vereinsruhe.md` |
-| Vereinskonto und Anmeldung | `/datenschutz#vereinskonto` | – | `datenschutz/kanidm.md` |
-| Chat (Zulip) | `/datenschutz#zulip` | – | `datenschutz/zulip.md` |
-| Discord | `/datenschutz#discord` | – | `datenschutz/discord.md` |
-| Wiki | `/datenschutz#wiki` | – | `datenschutz/xwiki.md` |
-| Videokonferenzen | `/datenschutz#videokonferenzen` | – | `datenschutz/videokonferenzen-umfragen.md` |
-| Schließberechtigung und Öffnungszeiten | `/datenschutz#zutritt` | – | `datenschutz/zutritt.md`, `datenschutz/engel.md` |
-| Inventar-App | `/datenschutz#inventar` | – | `datenschutz/inventar.md` (Text: `msb-inventory/docs/Datenschutz.md` §6, a7123dc) |
+| Kontakt per E-Mail (ersetzt „Kontaktaufnahme“) | `/datenschutz#kontakt` | – | `infrastruktur.md` |
+| Redaktion der Website | `/datenschutz#redaktion` | – | `homepage.md` 7.1 |
+| Tickets und Anmeldungen zu Veranstaltungen | `/datenschutz#tickets` | S5.4 (vor dem Start Pflicht) | `pretix.md` |
+| Mitgliedschaft und Mitgliederverwaltung | `/datenschutz#mitglieder` | S1.6 | `vereinsruhe.md` |
+| Dienste im Space (Matekasse, Haustechnik) | `/datenschutz#space-intern` | – | `space-intern.md` |
+| Vereinskonto und Anmeldung | `/datenschutz#vereinskonto` | – | `kanidm.md` |
+| Chat (Zulip) | `/datenschutz#zulip` | – | `zulip.md` |
+| Discord | `/datenschutz#discord` | – | `discord.md` |
+| Wiki | `/datenschutz#wiki` | – | `xwiki.md` |
+| Videokonferenzen | `/datenschutz#videokonferenzen` | – | `videokonferenzen-umfragen.md` |
+| Schließberechtigung und Öffnungszeiten | `/datenschutz#zutritt` | – | `zutritt.md`, `engel.md` |
+| Inventar-App | `/datenschutz#inventar` | – | `inventar.md` (Text: `msb-inventory/docs/Datenschutz.md` §6, a7123dc) |
+| Social Media (Facebook, Instagram, LinkedIn, Canva) | `/datenschutz#social-media` | – | `social-media.md` |
+| Post-Designer | `/datenschutz#post-designer` | – | `post-designer.md` |
+| Newsletter | `/datenschutz#newsletter` | – | `newsletter.md` |
 
 Im Entwurf stehen noch Markierungen: **[eckige Klammern]** sind offene Entscheidungen, **⚠ (6.x Nr. y)** heißt, der Satz stimmt erst, wenn der genannte Punkt aus Abschnitt 6 der Quelldatei umgesetzt ist. Beide müssen vor der Freigabe entschieden und aus dem Text entfernt sein.
 
@@ -68,3 +74,10 @@ Im Entwurf stehen noch Markierungen: **[eckige Klammern]** sind offene Entscheid
   - Heribert fragen (`engel.md` 6.1): wo engel läuft, was je Person gespeichert wird, wer die Einträge sieht, wie der Abgleich mit dem Google Kalender läuft, wie lange vergangene Einträge bleiben.
   - Vorstand (`engel.md` 6.2): Namen der Öffner nicht öffentlich, Frist für vergangene Einträge [drei Monate], bei privatem Server ein AVV oder Umzug auf eine Instanz des Vereins.
 - [ ] **Inventar-App (zeug.makerspacebonn.de)** – offen laut `inventar.md` Abschnitt 6: Löschfristen aus Abschnitt 5 beschließen; die letzte, kursive Zeile im Text („[Speicherdauer, Rechtsgrundlage und Ansprechpartner ergänzen]“) ist ein Platzhalter dafür. In der App umsetzen: Löschfristen PRIV-002 bis PRIV-006 und Gruppenliste nicht mehr protokollieren (ARCH-011), beides im Backlog von `msb-inventory`. Google als Unterauftragsverarbeiter für Gemini genehmigen (Anlage 3 des AVV); zieht die App zum Verein um, braucht es einen eigenen bezahlten Zugang des Vereins.
+- [ ] **Website-Teil (überarbeitet nach `homepage.md` 7.2, 30.11.2026)**: Anrede durchgehend „Sie“; Abschnitt „Datenschutzbeauftragter“ entfernt (keiner bestellt, nicht Pflicht), stattdessen Kontakt datenschutz@makerspacebonn.de – **das Postfach muss das IT-Team noch anlegen**; Hosting: AVV-Satz steht in Klammern, bis der AVV mit Hetzner bestätigt ist (6.1 Nr. 1), Standort der Sicherungen [Deutschland]; Server-Protokoll: Browser, Betriebssystem und Referrer stehen in Klammern, bis geklärt ist, was Caddy wirklich protokolliert (6.1 Nr. 2), Löschung nach 14 Tagen (⚠ 6.2 Nr. 5); neu „Öffnungsstatus“ (`status.md` 7, entfällt mit S1.8), „Links zu anderen Diensten“, „Personen auf dieser Website“ (Einwilligung ⚠ 6.2 Nr. 4, S1.10).
+- [ ] **Redaktion der Website** – offen laut `homepage.md` Abschnitt 6: Ablauf der Zugangssperre (⚠ 6.2 Nr. 1, wartet auf den Gate-Container), Metadaten aus Bildern (⚠ 6.2 Nr. 2, S1.9), Foto-Einwilligung (⚠ 6.2 Nr. 4, S1.10), höchstens [25] Fassungen je Inhalt und Fristen für Protokolle und Sicherungen (⚠ 6.2 Nr. 5), KI-Schlüssel und Konto beim Ausscheiden (⚠ 6.2 Nr. 6).
+- [ ] **Kontakt per E-Mail** – offen laut `infrastruktur.md` Abschnitt 6: Google Workspace als Auftragsverarbeiter vertraglich (⚠ 6.3 Nr. 1), Löschfrist [zwei Jahre] beschließen (⚠ 6.3 Nr. 5).
+- [ ] **Social Media** – offen laut `social-media.md` Abschnitt 6: Facebook-Seite [Name/Link] und LinkedIn [Link] eintragen (⚠ 6.1 Nr. 1), Frist für Nachrichten [6 Monate] beschließen, Foto-Einwilligung mit Kanälen und Eltern (⚠ 6.2 Nr. 4).
+- [ ] **Newsletter** – offen laut `newsletter.md` Abschnitt 6: Erscheinungsweise [monatlich], ob die IP-Adresse beim Double-Opt-in gespeichert wird, Frist für unbestätigte Anmeldungen [30 Tage], Abmeldeadresse [newsletter@makerspacebonn.de]. Im Entwurf steht die Variante „heute“ (Versand über Google Workspace); bei eigenem Betrieb oder Anbieter den Absatz „Versand“ austauschen.
+- [ ] **Dienste im Space** – offen laut `space-intern.md` Abschnitt 6 (A = Matekasse, B = Home Assistant): Ort der Technik und Türsensor der Holzwerkstatt *[bestätigen]*; nur im Space erreichbar (⚠ A6.2 Nr. 5); „audit“-Übersicht und Rangliste, Namen beim Abschalten entfernen, Gravatar/Fediverse-Adresse nicht anzeigen (⚠ A6.2 Nr. 1–3); Frist für ungenutzte Konten *[12 Monate]*; Verlauf höchstens 14 Tage und keine Daten an Dritte (⚠ B6.2 Nr. 1, 5).
+- [ ] **Post-Designer** – offen laut `post-designer.md` Abschnitt 6: Metadaten aus dem fertigen Bild (⚠ 6.1 Nr. 6), Bestätigung der Einwilligung beim Einreichen (⚠ 6.2 Nr. 1), Auftragsverarbeitung mit dem Betreiber des Servers (⚠ 6.2 Nr. 2), Protokolle 14 Tage (⚠ 6.2 Nr. 3).
