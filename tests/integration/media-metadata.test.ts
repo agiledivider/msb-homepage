@@ -3,7 +3,7 @@
  * GPS position and camera model is stored without them, original and every
  * size, still the right way up; photos already on disk get cleaned once.
  */
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Payload } from 'payload'
 import sharp from 'sharp'
@@ -73,6 +73,15 @@ describe('photo metadata (S1.9)', () => {
       expect(m.height).toBeGreaterThan(m.width) // the 90° turn was applied, not dropped
     }
     expect({ width: doc.width, height: doc.height }).toEqual({ width: 800, height: 1600 })
+  })
+
+  it('also cleans a file in the media folder that no record points to', async () => {
+    const orphan = path.join(staticDir, `orphan-${Date.now()}.jpg`)
+    await mkdir(staticDir, { recursive: true }) // this test may run before any upload
+    await writeFile(orphan, await phonePhoto())
+
+    await stripMediaMetadata(payload)
+    expect((await metaOf(orphan)).exif).toBeUndefined()
   })
 
   it('cleans photos already on disk once, and a second run writes nothing', async () => {

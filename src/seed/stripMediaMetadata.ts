@@ -1,4 +1,4 @@
-import { open, readFile, rename, rm } from 'node:fs/promises'
+import { open, readdir, readFile, rename, rm } from 'node:fs/promises'
 import path from 'node:path'
 import type { Payload } from 'payload'
 import sharp, { type Metadata } from 'sharp'
@@ -16,12 +16,10 @@ import sharp, { type Metadata } from 'sharp'
 /** Formats sharp can re-encode in place. SVG, GIF and PDF are left alone. */
 const REWRITABLE = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/tiff', 'image/avif'])
 
-type SizeFile = { filename?: string | null }
 type MediaDoc = {
   id: number | string
   filename?: string | null
   mimeType?: string | null
-  sizes?: Record<string, SizeFile | undefined> | null
 }
 
 const hasMetadata = (m: Metadata) => Boolean(m.exif || m.xmp || m.iptc)
@@ -46,19 +44,26 @@ async function writeAtomic(file: string, data: Buffer) {
 
 /** Strips one file if it carries metadata. Returns its new size, or null if untouched. */
 async function stripFile(file: string): Promise<{ width: number; height: number; size: number } | null> {
-  let input: Buffer
   try {
-    input = await readFile(file)
+    // Header only: a clean file (the usual case at every start) is never read in full.
+    if (!hasMetadata(await sharp(file).metadata())) return null
   } catch {
-    return null // file missing on this server (e.g. a DB copy without its media)
+    return null // missing or not an image sharp can read
   }
-  if (!hasMetadata(await sharp(input).metadata())) return null
+  const input = await readFile(file)
   const { data, info } = await sharp(input).rotate().toBuffer({ resolveWithObject: true })
   await writeAtomic(file, data)
   return { width: info.width, height: info.height, size: info.size }
 }
 
-/** Returns how many files were cleaned. */
+/** Image files sharp re-encodes in place. SVG, GIF and PDF are left alone. */
+const REWRITABLE_FILE = /\.(jpe?g|png|webp|tiff?|avif)$/i
+
+/**
+ * Sweeps every image file in the media folder, not only the ones a media record
+ * points to: files left behind by deleted or re-seeded records carry metadata
+ * too (61 such files on staging, 2026-11-30). Returns how many were cleaned.
+ */
 export async function stripMediaMetadata(payload: Payload): Promise<number> {
   const staticDir = payload.collections.media.config.upload.staticDir
   if (!staticDir) return 0
@@ -69,22 +74,28 @@ export async function stripMediaMetadata(payload: Payload): Promise<number> {
     pagination: false,
     depth: 0,
   })) as unknown as { docs: MediaDoc[] }
+  const recordOf = new Map(docs.flatMap((d) => (d.filename ? [[d.filename, d.id] as const] : [])))
+
+  let files: string[]
+  try {
+    files = (await readdir(staticDir)).filter((f) => REWRITABLE_FILE.test(f))
+  } catch {
+    return 0 // no media folder yet
+  }
 
   let cleaned = 0
-  for (const doc of docs) {
-    if (!doc.filename) continue
-    const original = await stripFile(path.join(staticDir, doc.filename))
-    if (original) {
-      cleaned++
-      // Applying the orientation can swap width and height; keep the record true.
+  for (const file of files) {
+    const result = await stripFile(path.join(staticDir, file))
+    if (!result) continue
+    cleaned++
+    const id = recordOf.get(file)
+    // Applying the orientation can swap width and height; keep the record true.
+    if (id !== undefined) {
       await payload.db.updateOne({
         collection: 'media',
-        id: doc.id,
-        data: { width: original.width, height: original.height, filesize: original.size },
+        id,
+        data: { width: result.width, height: result.height, filesize: result.size },
       })
-    }
-    for (const size of Object.values(doc.sizes ?? {})) {
-      if (size?.filename && (await stripFile(path.join(staticDir, size.filename)))) cleaned++
     }
   }
   if (cleaned) payload.logger.info(`media: stripped location/camera metadata from ${cleaned} file(s)`)
