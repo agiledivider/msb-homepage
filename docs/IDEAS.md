@@ -4,6 +4,8 @@
 
 <!-- Once an idea is sliced into BACKLOG.md, remove it from here. -->
 
+- Wero for donations and fees (Falk, 2026-12-01): visitors and members could pay a donation or the Mitgliedsbeitrag by scanning a Wero QR code on the site instead of copying the IBAN. Check first whether Wero offers QR codes / payment requests for a Verein account and what the bank charges.
+
 
 # Ideas for later
 
