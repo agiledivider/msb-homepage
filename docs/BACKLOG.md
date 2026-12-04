@@ -574,6 +574,12 @@ An editor sets an image's focal point so that hero, cards and polaroids keep the
 
 **AC:** for an image, the editor sees it cropped the way the site shows it (at least polaroid, card and hero, desktop and phone) with the current focal point; moving the focal point updates these previews; the previews match what visitors then see; usable at 375 px.
 
+### ⏳ S5.29 — Event pages fit a phone screen (S)
+**Source:** seen during S5.4, 2026-12-04.
+On a 375 px phone, event pages can be swiped sideways: the page is wider than the screen (413 px on one event without a sign-up), so the text wobbles left and right while scrolling. Other pages such as Datenschutz fit.
+
+**AC:** at 375 px no event page scrolls sideways, also with long words or links in the text; nothing on the page is cut off instead; blog posts checked the same way.
+
 ---
 
 ## E6 — Playbook retrofit
