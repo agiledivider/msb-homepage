@@ -1,3 +1,5 @@
+import { PRETIX_ORIGIN } from './pretixOrigin.mjs'
+
 /**
  * Security headers for every response (S2.3), one source for both deployments:
  * `next.config.mjs` sends them from the app (CMS + site), and
@@ -8,7 +10,9 @@
  * inline scripts and styles without nonces, so `'unsafe-inline'` stays. What it
  * does stop: framing by other sites, plugins, `<base>` hijacking, form posts and
  * fetches to other origins, scripts from other origins. Images may come from
- * any https origin (old posts, avatars); nothing embeds third-party frames.
+ * any https origin (old posts, avatars). The one outside origin is the Verein's
+ * pretix (S5.4): its order form on event pages needs its script, stylesheet,
+ * data fetches, checkout frame and (without frame) form post.
  */
 
 /**
@@ -18,20 +22,20 @@
 export function contentSecurityPolicy({ dev = false } = {}) {
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
-    "style-src 'self' 'unsafe-inline'",
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''} ${PRETIX_ORIGIN}`,
+    `style-src 'self' 'unsafe-inline' ${PRETIX_ORIGIN}`,
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
     // same origin only: the open/closed state comes via /status.json (S1.8)
-    `connect-src 'self'${dev ? ' ws: wss:' : ''}`,
+    `connect-src 'self' ${PRETIX_ORIGIN}${dev ? ' ws: wss:' : ''}`,
     "media-src 'self'",
     "worker-src 'self' blob:",
-    // the CMS live preview and the hero preview frame the site itself
-    "frame-src 'self'",
+    // the CMS live preview and the hero preview frame the site itself; pretix checkout
+    `frame-src 'self' ${PRETIX_ORIGIN}`,
     "frame-ancestors 'self'",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    `form-action 'self' ${PRETIX_ORIGIN}`,
   ].join('; ')
 }
 

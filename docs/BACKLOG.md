@@ -393,10 +393,12 @@ The blog and event slides in the start-page carousel, and the lists next to it, 
 
 **AC:** an editor changes each visible label on one event and one blog post and sees the change in the hero preview and on the start page; a paid event no longer shows "kostenlos"; posts and events nobody edits look exactly as they do today.
 
-### ⏳ S5.4 — Visitors buy tickets or register on the event page (M)
+### ✅ S5.4 — Visitors buy tickets or register on the event page (M) — 2026-12-04
 Events that need registration or a ticket only say so in the text, so visitors have to go somewhere else (mail, another site) to sign up. An editor should be able to link an event to its pretix shop or event, and the event page then shows the pretix order form, so visitors register or buy right there. Events without a pretix link look as they do today. Static site: *(optional: only if the static publisher is used; move to its own story if needed)*.
 
 **AC:** an editor adds a pretix event to an event, and on the published page a visitor can complete an order without leaving the site; an event without pretix shows no form; the Datenschutzerklärung covers pretix before it goes live.
+
+**Implementation notes:** no new field (Falk 2026-12-04): an event address of the Verein's own pretix (`https://tickets.makerspacebonn.de/<org>/<event>/`, also `/<date id>/` of a series) in "Anmeldung (Adresse)" turns into the embedded pretix widget; any other address stays the S5.19 external button (`src/lib/eventSignup.ts`, origin in `src/lib/pretixOrigin.mjs`). Event page: a "Zur Anmeldung ↓" jump link above the image, the "Anmeldung & Tickets" box after the text; nothing is loaded from pretix until "Anmeldeformular öffnen" is clicked (Falk's choice), the shop link works without JS (`src/components/events/PretixOrderForm.tsx`). Hero: "Anmelden" (free) / "Tickets" jumps to `#tickets`. CSP allows the pretix origin for script, style, connect, frame and form-action only (static adapters get it too). Datenschutz: sentence about the on-site form added to the `#tickets` section of the staging draft (VORSTAND.md list). Tests: `tests/unit/event-invite.test.tsx`, `security-headers.test.ts`. Checked in Blink at 375 px against the real shop (form loads, no CSP errors); no order placed. Seen on the way: event pages scroll sideways at 375 px independent of this story (413 px on an event without pretix).
 
 ### ⏳ S5.5 — People apply for membership on the website (S)
 **Status:** decided 2026-11-21: the application itself lives in the Vereinssoftware (its S1.34). The homepage only leads there. **Needs:** Vereinssoftware S1.34 live at a public address.

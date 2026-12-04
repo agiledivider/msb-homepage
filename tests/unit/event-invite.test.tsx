@@ -107,8 +107,58 @@ describe('sign-up address', () => {
 
   it('reads the host without www', () => {
     expect(eventSignup(' https://www.teckids.org/a ')).toEqual({
+      kind: 'external',
       url: 'https://www.teckids.org/a',
       host: 'teckids.org',
     })
+  })
+})
+
+// S5.4: an event in the Verein's pretix gets its order form on the event page.
+const SHOP = 'https://tickets.makerspacebonn.de'
+
+describe('pretix sign-up', () => {
+  it.each([
+    [`${SHOP}/msb/kurbeln-26/`, `${SHOP}/msb/kurbeln-26/`],
+    [`${SHOP}/msb/kurbeln-26`, `${SHOP}/msb/kurbeln-26/`],
+    [`${SHOP}/msb/kurbeln-26/?voucher=X#top`, `${SHOP}/msb/kurbeln-26/`],
+    [`${SHOP}/msb/repaircafe/4711/`, `${SHOP}/msb/repaircafe/4711/`],
+  ])('%s embeds the event %s', (raw, url) => {
+    expect(eventSignup(raw)).toEqual({ kind: 'pretix', url, host: 'tickets.makerspacebonn.de' })
+  })
+
+  it.each([
+    `${SHOP}/msb/`, // organizer page, no event
+    `${SHOP}/msb/kurbeln-26/checkout/start`, // a shop sub-page
+    'https://pretix.eu/msb/kurbeln-26/', // someone else's pretix: just a link
+    'https://tickets.makerspacebonn.de.evil.example/msb/kurbeln-26/',
+  ])('%s stays an external link', (raw) => {
+    expect(eventSignup(raw)?.kind).toBe('external')
+  })
+
+  it('the hero button stays on the site and jumps to the form', () => {
+    const paid = eventToFace(anEvent({ free: false, signupUrl: `${SHOP}/msb/kurbeln-26/` }))
+    expect(paid.primary).toEqual({ label: 'Tickets', url: '/events/teckids-campdays-2026-12-28#tickets' })
+    expect(paid.secondary?.url).toBe('/events')
+    const free = eventToFace(anEvent({ signupUrl: `${SHOP}/msb/kurbeln-26/` }))
+    expect(free.primary?.label).toBe('Anmelden')
+    expect(free.note).toBe('kostenlos ✦')
+  })
+
+  it('the event page offers the form but loads nothing from the shop until asked', () => {
+    const html = renderToStaticMarkup(<EventArticle ev={anEvent({ signupUrl: `${SHOP}/msb/kurbeln-26` })} />)
+    expect(html).toContain('id="tickets"')
+    expect(html).toContain('Anmeldeformular öffnen')
+    expect(html).toContain(`href="${SHOP}/msb/kurbeln-26/"`) // works without JavaScript
+    expect(html).not.toMatch(/<script|<link|pretix-widget|Anmelden auf/)
+    // a jump link above the image, the form after the text
+    expect(html.indexOf('href="#tickets"')).toBeLessThan(html.indexOf('id="tickets"'))
+  })
+
+  it('a members-only event shows no form', () => {
+    const html = renderToStaticMarkup(
+      <EventArticle ev={anEvent({ membersOnly: true, signupUrl: `${SHOP}/msb/kurbeln-26/` })} />,
+    )
+    expect(html).not.toContain('id="tickets"')
   })
 })

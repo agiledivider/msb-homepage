@@ -3,7 +3,7 @@ import type { EventsListBlock } from '@/blocks/EventsList/Component'
 import type { Face } from '@/blocks/Hero/Component'
 import type { NavItem } from '@/components/Header'
 import type { MediaResource } from '@/components/Media'
-import { eventSignup } from '@/lib/eventSignup'
+import { eventSignup, PRETIX_ANCHOR } from '@/lib/eventSignup'
 import { BERLIN_TZ, eventTimeText } from '@/lib/eventTime'
 import type { SocialPlatform } from '@/lib/socialPlatforms'
 import type { Blog, Event, HeroSetting, Media, SiteSetting } from '@/payload-types'
@@ -100,9 +100,13 @@ export function eventToFace(ev: Event): Face {
   const free = ev.free !== false
   const signup = eventSignup(ev.signupUrl)
   const eventPath = `/events/${ev.slug}`
-  const invite = signup
-    ? { label: `Anmelden auf ${signup.host}`, url: signup.url }
-    : { label: free ? 'Platz sichern' : 'Zum Termin', url: eventPath }
+  // S5.4: a pretix sign-up stays on the site, the order form sits on the event page.
+  const external = signup?.kind === 'external' ? signup : undefined
+  const invite = external
+    ? { label: `Anmelden auf ${external.host}`, url: external.url }
+    : signup
+      ? { label: free ? 'Anmelden' : 'Tickets', url: `${eventPath}#${PRETIX_ANCHOR}` }
+      : { label: free ? 'Platz sichern' : 'Zum Termin', url: eventPath }
   return {
     badge: `${weekdayShort(d)} ${day2(d)}. ${monthLong(d)}`,
     // Design B: no hand note on a members-only face, the yellow flag says it.
@@ -122,7 +126,7 @@ export function eventToFace(ev: Event): Face {
     primaryStyle: members ? 'yellow' : 'white',
     primary: members ? { label: 'Mitglied werden', url: '/mitmachen' } : invite,
     // With the main button leaving the site, the second one keeps the way to the details.
-    secondary: members || signup ? { label: 'Zum Termin', url: eventPath } : { label: 'Alle Events', url: '/events' },
+    secondary: members || external ? { label: 'Zum Termin', url: eventPath } : { label: 'Alle Events', url: '/events' },
     image: asMedia(ev.image),
     imagePlaceholder: 'Foto vom Event',
     caption: ev.location ?? 'Kennedyallee 18',

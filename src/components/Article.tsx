@@ -3,9 +3,10 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import Link from 'next/link'
 import { richTextConverters } from '@/blocks/richtext'
 import { MembersOnlyBadge } from '@/components/events/MembersOnlyBadge'
+import { PretixOrderForm } from '@/components/events/PretixOrderForm'
 import { Media } from '@/components/Media'
-import { BTN_PRIMARY, PROSE_LINKS, TEXT_LINK } from '@/components/ui'
-import { eventSignup } from '@/lib/eventSignup'
+import { BTN_PRIMARY, MONO_LINK, PROSE_LINKS, TEXT_LINK } from '@/components/ui'
+import { eventSignup, PRETIX_ANCHOR } from '@/lib/eventSignup'
 import { eventTimeText } from '@/lib/eventTime'
 import { postMeta } from '@/lib/postMeta'
 import type { Blog, Event } from '@/payload-types'
@@ -57,7 +58,8 @@ const fmt = (d: string) =>
   }).format(new Date(d))
 
 export function EventArticle({ ev }: { ev: Event }) {
-  // S5.19: an external sign-up shows on the page too (members-only events invite to membership instead).
+  // S5.19: an external sign-up shows on the page too (members-only events invite to membership instead);
+  // S5.4: a pretix one shows its order form.
   const signup = ev.membersOnly ? undefined : eventSignup(ev.signupUrl)
   return (
     <main className="mx-auto max-w-[760px] px-4 py-14 md:px-8">
@@ -89,7 +91,13 @@ export function EventArticle({ ev }: { ev: Event }) {
           </Link>
         </div>
       ) : null}
-      {signup ? (
+      {signup?.kind === 'pretix' ? (
+        // S5.4: the form itself sits after the text; this gets there without scrolling past it.
+        <a href={`#${PRETIX_ANCHOR}`} className={`mb-6 ${MONO_LINK}`}>
+          Zur Anmeldung ↓
+        </a>
+      ) : null}
+      {signup?.kind === 'external' ? (
         <div className="mb-8 grid gap-3 rounded-[10px] border-l-8 border-brand bg-card px-5 py-4 text-[15px] leading-[1.5] md:grid-cols-[1fr_auto] md:items-center md:gap-6">
           <span>
             Die Anmeldung läuft über <strong>{signup.host}</strong>.
@@ -117,6 +125,7 @@ export function EventArticle({ ev }: { ev: Event }) {
           <RichText data={ev.body as SerializedEditorState} converters={richTextConverters} />
         </div>
       ) : null}
+      {signup?.kind === 'pretix' ? <PretixOrderForm url={signup.url} host={signup.host} /> : null}
     </main>
   )
 }

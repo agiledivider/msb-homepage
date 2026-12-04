@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { htaccess, nginxConf } from '../../scripts/publish-static'
+import { PRETIX_ORIGIN } from '../../src/lib/pretixOrigin.mjs'
 import { contentSecurityPolicy, securityHeaders } from '../../src/lib/securityHeaders.mjs'
 import { SPACE_API } from '../../src/lib/spaceState'
 
@@ -27,8 +28,21 @@ describe('security headers', () => {
 
   it('keep browsers away from the status host: the server fetches the state (S1.8)', () => {
     const csp = contentSecurityPolicy()
-    expect(csp).toContain("connect-src 'self';")
     expect(csp).not.toContain(new URL(SPACE_API).origin)
+  })
+
+  it("allow the Verein's pretix for the embedded order form, and nothing else from outside (S5.4)", () => {
+    const directives = Object.fromEntries(
+      contentSecurityPolicy()
+        .split('; ')
+        .map((d) => [d.split(' ')[0], d]),
+    )
+    for (const name of ['script-src', 'style-src', 'connect-src', 'frame-src', 'form-action']) {
+      expect(directives[name]).toContain(PRETIX_ORIGIN)
+      expect(directives[name].replace(PRETIX_ORIGIN, '')).not.toMatch(/https?:\/\//)
+    }
+    expect(directives['frame-ancestors']).not.toContain(PRETIX_ORIGIN)
+    expect(directives['default-src']).toBe("default-src 'self'")
   })
 
   it('leave HSTS out and allow HMR in development', () => {

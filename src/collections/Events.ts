@@ -131,7 +131,7 @@ export const Events: CollectionConfig = {
           admin: {
             width: '50%',
             description:
-              'Nur wenn die Anmeldung woanders läuft, z. B. https://teckids.org/…. Der Hauptknopf auf der Startseite führt dann dorthin.',
+              'Wenn man sich anmelden oder ein Ticket kaufen muss. Eine Veranstaltung aus unserem Ticketshop (https://tickets.makerspacebonn.de/msb/…/) zeigt ihr Anmeldeformular direkt auf der Event-Seite; jede andere Adresse (z. B. https://teckids.org/…) bekommt einen Knopf dorthin, auch auf der Startseite.',
           },
         },
       ],
