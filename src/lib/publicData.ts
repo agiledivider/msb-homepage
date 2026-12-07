@@ -1,5 +1,6 @@
 import { draftMode, headers } from 'next/headers'
 import type { DataFromCollectionSlug, PaginatedDocs, Sort, Where } from 'payload'
+import { isCmsUser } from '@/access/admin'
 import { getPayloadClient } from '@/lib/getPayload'
 import { isShareToken } from '@/lib/previewShare'
 import { type PreviewTarget, verifyPreviewToken } from '@/lib/previewToken'
@@ -73,7 +74,7 @@ export async function isDraftRequest(): Promise<boolean> {
   if (!isEnabled) return false
   const payload = await getPayloadClient()
   const { user } = await payload.auth({ headers: await headers() })
-  return Boolean(user)
+  return isCmsUser(user)
 }
 
 /** findPreview for a logged-in draft-mode request, findPublic otherwise. */

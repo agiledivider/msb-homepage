@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { draftMode, headers as getHeaders } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
+import { isCmsUser } from '@/access/admin'
 import { isSafeRedirectPath } from '@/lib/safePath'
 
 /**
@@ -22,7 +23,8 @@ export async function GET(req: Request): Promise<Response> {
   const headers = await getHeaders()
   const { user } = await payload.auth({ headers })
 
-  if (!user) {
+  // a real CMS account; an MCP key must never switch on draft mode
+  if (!isCmsUser(user)) {
     return new Response('You must be logged in to preview drafts.', { status: 403 })
   }
 

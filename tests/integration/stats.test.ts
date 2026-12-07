@@ -108,6 +108,26 @@ describe('POST /api/stats/hit', () => {
     expect((await pagesOn('2026-01-10')).totalDocs).toBe(0)
   })
 
+  it('stops reading a body that never ends, so it cannot fill the memory', async () => {
+    const hit = at('2026-01-10T11:00:00Z')
+    let pulled = 0
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1
+        controller.enqueue(new Uint8Array(1024).fill(120))
+      },
+    })
+    const req = { ...beacon(''), body: endless, text: async () => Promise.reject(new Error('must stream')) }
+    expect((await hit(req as unknown as PayloadRequest)).status).toBe(413)
+    expect(pulled).toBeLessThan(10)
+  })
+
+  it('refuses a body whose declared length is over the limit without reading it', async () => {
+    const hit = at('2026-01-10T12:00:00Z')
+    const req = beacon({ p: '/' }, { 'content-length': '5000000' })
+    expect((await hit(req)).status).toBe(413)
+  })
+
   it('stops adding new paths for a day at the cap, but keeps counting existing ones', async () => {
     const day = '2026-01-11'
     for (let i = 0; i < MAX_PATHS_PER_DAY; i++) {

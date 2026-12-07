@@ -4,9 +4,13 @@
  * VTIMEZONE block is needed (clients localise the trailing-Z timestamps).
  */
 
-/** Escape a TEXT value: backslash, semicolon, comma, and newlines. */
+/** Escape a TEXT value: backslash, semicolon, comma, and line breaks (CRLF, LF and a lone CR). */
 const escapeText = (v: string) =>
-  v.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
+  v
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r\n|\r|\n/g, '\\n')
 
 /** Format a Date as an iCal UTC timestamp: YYYYMMDDTHHMMSSZ. */
 export const toICalUTC = (d: Date) => `${d.toISOString().replace(/[-:]/g, '').split('.')[0]}Z`

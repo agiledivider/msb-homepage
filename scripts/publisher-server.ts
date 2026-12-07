@@ -18,6 +18,7 @@
  * Auth: `X-Publish-Token` must match PUBLISH_TOKEN.
  */
 import { execFile } from 'node:child_process'
+import { createHash, timingSafeEqual } from 'node:crypto'
 import { constants as fsConstants } from 'node:fs'
 import { access, chmod, copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
@@ -30,6 +31,20 @@ const execFileAsync = promisify(execFile)
 const ROOT = process.cwd()
 const PORT = Number(process.env.PUBLISHER_PORT || 8080)
 const TOKEN = process.env.PUBLISH_TOKEN || ''
+if (!TOKEN) {
+  console.error('PUBLISH_TOKEN is not set; refusing to start without auth')
+  process.exit(1)
+}
+
+/** Constant-time token check; hashing first makes the lengths equal. */
+function tokenMatches(given: string | string[] | undefined): boolean {
+  if (typeof given !== 'string') return false
+  const h = (s: string) => createHash('sha256').update(s).digest()
+  return timingSafeEqual(h(given), h(TOKEN))
+}
+
+/** A publish request body is `{ reason, debounce }`: anything bigger is refused. */
+const MAX_BODY_BYTES = 4096
 /** SQLite file in the shared volume, written by the Payload container. */
 const SOURCE_DB = process.env.SOURCE_DATABASE_FILE || '/data/msb.db'
 /** Where the build reads from — a private copy, so edits mid-build can't tear it. */
@@ -457,7 +472,7 @@ const server = createServer(async (req, res) => {
 
   if (req.url === '/health') return send(200, { ok: true })
 
-  if (TOKEN && req.headers['x-publish-token'] !== TOKEN) return send(401, { error: 'Unauthorized' })
+  if (!tokenMatches(req.headers['x-publish-token'])) return send(401, { error: 'Unauthorized' })
 
   if (req.method === 'GET' && req.url === '/status') {
     return send(200, {
@@ -472,7 +487,10 @@ const server = createServer(async (req, res) => {
 
   if (req.method === 'POST' && req.url?.startsWith('/publish')) {
     let body = ''
-    for await (const chunk of req) body += chunk
+    for await (const chunk of req) {
+      body += chunk
+      if (body.length > MAX_BODY_BYTES) return send(413, { error: 'Body too large' })
+    }
     const { reason = 'manual', debounce = false } = (() => {
       try {
         return JSON.parse(body || '{}')

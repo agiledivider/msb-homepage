@@ -38,6 +38,37 @@ function sameOrigin(headers: Headers): boolean {
 
 const done = () => new Response(null, { status: 204 })
 
+/** A beacon body is a path and a referrer: a few hundred bytes. */
+const MAX_BODY_BYTES = 4000
+
+/**
+ * The body as text, or `null` when it is over MAX_BODY_BYTES. Reads the stream
+ * chunk by chunk and stops at the cap, so a huge body is never held in memory
+ * (this path is public, and nothing in front of it limits the body size).
+ */
+async function readCappedBody(req: PayloadRequest): Promise<string | null> {
+  if (Number(req.headers.get('content-length')) > MAX_BODY_BYTES) return null
+  const stream = req.body as ReadableStream<Uint8Array> | null | undefined
+  if (!stream) {
+    const text = (await req.text?.()) ?? ''
+    return Buffer.byteLength(text) > MAX_BODY_BYTES ? null : text
+  }
+  const reader = stream.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done: end, value } = await reader.read()
+    if (end) break
+    size += value.byteLength
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel()
+      return null
+    }
+    chunks.push(value)
+  }
+  return Buffer.concat(chunks).toString('utf8')
+}
+
 export type StatsDeps = { now: () => Date; record: typeof recordHit }
 const realDeps: StatsDeps = { now: () => new Date(), record: recordHit }
 
@@ -59,8 +90,8 @@ export const statsHitHandler =
 
     let body: unknown
     try {
-      const text = (await req.text?.()) ?? ''
-      if (text.length > 4000) return new Response(null, { status: 413 })
+      const text = await readCappedBody(req)
+      if (text === null) return new Response(null, { status: 413 })
       body = JSON.parse(text)
     } catch {
       return new Response(null, { status: 400 })

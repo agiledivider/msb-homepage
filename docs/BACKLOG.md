@@ -151,7 +151,7 @@ The Verein decided that photos showing recognisable people are only published wi
 ## E2 — Security hardening (audit 2026-11-20)
 Only the right people can change the site, and the deployments don't invite easy attacks.
 
-**Status:** proposed 2026-11-20. The critical dependency advisories were fixed the same day (Payload 3.93, Next 16.4.6, `9822cc3`); these items are what's left.
+**Status:** proposed 2026-11-20. The critical dependency advisories were fixed the same day (Payload 3.93, Next 16.4.6, `9822cc3`); these items are what's left. Second audit 2026-12-07 added S2.10–S2.14; its quick fixes (beacon body cap, iCal line breaks, preview only for CMS accounts, publisher token) went in directly.
 
 ### ✅ S2.1 — Removing someone in Kanidm removes their CMS access (M) — 2026-11-20
 A person taken out of every CMS role group in Kanidm kept the CMS roles they had before, as long as they could still log in. A Kanidm login also attached to an existing CMS account with the same email address, even when Kanidm hadn't verified that address. CMS rights should always follow Kanidm group membership at login, and a Kanidm identity only takes over an existing account through a verified email address.
@@ -165,6 +165,8 @@ A person taken out of every CMS role group in Kanidm kept the CMS roles they had
 The publish service accepts every request when its shared token is not configured, and its container runs as root while holding the registry token and the deploy key. It should refuse to start without a token, check it in constant time, and run as an unprivileged user.
 
 **AC:** starting the publisher without a token fails with a clear message; a request with a wrong or missing token gets 401; the publisher container's process is not root.
+
+**Progress 2026-12-07 (audit):** the token part is in (refuses to start without one, constant-time check, request body capped). Still open: the container runs as root.
 
 ### ✅ S2.3 — Admin and public site send security headers (M) — 2026-11-24
 Neither the CMS nor the static site sends security headers, so other sites can frame the admin (clickjacking) and browsers get no HSTS, `nosniff` or CSP. Both deployments should send a sensible baseline of security headers that doesn't break the admin, live preview or the hero.
@@ -223,6 +225,36 @@ Website and CMS are one application at one address, so every visitor talks to th
 **Needs:** the decision on the static export (see `docs/STATIC.md`, "If we keep static publishing"); a static export would deliver this separation by itself.
 
 **AC:** the public website has no CMS login, admin pages or editing interface at its address; editors reach the CMS at its own address; published changes appear on the public site as they do today (or within an agreed delay); drafts can never be fetched from the public address.
+
+### ⏳ S2.10 — Editors can't take live content offline without review (S)
+**Source:** security audit 2026-12-07.
+An editor can't publish without a reviewer, but can unpublish: one request switches every live blog post and event back to a draft, and the site loses them at once. Saving a change the "wrong" way also takes a live page offline until a reviewer approves it. Live content should only leave the site through a reviewer, or by the editor saving a new draft that leaves the live version online.
+
+**AC:** an editor cannot turn a published post, event or page into an unpublished one, alone or in bulk; an editor's edit to a live document never takes the live version offline; reviewers can still unpublish; tests cover the editor cases.
+
+### ⏳ S2.11 — Changes to site settings, the hero and images go through review (M)
+**Source:** security audit 2026-12-07; Falk confirmed 2026-12-07 that editors should not change these live.
+Any CMS user can change the navigation, footer, top strip and hero settings, and the change is live immediately. Any CMS user can also replace or delete an image that live pages use. One careless or compromised editor account can point the site's links at a phishing page with no reviewer involved.
+
+**AC:** an editor's change to site settings or the hero waits for a reviewer before visitors see it; an editor cannot delete or replace an image that a live page uses; reviewers and admins work as today; tests cover the editor cases.
+
+### ⏳ S2.12 — Removing someone from the CMS ends their access right away (S)
+**Source:** security audit 2026-12-07.
+Someone deleted in the CMS, or whose email address changed, keeps working with their current login for hours, and their next request even re-creates an account for them. Users can also change their own email address, which Kanidm uses to match accounts, so an editor could take over the account of an admin who has never logged in. The "end their sessions" step in the deploy guide does nothing today.
+
+**AC:** a user deleted in the CMS is locked out on their next request and no account is re-created for them; users cannot change their own email address (admins can); the deploy guide describes a removal step that actually works.
+
+### ⏳ S2.13 — Reviewers approve exactly what they read (S)
+**Source:** security audit 2026-12-07.
+An editor can create a draft that already shows as "approved" with a reviewer's name on it, which takes it out of the review queue (it still can't go live). And after a reviewer has opened a submitted draft, the editor can change it, and the approval then publishes content nobody reviewed.
+
+**AC:** only reviewers can set review status, reviewer and approval date, also when a document is created; a draft changed after it was submitted needs a fresh look before approve publishes it, or approve refuses with a clear message.
+
+### ⏳ S2.14 — Container images only run install steps we trust (S)
+**Source:** security audit 2026-12-07.
+The image builds let every dependency run its install script, so the allowlist that protects local installs doesn't apply where it matters most. The publisher image downloads a tool without checking it. The dependency audit lists 1 critical and 7 high advisories in indirect dependencies, none of them exploitable in this setup.
+
+**AC:** image builds run only the install scripts on the project's allowlist; every downloaded tool is checked against a known checksum; the dependency audit shows no high or critical advisory, or each remaining one is noted as not applicable with a reason.
 ---
 
 ## E3 — Der Verein page
