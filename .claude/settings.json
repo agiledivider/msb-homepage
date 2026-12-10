@@ -19,5 +19,8 @@
       "Bash(pnpm generate:types)",
       "Read(~/.claude/skills/media-gen/**)"
     ]
+  },
+  "enabledPlugins": {
+    "payload@payload-marketplace": true
   }
 }
