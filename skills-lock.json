@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "programmatic-seo": {
+      "commit": "2c919ba4149ebeb96e0093b4c52bde75afd4c8b1",
+      "computedHash": "f37db3caa28d6e8e7d4bc0b73e65db26cae7dfb15b53d97f58a0f2330bca545b",
+      "skillPath": "skills/programmatic-seo/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

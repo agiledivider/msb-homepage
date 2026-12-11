@@ -146,6 +146,12 @@ The Verein decided that photos showing recognisable people are only published wi
 
 **Implementation notes:** select field `people` on media (`src/fields/peopleConsent.ts`): `none`, `consent`, `open`. A new raster image from someone logged in (CMS editor, Claude via MCP) must answer `none` or `consent`; `open` is only kept on images that already had it. Seeds and scripts without a user get `open`. PDFs and SVG logos are not asked. The field hint names the channels and parental consent; the Werkstatt contact photo field points to it. Migration `20261130_215636_media_people_consent` marks existing images `open` (271 on staging). MCP `uploadMedia` refuses a photo without `people`, before anything is stored; `media:upload --people none|consent`. Media list: column plus larger, uncropped previews (`custom.scss`). Grid view: S9.7. Verified on staging 2026-11-30 via MCP (refusal, 271 open, SVGs unasked). Tests: `tests/integration/media-people.test.ts`, `mcp.test.ts`, `tests/unit/media-upload-script.test.ts` (d4c142f).
 
+### ⏳ S1.11 — Staging stays out of search engines (S)
+**Source:** event-page SEO review 2026-12-11; Falk: payload.idiot.games is staging only, the live site will be makerspacebonn.de.
+Staging invites search engines to crawl and index every page. Once the live site runs on makerspacebonn.de, the same pages would appear twice in search results, and staging could even outrank the real site. Staging should tell search engines to stay away, while the live site keeps inviting them.
+
+**AC:** on staging, robots.txt disallows everything and every page says "noindex"; on the live domain robots.txt, the sitemap and the pages stay indexable as today; switching between the two needs no code change.
+
 ---
 
 ## E2 — Security hardening (audit 2026-11-20)
@@ -611,6 +617,18 @@ An editor sets an image's focal point so that hero, cards and polaroids keep the
 On a 375 px phone, event pages can be swiped sideways: the page is wider than the screen (413 px on one event without a sign-up), so the text wobbles left and right while scrolling. Other pages such as Datenschutz fit.
 
 **AC:** at 375 px no event page scrolls sideways, also with long words or links in the text; nothing on the page is cut off instead; blog posts checked the same way.
+
+### ⏳ S5.31 — Search engines show our events as events (S)
+**Source:** event-page SEO review 2026-12-11.
+Google can show upcoming events with date, place and a ticket link right in the results ("Workshop Bonn this weekend"), but our event pages don't tell it that they are events. Every past event also says "Nächster Termin", which is wrong for visitors too (around 200 of 239 pages are past). Recurring events share one title ("Offene Tür" three times), so their pages can't be told apart in results and browser tabs.
+
+**AC:** Google's rich results test recognises an upcoming event page as an event with date, place and, where there is one, the ticket link; a cancelled event is marked as cancelled; a past event no longer says "Nächster Termin"; two events with the same name have different page titles (e.g. with the date); the events listing and start page look unchanged.
+
+### ⏳ S5.32 — Each recurring event series has its own page (M)
+**Source:** event-page SEO review 2026-12-11.
+People search for "Repair Café Bonn" or "Handarbeitstreff Bonn", not for one date of it. Today every date is its own short page (half of them under 140 words), and nothing ties the dates of a series together or links them to the workshop they take place in. A page per series should answer the search: what it is, when the next date is, where, for whom, and which workshop it belongs to.
+
+**AC:** a visitor finds a page per recurring series (e.g. Repair Café, Handarbeitstreff, Offene Tür) with a description, the next dates and past dates; each date's page links to its series and the series to its workshop; editors assign an event to a series without extra work for one-off events; the series pages are in the sitemap; a series without upcoming dates still makes sense.
 
 ---
 
