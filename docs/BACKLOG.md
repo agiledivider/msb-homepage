@@ -630,6 +630,12 @@ People search for "Repair Café Bonn" or "Handarbeitstreff Bonn", not for one da
 
 **AC:** a visitor finds a page per recurring series (e.g. Repair Café, Handarbeitstreff, Offene Tür) with a description, the next dates and past dates; each date's page links to its series and the series to its workshop; editors assign an event to a series without extra work for one-off events; the series pages are in the sitemap; a series without upcoming dates still makes sense.
 
+### ⏳ S5.33 — Blog posts lead readers on and show up well in search (S)
+**Source:** blog SEO review 2026-12-11.
+A blog post is a dead end: none of the 77 posts links anywhere else on the site, not back to the blog, not to related posts, not to the workshop it is about, although posts can already be assigned to a workshop. In search results, 26 titles and 36 descriptions are cut off, two posts use a photo credit as their description, and search engines get neither the date nor the author in a form they can read.
+
+**AC:** every post links back to the blog and to the workshops it is assigned to, and offers a few related posts; titles and descriptions in search results and link previews are not cut mid-word (a too-long text is shortened sensibly); a photo credit never becomes the description; Google's rich results test recognises a post as an article with date and author; the page looks unchanged apart from the new links.
+
 ---
 
 ## E6 — Playbook retrofit
@@ -858,6 +864,12 @@ Blog posts show what members built, but nothing connects them to the workshop wh
 **AC:** a workshop page shows the latest blog posts about projects from that workshop; editors link a post to one or more workshops when writing it; a workshop without posts hides the section.
 
 **Implementation notes:** built with S10.1: blog posts get a "Werkstätten" field; the page shows the 3 newest linked posts, hidden when none.
+
+### ⏳ S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)
+**Source:** workshop SEO review 2026-12-11.
+People search for "Lasercutter Bonn", "3D-Druck Bonn" or "offene Werkstatt Bonn". Our workshop pages name Bonn only in the Verein's name, search engines aren't told where the space is, four of seven pages have no preview image for shared links, and two (Elektronik, Textil) have a three-word description and little text.
+
+**AC:** each workshop page's title and description say what you can do there and that it is in Bonn; search engines get the space's address and opening hours in a form they can read; every workshop page has a preview image for shared links (a sensible fallback when the editor sets none); editors see when a workshop's description or text is too short to be useful; the pages look unchanged for visitors.
 
 ---
 
