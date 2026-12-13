@@ -2,7 +2,7 @@ import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 import { type Env, parseCli, parseEnv, prepareFile, uploadViaMcp } from '../../scripts/media-upload'
 
-const ENV: Env = { MSB_MCP_URL: 'https://cms.example.test/api/mcp', MSB_MCP_KEY: 'test-key' }
+const ENV: Env = { MSB_MCP_URL: 'https://cms.example.test/api/mcp', MSB_CMS_TOKEN: 'test-key' }
 
 const anImage = (width: number, height: number, alpha = false) =>
   sharp({
@@ -52,7 +52,7 @@ describe('media:upload command line', () => {
   })
 
   it('lists every missing env value without printing any', () => {
-    expect(() => parseEnv({})).toThrow(/MSB_MCP_URL[\s\S]*MSB_MCP_KEY/)
+    expect(() => parseEnv({})).toThrow(/MSB_MCP_URL[\s\S]*MSB_CMS_TOKEN/)
     expect(parseEnv({ ...ENV, OTHER: 'x' })).toEqual(ENV)
   })
 })

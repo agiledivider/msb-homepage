@@ -82,7 +82,10 @@ under KI-Zugänge if a device is lost.
 - `pnpm media:upload <file> --alt "…"` (`scripts/media-upload.ts`) calls the same
   `uploadMedia` tool from the command line, for local files too large to send as
   base64 through a chat. It shrinks images to 1600 px first. Needs `MSB_MCP_URL`
-  and `MSB_MCP_KEY` in `.env` (since 2026-11-26).
+  and `MSB_CMS_TOKEN` in `.env` (since 2026-11-26; one key variable since
+  2026-12-13). Keep the Claude Code connector on the same variable (e.g. a
+  `headersHelper` that reads `MSB_CMS_TOKEN` from `.env`), so a renewed key is
+  entered once.
 - Deleting a user deletes their keys first (the plugin's `user_id` is NOT NULL
   with `ON DELETE set null`, which otherwise blocks the delete).
 - `previewLink` (`src/plugins/mcp/previewLink.ts`) signs a token (HMAC with a

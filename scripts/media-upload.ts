@@ -13,7 +13,8 @@
  * which is impractical beyond a few kilobytes. Since 2026-11-26.
  *
  * Needs in `.env`: MSB_MCP_URL (`https://<CMS address>/api/mcp`) and
- * MSB_MCP_KEY (an MCP key from the CMS, docs/CLAUDE-MCP.md).
+ * MSB_CMS_TOKEN (an MCP key from the CMS, docs/CLAUDE-MCP.md; the msb-cms
+ * connector reads the same variable).
  */
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -29,7 +30,7 @@ const AiLabel = z.enum(['none', 'generated', 'edited'])
 
 const EnvSchema = z.object({
   MSB_MCP_URL: z.string().url({ message: 'MSB_MCP_URL must be the CMS MCP address, https://<CMS address>/api/mcp' }),
-  MSB_MCP_KEY: z.string().min(1, { message: 'MSB_MCP_KEY is missing (an MCP key from the CMS)' }),
+  MSB_CMS_TOKEN: z.string().min(1, { message: 'MSB_CMS_TOKEN is missing (an MCP key from the CMS)' }),
 })
 export type Env = z.infer<typeof EnvSchema>
 
@@ -124,7 +125,7 @@ export async function uploadViaMcp(
   fetchFn: typeof fetch = fetch,
 ): Promise<Upload> {
   const headers: Record<string, string> = {
-    authorization: `Bearer ${env.MSB_MCP_KEY}`,
+    authorization: `Bearer ${env.MSB_CMS_TOKEN}`,
     'content-type': 'application/json',
     accept: 'application/json, text/event-stream',
   }
