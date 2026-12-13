@@ -636,6 +636,12 @@ A blog post is a dead end: none of the 77 posts links anywhere else on the site,
 
 **AC:** every post links back to the blog and to the workshops it is assigned to, and offers a few related posts; titles and descriptions in search results and link previews are not cut mid-word (a too-long text is shortened sensibly); a photo credit never becomes the description; Google's rich results test recognises a post as an article with date and author; the page looks unchanged apart from the new links.
 
+### ⏳ S5.34 — Editors cancel an event with one switch (S)
+**Source:** Falk 2026-12-13 (cancelling "Kurbeln gegen die Kälte" on 16 December).
+To cancel an event today, an editor rewrites the subtitle, label, short description and first paragraph by hand, and the page keeps offering the sign-up form of a ticket shop that is already closed. Visitors who only glance at the start page, a list or the calendar can miss that the date is off. An editor should mark an event as cancelled, optionally with a short reason and a replacement date, and the site shows it the same way everywhere.
+
+**AC:** an editor marks an event as cancelled (with optional reason and optional link to a replacement event) and submits it through the usual review; once live, the event page, lists, start page and calendar feed clearly show "Abgesagt", with the replacement date linked where there is one; a cancelled event offers no sign-up or tickets; it no longer appears as the next event in the start-page carousel; the original text stays unchanged so that undoing the cancellation is the same switch; events that are not cancelled look as before.
+
 ---
 
 ## E6 — Playbook retrofit
