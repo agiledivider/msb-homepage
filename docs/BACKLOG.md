@@ -618,6 +618,12 @@ On a 375 px phone, event pages can be swiped sideways: the page is wider than th
 
 **AC:** at 375 px no event page scrolls sideways, also with long words or links in the text; nothing on the page is cut off instead; blog posts checked the same way.
 
+### ⏳ S5.30 — Editors' AI fills a draft from an existing text without retyping it (M)
+**Source:** Falk 2026-12-10 (audit of AI workflows: about 250,000 characters retyped into the CMS since September).
+When an editor's AI creates or updates a blog post, event, page or workshop from a text that already exists (notes, a press text, a list of dates, a prepared draft), it has to read the whole text and type it into the CMS again, piece by piece. For long texts this is slow and expensive, and words can change on the way. Only images can already be handed over as a file or a web address. The AI should be able to hand the CMS the existing text as a file or a web address, and the CMS turns it into the draft's text itself.
+
+**AC:** an editor's AI turns a prepared text file (several pages, with headings, lists, links and bold text) into a blog post draft without retyping the body; the draft's text matches the file word for word, with headings, lists and links kept; the same works for event, page and workshop texts; the result is only a draft, and the key's usual rights apply; a file that can't be read gives a clear error and creates nothing.
+
 ### ⏳ S5.31 — Search engines show our events as events (S)
 **Source:** event-page SEO review 2026-12-11.
 Google can show upcoming events with date, place and a ticket link right in the results ("Workshop Bonn this weekend"), but our event pages don't tell it that they are events. Every past event also says "Nächster Termin", which is wrong for visitors too (around 200 of 239 pages are past). Recurring events share one title ("Offene Tür" three times), so their pages can't be told apart in results and browser tabs.
