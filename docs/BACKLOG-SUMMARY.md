@@ -2,7 +2,7 @@
 
 Generated from [BACKLOG.md](BACKLOG.md) by `scripts/backlog-summary.sh`; don't edit by hand.
 
-**45 open · 61 done** · ✅ 61 · ⏳ 44 · ⏭️ 1
+**46 open · 62 done** · ✅ 62 · ⏳ 45 · ⏭️ 1
 
 ## Blockers (2/2 done)
 
@@ -33,39 +33,40 @@ All done.
 - ⏳ [S3.8 — The retired Verein Intro block is gone (S)](BACKLOG.md#L314)
 - ⏳ [S3.6 — Visitors jump to a section of the Verein page (S)](BACKLOG.md#L320)
 
-## E4 — Styleguide 2026-11 (design audit 2026-11-22) (9/10 done)
+## E4 — Styleguide 2026-11 (design audit 2026-11-22) (10/12 done)
 
 - ⏳ [S4.8 — Feed site patterns back into the styleguide (S)](BACKLOG.md#L383)
+- ⏳ [S4.12 — Long words in the start-page hero title stay inside the card (S)](BACKLOG.md#L416)
 
 ## E5 — Visitor and editor features (16/34 done)
 
-- ⏳ [S5.3 — Editors can set every label on the homepage carousel and lists (M)](BACKLOG.md#L428)
-- ⏳ [S5.5 — People apply for membership on the website (S)](BACKLOG.md#L441)
-- ⏳ [S5.6 — Visitors plan their trip by bus and train from the footer (S)](BACKLOG.md#L447)
-- ⏳ [S5.8 — Editors jump from a page on the site straight to editing it (S)](BACKLOG.md#L461)
-- ⏳ [S5.18 — The hero preview says when an item will not appear in the hero (S)](BACKLOG.md#L542)
-- ⏳ [S5.20 — Any member's AI writes CMS content the way the Verein wants it (M)](BACKLOG.md#L556)
-- ⏳ [S5.21 — Members hand their AI a photo of any size (S)](BACKLOG.md#L561)
-- ⏳ [S5.22 — Editors schedule content to go live at a set time (M)](BACKLOG.md#L566)
-- ⏳ [S5.24 — Visitors see when the MakerSpace is usually open (M)](BACKLOG.md#L582)
-- ⏳ [S5.26 — The hero preview shows an editor's change as soon as the draft is saved (S)](BACKLOG.md#L597)
-- ⏳ [S5.27 — Editors give a photo in a text its own visible caption (S)](BACKLOG.md#L603)
-- ⏳ [S5.28 — Editors check the focal point in the shapes the site crops to (S)](BACKLOG.md#L609)
-- ⏳ [S5.29 — Event pages fit a phone screen (S)](BACKLOG.md#L615)
-- ⏳ [S5.30 — Editors' AI fills a draft from an existing text without retyping it (M)](BACKLOG.md#L621)
-- ⏳ [S5.31 — Search engines show our events as events (S)](BACKLOG.md#L627)
-- ⏳ [S5.32 — Each recurring event series has its own page (M)](BACKLOG.md#L633)
-- ⏳ [S5.33 — Blog posts lead readers on and show up well in search (S)](BACKLOG.md#L639)
-- ⏳ [S5.34 — Editors cancel an event with one switch (S)](BACKLOG.md#L645)
+- ⏳ [S5.3 — Editors can set every label on the homepage carousel and lists (M)](BACKLOG.md#L443)
+- ⏳ [S5.5 — People apply for membership on the website (S)](BACKLOG.md#L456)
+- ⏳ [S5.6 — Visitors plan their trip by bus and train from the footer (S)](BACKLOG.md#L462)
+- ⏳ [S5.8 — Editors jump from a page on the site straight to editing it (S)](BACKLOG.md#L476)
+- ⏳ [S5.18 — The hero preview says when an item will not appear in the hero (S)](BACKLOG.md#L557)
+- ⏳ [S5.20 — Any member's AI writes CMS content the way the Verein wants it (M)](BACKLOG.md#L571)
+- ⏳ [S5.21 — Members hand their AI a photo of any size (S)](BACKLOG.md#L576)
+- ⏳ [S5.22 — Editors schedule content to go live at a set time (M)](BACKLOG.md#L581)
+- ⏳ [S5.24 — Visitors see when the MakerSpace is usually open (M)](BACKLOG.md#L597)
+- ⏳ [S5.26 — The hero preview shows an editor's change as soon as the draft is saved (S)](BACKLOG.md#L612)
+- ⏳ [S5.27 — Editors give a photo in a text its own visible caption (S)](BACKLOG.md#L618)
+- ⏳ [S5.28 — Editors check the focal point in the shapes the site crops to (S)](BACKLOG.md#L624)
+- ⏳ [S5.29 — Event pages fit a phone screen (S)](BACKLOG.md#L630)
+- ⏳ [S5.30 — Editors' AI fills a draft from an existing text without retyping it (M)](BACKLOG.md#L636)
+- ⏳ [S5.31 — Search engines show our events as events (S)](BACKLOG.md#L642)
+- ⏳ [S5.32 — Each recurring event series has its own page (M)](BACKLOG.md#L648)
+- ⏳ [S5.33 — Blog posts lead readers on and show up well in search (S)](BACKLOG.md#L654)
+- ⏳ [S5.34 — Editors cancel an event with one switch (S)](BACKLOG.md#L660)
 
 ## E6 — Playbook retrofit (6/12 done)
 
-- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L676)
-- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L681)
-- ⏳ [S6.5 — One command proves "done" (S)](BACKLOG.md#L686)
-- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L691)
-- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L696)
-- ⏳ [S6.12 — Errors on the live site are recorded and noticed (M)](BACKLOG.md#L744)
+- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L691)
+- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L696)
+- ⏳ [S6.5 — One command proves "done" (S)](BACKLOG.md#L701)
+- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L706)
+- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L711)
+- ⏳ [S6.12 — Errors on the live site are recorded and noticed (M)](BACKLOG.md#L759)
 
 ## E7 — Legacy migration (1/1 done)
 
@@ -73,10 +74,10 @@ All done.
 
 ## E9 — Admin area polish (6/9 done)
 
-- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L821)
-- ⏳ [S9.8 — Editors see where a picture or document is used (S)](BACKLOG.md#L827)
-- ⏳ [S9.9 — A picture or document that is still used can't be deleted (S)](BACKLOG.md#L833)
+- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L836)
+- ⏳ [S9.8 — Editors see where a picture or document is used (S)](BACKLOG.md#L842)
+- ⏳ [S9.9 — A picture or document that is still used can't be deleted (S)](BACKLOG.md#L848)
 
 ## E10 — Werkstätten (4/5 done)
 
-- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L880)
+- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L895)

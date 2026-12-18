@@ -404,6 +404,21 @@ On a 375 px phone a long word in a large page title is cut at the screen edge wi
 
 **Implementation notes:** the three page titles (`Article.tsx` for events and posts, `PageIntro`, `WorkshopPage`) add `hyphens-auto` and `[hyphenate-limit-chars:10_4_4]` (words of 10+ letters, 4+ on each side) to `break-words`, which stays as the fallback; the site already sets `lang="de"`. A fixed longer word limit doesn't work: at 360 px even "Lebkuchenhaus" doesn't fit a line. Chrome also hyphenates a word that would fit on the next line ("Lebku-chenhaus"); Safari ignores the limit. Fitness: `tests/fitness/title-hyphens.test.ts`. Checked in Blink at 360/375 px and by Falk on iPhone. `next.config` allows the `192.168.2.*` dev origin for phone checks.
 
+### ✅ S4.11 — Names and abbreviations in page titles are never hyphenated (S) — 2026-12-18
+**Status:** ✅ done 2026-12-18 (Falk).
+**Source:** Falk, 2026-12-18, blog post "Zwei neue Laser dank SISTRIX – …".
+On the iPhone a short word in capitals can be split in a page title ("SIS-TRIX"), because Safari doesn't honour the minimum word length from S4.10. Company names, brands and abbreviations written in capitals (SISTRIX, MOPA, CNC, UV) look broken when hyphenated, and a sponsor's name split in a thank-you post looks careless.
+
+**AC:** on event, blog, content and workshop pages, a word written entirely in capitals is never hyphenated in the title, in Safari (iPhone) as well as in Chrome; it moves to the next line as a whole instead; long ordinary German words still hyphenate as S4.10 describes; titles without such words look as today; checked by Falk on iPhone with the SISTRIX post.
+
+**Implementation notes:** `titleSegments()` (`src/lib/titleSegments.ts`) splits a title into plain text and words of two or more capitals without lowercase letters; `<TitleText>` wraps those in `hyphens-manual` (compiles to `-webkit-hyphens` too, so Safari obeys it). Used by the three page titles of S4.10. Tests: `tests/unit/title-text.test.tsx`; `tests/fitness/title-hyphens.test.ts` requires `<TitleText>` in every file with a hyphenating page title. A hyphen that is part of the title ("CNC-Fräse") can still end a line.
+
+### ⏳ S4.12 — Long words in the start-page hero title stay inside the card (S)
+**Source:** seen 2026-12-18 in the draft preview of the SISTRIX post (Galaxy S8, 360×740).
+On some phone sizes a long word in the hero title runs past the right edge of the hero card and is cut off ("Weihnachtsgeschen|" instead of "Weihnachtsgeschenk!"). Visitors see a cropped word in the most prominent line of the start page.
+
+**AC:** in the start-page hero, at every phone size the preview shows (320–430 px), every title word is fully visible inside the card, for blog, event and workshop slides; a word that doesn't fit breaks at a sensible place or the title gets smaller, never leaving one or two letters alone on a line; titles that fit today look the same.
+
 ---
 
 ## E5 — Visitor and editor features

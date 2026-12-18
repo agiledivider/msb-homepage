@@ -8,6 +8,10 @@
  * 10+ letters, 4+ letters on each side of the hyphen), so short words like
  * "Werkstatt" stay whole. `break-words` stays as the fallback for browsers
  * without a German dictionary.
+ *
+ * S4.11: Safari ignores that limit, so a file with such a title must render
+ * the title text through `<TitleText>`, which keeps words in capitals
+ * ("SISTRIX", "CNC") from being hyphenated.
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -39,5 +43,13 @@ describe('page titles hyphenate long words', () => {
   it.each(titleClassStrings())('$file', ({ cls }) => {
     expect(cls).toContain('hyphens-auto')
     expect(cls).toContain('[hyphenate-limit-chars:10_4_4]')
+  })
+})
+
+describe('page titles keep words in capitals whole (S4.11)', () => {
+  const files = [...new Set(titleClassStrings().map((t) => t.file))]
+
+  it.each(files)('%s renders its title through <TitleText>', (file) => {
+    expect(readFileSync(path.join(ROOT, file), 'utf8')).toContain('<TitleText text=')
   })
 })

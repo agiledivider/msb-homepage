@@ -5,6 +5,7 @@ import { richTextConverters } from '@/blocks/richtext'
 import { MembersOnlyBadge } from '@/components/events/MembersOnlyBadge'
 import { PretixOrderForm } from '@/components/events/PretixOrderForm'
 import { Media } from '@/components/Media'
+import { TitleText } from '@/components/TitleText'
 import { BTN_PRIMARY, MONO_LINK, PROSE_LINKS, TEXT_LINK } from '@/components/ui'
 import { eventSignup, PRETIX_ANCHOR } from '@/lib/eventSignup'
 import { eventTimeText } from '@/lib/eventTime'
@@ -28,7 +29,9 @@ export function BlogArticle({ post }: { post: Blog }) {
   return (
     <main className="mx-auto max-w-[760px] px-4 py-14 md:px-8">
       <div className="mb-3 font-mono text-[14px] tracking-[.06em] text-brand-text">AUS DER WERKSTATT · BLOG</div>
-      <h1 className={TITLE}>{post.title}</h1>
+      <h1 className={TITLE}>
+        <TitleText text={post.title} />
+      </h1>
       {post.subtitle ? <p className={SUBTITLE}>{post.subtitle}</p> : null}
       {meta ? <div className="mb-8 font-mono text-[14px] text-muted">{meta}</div> : null}
       {post.cover && typeof post.cover === 'object' ? (
@@ -64,7 +67,9 @@ export function EventArticle({ ev }: { ev: Event }) {
   return (
     <main className="mx-auto max-w-[760px] px-4 py-14 md:px-8">
       <div className="mb-3 font-mono text-[14px] tracking-[.06em] text-brand-text">NÄCHSTER TERMIN · EVENT</div>
-      <h1 className={TITLE}>{ev.title}</h1>
+      <h1 className={TITLE}>
+        <TitleText text={ev.title} />
+      </h1>
       {ev.subtitle ? <p className={SUBTITLE}>{ev.subtitle}</p> : null}
       <div className="mb-8 font-mono text-[14px] text-muted">
         {fmt(ev.date)} · {eventTimeText(ev.timeLabel)}
