@@ -631,10 +631,10 @@ Google can show upcoming events with date, place and a ticket link right in the 
 **AC:** Google's rich results test recognises an upcoming event page as an event with date, place and, where there is one, the ticket link; a cancelled event is marked as cancelled; a past event no longer says "Nächster Termin"; two events with the same name have different page titles (e.g. with the date); the events listing and start page look unchanged.
 
 ### ⏳ S5.32 — Each recurring event series has its own page (M)
-**Source:** event-page SEO review 2026-12-11.
-People search for "Repair Café Bonn" or "Handarbeitstreff Bonn", not for one date of it. Today every date is its own short page (half of them under 140 words), and nothing ties the dates of a series together or links them to the workshop they take place in. A page per series should answer the search: what it is, when the next date is, where, for whom, and which workshop it belongs to.
+**Source:** event-page SEO review 2026-12-11; Falk's voice note 2026-12-16 (recurring dates without manual work).
+People search for "Repair Café Bonn" or "Handarbeitstreff Bonn", not for one date of it. Today every date is its own short page (half of them under 140 words), and nothing ties the dates of a series together or links them to the workshop they take place in. A page per series should answer the search: what it is, when the next date is, where, for whom, and which workshop it belongs to. Editors also create every date of a series by hand today (the next months of Handarbeitstreff, Spieleabend and Mitgliedertreffen were drafted one by one); a series should produce its dates without that manual work.
 
-**AC:** a visitor finds a page per recurring series (e.g. Repair Café, Handarbeitstreff, Offene Tür) with a description, the next dates and past dates; each date's page links to its series and the series to its workshop; editors assign an event to a series without extra work for one-off events; the series pages are in the sitemap; a series without upcoming dates still makes sense.
+**AC:** a visitor finds a page per recurring series (e.g. Repair Café, Handarbeitstreff, Offene Tür) with a description, the next dates and past dates; each date's page links to its series and the series to its workshop; editors assign an event to a series without extra work for one-off events; the series pages are in the sitemap; a series without upcoming dates still makes sense; an editor sets up a series' rhythm once (e.g. every first Sunday) and its upcoming dates appear without creating each one, while a single date can still be moved or cancelled.
 
 ### ⏳ S5.33 — Blog posts lead readers on and show up well in search (S)
 **Source:** blog SEO review 2026-12-11.
