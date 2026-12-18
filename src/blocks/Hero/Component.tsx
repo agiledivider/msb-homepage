@@ -6,6 +6,7 @@ import { CuttingMat } from '../../components/CuttingMat'
 import { MembersOnlyBadge } from '../../components/events/MembersOnlyBadge'
 import type { MediaResource } from '../../components/Media'
 import { Polaroid } from '../../components/Polaroid'
+import { TitleText } from '../../components/TitleText'
 import { BTN_ON_DARK_HOVER, BTN_ON_DARK_SECONDARY } from '../../components/ui'
 import type { LinkValue } from '../fields'
 
@@ -148,13 +149,13 @@ function FaceContent({ face, priority = false }: { face: Face; priority?: boolea
             ) : null}
 
             <h1
-              className={`mt-3 mb-2.5 font-display text-[21px] font-black leading-[1.02] tracking-[-.02em] text-kreide max-md:[@media(min-height:720px)]:text-[24px] md:mt-0 md:mb-3.5 md:leading-[.98] ${headlineSize(face.headline, isEvent)}`}
+              className={`mt-3 mb-2.5 font-display text-[21px] font-black leading-[1.02] tracking-[-.02em] text-kreide max-md:break-words max-md:hyphens-auto max-md:[hyphenate-limit-chars:10_4_4] max-md:[@media(min-height:720px)]:text-[24px] md:mt-0 md:mb-3.5 md:leading-[.98] ${headlineSize(face.headline, isEvent)}`}
             >
               {face.headline.split('\n').map((line, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: headline lines may repeat, position is identity
                 <Fragment key={i}>
                   {i > 0 ? <br /> : null}
-                  {line}
+                  <TitleText text={line} />
                 </Fragment>
               ))}
             </h1>

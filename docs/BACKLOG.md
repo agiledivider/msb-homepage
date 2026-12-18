@@ -413,11 +413,14 @@ On the iPhone a short word in capitals can be split in a page title ("SIS-TRIX")
 
 **Implementation notes:** `titleSegments()` (`src/lib/titleSegments.ts`) splits a title into plain text and words of two or more capitals without lowercase letters; `<TitleText>` wraps those in `hyphens-manual` (compiles to `-webkit-hyphens` too, so Safari obeys it). Used by the three page titles of S4.10. Tests: `tests/unit/title-text.test.tsx`; `tests/fitness/title-hyphens.test.ts` requires `<TitleText>` in every file with a hyphenating page title. A hyphen that is part of the title ("CNC-Fräse") can still end a line.
 
-### ⏳ S4.12 — Long words in the start-page hero title stay inside the card (S)
+### ✅ S4.12 — Long words in the start-page hero title stay inside the card (S) — 2026-12-18
+**Status:** ✅ done 2026-12-18 (Falk).
 **Source:** seen 2026-12-18 in the draft preview of the SISTRIX post (Galaxy S8, 360×740).
 On some phone sizes a long word in the hero title runs past the right edge of the hero card and is cut off ("Weihnachtsgeschen|" instead of "Weihnachtsgeschenk!"). Visitors see a cropped word in the most prominent line of the start page.
 
 **AC:** in the start-page hero, at every phone size the preview shows (320–430 px), every title word is fully visible inside the card, for blog, event and workshop slides; a word that doesn't fit breaks at a sensible place or the title gets smaller, never leaving one or two letters alone on a line; titles that fit today look the same.
+
+**Implementation notes:** below `md` the hero title gets the S4.10 hyphenation (`hyphens-auto`, `[hyphenate-limit-chars:10_4_4]`, `break-words`) and renders through `<TitleText>`, so words in capitals stay whole (S4.11); the desktop hero is unchanged. `tests/fitness/title-hyphens.test.ts` now covers the hero too. Checked with `pnpm hero:shots` at all 7 phone sizes on an event and a blog slide ("Demystifi-zierung", "Ideen-wettbewerbs"); before the fix the Galaxy S8 cut "Weihnachtsgeschen". Chrome may now hyphenate a phone hero title that used to wrap at whole words.
 
 ---
 
