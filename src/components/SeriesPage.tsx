@@ -3,6 +3,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import Link from 'next/link'
 import { richTextConverters } from '@/blocks/richtext'
 import { PROSE } from '@/components/Article'
+import { DateList } from '@/components/events/DateList'
 import { MembersOnlyBadge } from '@/components/events/MembersOnlyBadge'
 import { asMedia, eventsToList } from '@/lib/mappers'
 import type { Event, Series, Workshop } from '@/payload-types'
@@ -123,29 +124,7 @@ export function SeriesPage({
             <div className={BOX}>
               <div className={BOX_LABEL}>NÄCHSTE TERMINE</div>
               {upcoming.length ? (
-                <ul className="m-0 list-none divide-y divide-line p-0">
-                  {upcoming.map((e) => (
-                    <li key={e.link?.url ?? e.title} className="py-2.5 first:pt-0 last:pb-0">
-                      <Link
-                        href={e.link?.url ?? '/events'}
-                        className="group grid grid-cols-[52px_1fr] items-start gap-3 text-ink no-underline"
-                      >
-                        <span className="rounded-[6px] border border-line bg-fond py-1 text-center">
-                          <span className="block font-sans text-[20px] leading-none font-bold text-brand-text">
-                            {e.day}
-                          </span>
-                          <span className="block font-mono text-[14px] text-muted">{e.sub?.split(' · ')[0]}</span>
-                        </span>
-                        <span>
-                          <span className={`block text-[15px] font-bold leading-snug ${CARD_TITLE}`}>{e.title}</span>
-                          <span className="block text-[14px] text-muted">
-                            {e.sub?.split(' · ')[1]} · {e.time}
-                          </span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                <DateList items={upcoming} />
               ) : (
                 <p className="m-0 text-[15px] leading-[1.5]">
                   Gerade ist kein Termin geplant. Schau bald wieder vorbei oder komm zur <b>Offenen Tür</b>: für alle

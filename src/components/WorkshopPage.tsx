@@ -3,7 +3,7 @@ import { CtaBandComponent } from '@/blocks/CtaBand/Component'
 import { isToolIcon } from '@/blocks/Workshops/icons'
 import { ToolIcon } from '@/blocks/Workshops/ToolIcon'
 import type { MachineAccess } from '@/collections/Workshops'
-import { MembersOnlyBadge } from '@/components/events/MembersOnlyBadge'
+import { DateList } from '@/components/events/DateList'
 import { asMedia, eventsToList } from '@/lib/mappers'
 import type { Blog, Event, Workshop } from '@/payload-types'
 import { Media } from './Media'
@@ -246,30 +246,7 @@ export function WorkshopPage({
               <div className={BOX}>
                 <div className={BOX_LABEL}>NÄCHSTE TERMINE</div>
                 {upcoming.length ? (
-                  <ul className="m-0 list-none divide-y divide-line p-0">
-                    {upcoming.map((e) => (
-                      <li key={e.link?.url ?? e.title} className="py-2.5 first:pt-0 last:pb-0">
-                        <Link
-                          href={e.link?.url ?? '/events'}
-                          className="group grid grid-cols-[52px_1fr] items-start gap-3 text-ink no-underline"
-                        >
-                          <span className="rounded-[6px] border border-line bg-fond py-1 text-center">
-                            <span className="block font-sans text-[20px] leading-none font-bold text-brand-text">
-                              {e.day}
-                            </span>
-                            <span className="block font-mono text-[14px] text-muted">{e.sub?.split(' · ')[0]}</span>
-                          </span>
-                          <span>
-                            {e.membersOnly ? <MembersOnlyBadge className="mb-1" /> : null}
-                            <span className={`block text-[15px] font-bold leading-snug ${CARD_TITLE}`}>{e.title}</span>
-                            <span className="block text-[14px] text-muted">
-                              {e.sub?.split(' · ')[1]} · {e.time}
-                            </span>
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  <DateList items={upcoming} membersFlag />
                 ) : (
                   <p className="m-0 text-[15px] leading-[1.5]">
                     Gerade ist nichts geplant. Schau bei der <b>Offenen Tür</b> vorbei: für alle und kostenlos.
