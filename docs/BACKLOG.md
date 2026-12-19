@@ -649,10 +649,36 @@ Google can show upcoming events with date, place and a ticket link right in the 
 **AC:** Google's rich results test recognises an upcoming event page as an event with date, place and, where there is one, the ticket link; a cancelled event is marked as cancelled; a past event no longer says "Nächster Termin"; two events with the same name have different page titles (e.g. with the date); the events listing and start page look unchanged.
 
 ### ⏳ S5.32 — Each recurring event series has its own page (M)
-**Source:** event-page SEO review 2026-12-11; Falk's voice note 2026-12-16 (recurring dates without manual work).
-People search for "Repair Café Bonn" or "Handarbeitstreff Bonn", not for one date of it. Today every date is its own short page (half of them under 140 words), and nothing ties the dates of a series together or links them to the workshop they take place in. A page per series should answer the search: what it is, when the next date is, where, for whom, and which workshop it belongs to. Editors also create every date of a series by hand today (the next months of Handarbeitstreff, Spieleabend and Mitgliedertreffen were drafted one by one); a series should produce its dates without that manual work.
+**Source:** event-page SEO review 2026-12-11; Falk's voice note 2026-12-16; split into S5.32 and S5.38–S5.41 with Falk on 2026-12-19.
+People search for "Repair Café Bonn" or "Handarbeitstreff Bonn", not for one date of it. Today every date is its own short page (half of them under 140 words), and nothing ties the dates of a series together or links them to the workshop they take place in. A page per series should answer the search: what it is, when the next date is, where, for whom, and which workshop it belongs to.
 
-**AC:** a visitor finds a page per recurring series (e.g. Repair Café, Handarbeitstreff, Offene Tür) with a description, the next dates and past dates; each date's page links to its series and the series to its workshop; editors assign an event to a series without extra work for one-off events; the series pages are in the sitemap; a series without upcoming dates still makes sense; an editor sets up a series' rhythm once (e.g. every first Sunday) and its upcoming dates appear without creating each one, while a single date can still be moved or cancelled.
+**Decided (Falk 2026-12-19):** every date stays its own event in the CMS. Events are kept in the CMS, and the opening hours keep coming from the Verein's Google Calendar; the two are not synced, and we accept that they can drift apart for now. The existing dates (Offene Tür, Handarbeitstreff, Repair Café, Spieleabend, Mitgliedertreffen …), the archive included, are assigned to their series once, and Falk checks the assignment.
+
+**AC:** a visitor finds a page per recurring series (e.g. Repair Café, Handarbeitstreff, Offene Tür) with a description, the next dates and past dates; each date's page links to its series and the series to its workshop; editors assign an event to a series without extra work for one-off events; the existing dates are assigned to their series; the series pages are in the sitemap; a series without upcoming dates still makes sense; usable at 375 px.
+
+### ⏳ S5.38 — A series creates its upcoming dates by itself (M)
+**Source:** Falk 2026-12-16/19 (the next months of Handarbeitstreff, Spieleabend, Mitgliedertreffen and Offene Tür were drafted one by one). **Needs:** S5.32
+Editors create every date of a series by hand today, and dates go missing when nobody thinks of it. An editor should set up a series' rhythm once and its dates should appear by themselves.
+
+**AC:** an editor sets the rhythm of a series once: weekly, every n weeks, or the nth weekday of a month (e.g. every first Sunday), plus single extra dates; the dates of the next 8–12 weeks then exist as normal events without anyone creating them, and new ones keep appearing as time passes; once the series has been approved, its new dates go live without a review of each one; an editor sets a pause for a period (e.g. over Christmas or in summer) and no dates are created in it; public holidays are not skipped automatically; a single date can still be moved or cancelled (S5.34), and the series doesn't bring it back; creating dates twice never happens.
+
+### ⏳ S5.39 — A single date of a series gets its own text and details (S)
+**Source:** Falk 2026-12-19. **Needs:** S5.38
+Some evenings of a series have something special (a topic, a guest, another room, another image), but a date that is only a copy of the series can't say so.
+
+**AC:** for one date an editor can change any detail of the series (title, subtitle, text, image, time, place, sign-up, members only), and the other dates stay as they are; a short note for that date shows above the series text ("This evening: soldering Christmas decorations"), and replacing the whole text is also possible; details a date didn't change follow when the series is edited later, details it changed stay; a date changed by hand goes through the usual review; it is visible in the CMS which details of a date differ from its series.
+
+### ⏳ S5.40 — The start page shows only the next date of each series (S)
+**Source:** Falk 2026-12-19. **Needs:** S5.32
+A weekly series like the Offene Tür would fill the start page's carousel and event list with the same event, and one-off events would drop out of sight.
+
+**AC:** the start-page hero and event list show only the next date of each series, next to the one-off events; the calendar and the events page still show every date; a series date with its own note (S5.39) is still only shown once per series; one-off events look as today.
+
+### ⏳ S5.41 — A series with ticket sign-up creates its pretix dates too (M)
+**Source:** Falk 2026-12-19 (CNC inductions are copied in pretix by hand today). **Needs:** S5.38
+For a series with sign-up (e.g. the CNC induction) each date needs its own pretix event, which is copied by hand today; until this story a date only carries its own sign-up link.
+
+**AC:** when a series with sign-up creates a date, the matching pretix date exists with the right time and places, and the date's sign-up shows it; moving or cancelling a date changes the pretix date the same way, and tickets already sold are never lost silently; series without sign-up are unaffected.
 
 ### ⏳ S5.33 — Blog posts lead readers on and show up well in search (S)
 **Source:** blog SEO review 2026-12-11.
