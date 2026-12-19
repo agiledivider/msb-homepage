@@ -30,7 +30,7 @@ const seed = async () => {
   }
 
   // wipe content collections so re-running is a clean slate (keeps users)
-  for (const collection of ['pages', 'blog', 'events', 'series', 'workshops', 'media'] as const) {
+  for (const collection of ['pages', 'blog', 'events', 'series-skips', 'series', 'workshops', 'media'] as const) {
     await payload.delete({ collection, where: { id: { exists: true } } })
   }
 

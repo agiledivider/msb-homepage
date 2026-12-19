@@ -6,6 +6,7 @@ import { PolaroidCard } from '../blocks/PolaroidCard/config'
 import { slugField } from '../fields/slug'
 import { TITLE_MAX, titleField } from '../fields/title'
 import { generatePreviewPath } from '../lib/preview'
+import { createDatesAfterChange, scheduleField, skippedField } from './seriesSchedule'
 
 /** Where a series lives on the site (S5.32). */
 export const seriesPath = (slug: string | null | undefined) => `/events/reihe/${slug ?? ''}`
@@ -37,13 +38,28 @@ export const Series: CollectionConfig = {
   fields: [
     titleField(TITLE_MAX.events),
     {
-      name: 'rhythm',
-      type: 'text',
-      label: 'Rhythmus',
-      admin: {
-        description: 'Wann die Reihe stattfindet, z. B. „jeden Dienstag, 18–21 Uhr“ oder „jeden 1. Sonntag im Monat“.',
-      },
+      type: 'row',
+      fields: [
+        {
+          name: 'timeLabel',
+          type: 'text',
+          label: 'Uhrzeit',
+          admin: { width: '50%', description: 'Wie bei Events, z. B. „18–21“. Neue Termine übernehmen sie.' },
+        },
+        {
+          name: 'rhythm',
+          type: 'text',
+          label: 'Rhythmus (Text)',
+          admin: {
+            width: '50%',
+            description:
+              'Leer lassen: wird aus der Regel unten geschrieben. Nur ausfüllen, wenn es anders klingen soll, z. B. „meist am 1. Sonntag im Monat“.',
+          },
+        },
+      ],
     },
+    scheduleField,
+    skippedField,
     {
       type: 'row',
       fields: [
@@ -108,4 +124,5 @@ export const Series: CollectionConfig = {
     },
     slugField(),
   ],
+  hooks: { afterChange: [createDatesAfterChange] },
 }

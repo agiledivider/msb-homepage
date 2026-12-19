@@ -8,6 +8,7 @@ import { slugField } from '../fields/slug'
 import { TITLE_MAX, titleField } from '../fields/title'
 import { validateSignupUrl } from '../lib/eventSignup'
 import { generatePreviewPath } from '../lib/preview'
+import { skipDeletedDate } from './seriesSchedule'
 
 /** Events. The next upcoming event drives hero face 2; the collection also
  *  feeds the Start "Was läuft" feed and the /events list. */
@@ -146,6 +147,20 @@ export const Events: CollectionConfig = {
       index: true,
       admin: { position: 'sidebar', description: 'Nur bei wiederkehrenden Terminen, z. B. Offene Tür.' },
     },
+    // S5.38: the day the series planned this date for; a moved date keeps it, so the series doesn't recreate it.
+    {
+      name: 'seriesSlot',
+      type: 'date',
+      label: 'Geplanter Tag der Reihe',
+      index: true,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' },
+        description: 'Von der Reihe angelegt. Verschieben ist möglich: der Termin entsteht dann nicht neu.',
+        condition: (data) => Boolean(data?.seriesSlot),
+      },
+    },
     {
       name: 'workshops',
       type: 'relationship',
@@ -185,4 +200,5 @@ export const Events: CollectionConfig = {
       },
     },
   ],
+  hooks: { afterDelete: [skipDeletedDate] },
 }

@@ -13,6 +13,7 @@ import { Events } from './collections/Events'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Series } from './collections/Series'
+import { SeriesSkips } from './collections/SeriesSkips'
 import { Users } from './collections/Users'
 import { Workshops } from './collections/Workshops'
 import { devLoginEndpoint } from './endpoints/devLogin'
@@ -22,6 +23,7 @@ import { devLoginEnabled } from './lib/devLogin'
 import { passwordLoginEnabled } from './lib/passwordLogin'
 import { payloadSecret } from './lib/payloadSecret'
 import { trustedOrigins } from './lib/requestSecurity'
+import { startSeriesDatesTimer } from './lib/seriesDatesTimer'
 import { autofilePlugin } from './plugins/autofile/plugin'
 import { backupsAdmin } from './plugins/backups'
 import { editorialWorkflow } from './plugins/editorial'
@@ -64,7 +66,7 @@ export default buildConfig({
   // Dev only: one-click logins as the test accounts (src/lib/devLogin.ts). Not registered elsewhere.
   endpoints: devLoginEnabled(process.env) ? [devLoginEndpoint] : [],
   // Order drives the sidebar: editors' "Inhalte" group first, "Verwaltung" last.
-  collections: [Blog, Events, Series, Pages, Workshops, Media, Users],
+  collections: [Blog, Events, Series, SeriesSkips, Pages, Workshops, Media, Users],
   globals: [HeroSettings, SiteSettings],
   // Folders for media, pages, posts and events (`folders: true` on each).
   // Logged-in users only, like media uploads: anonymous visitors see no
@@ -177,6 +179,8 @@ export default buildConfig({
         'Neither password login (PASSWORD_LOGIN=off) nor Kanidm (KANIDM_* unset) is available: nobody can log into the CMS.',
       )
     }
+    // S5.38: series create their upcoming dates while the site runs.
+    startSeriesDatesTimer(payload)
   },
   sharp,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },

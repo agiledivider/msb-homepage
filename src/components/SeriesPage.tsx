@@ -6,6 +6,7 @@ import { PROSE } from '@/components/Article'
 import { DateList } from '@/components/events/DateList'
 import { MembersOnlyBadge } from '@/components/events/MembersOnlyBadge'
 import { asMedia, eventsToList } from '@/lib/mappers'
+import { rhythmText, scheduleFrom } from '@/lib/seriesSchedule'
 import type { Event, Series, Workshop } from '@/payload-types'
 import { Polaroid } from './Polaroid'
 import { TitleText } from './TitleText'
@@ -46,7 +47,9 @@ export function SeriesPage({
   const image = asMedia(s.image)
   const upcoming = eventsToList(upcomingEvents)
   const next = upcoming[0]
-  const facts = [s.rhythm, s.location].filter(Boolean).join(' · ')
+  // S5.38: the free text wins; otherwise the line is written from the rule.
+  const rhythm = s.rhythm?.trim() || rhythmText(scheduleFrom(s.schedule), s.timeLabel)
+  const facts = [rhythm, s.location].filter(Boolean).join(' · ')
 
   return (
     <main className="mx-auto max-w-shell px-4 pb-14 md:px-8">
