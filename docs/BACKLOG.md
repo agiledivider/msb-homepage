@@ -666,6 +666,24 @@ To cancel an event today, an editor rewrites the subtitle, label, short descript
 
 **AC:** an editor marks an event as cancelled (with optional reason and optional link to a replacement event) and submits it through the usual review; once live, the event page, lists, start page and calendar feed clearly show "Abgesagt", with the replacement date linked where there is one; a cancelled event offers no sign-up or tickets; it no longer appears as the next event in the start-page carousel; the original text stays unchanged so that undoing the cancellation is the same switch; events that are not cancelled look as before.
 
+### ⏳ S5.35 — Visitors and members pay a donation or the membership fee with Wero (S)
+**Source:** IDEAS.md, Falk 2026-12-01.
+To give money today, people copy the IBAN or scan the GiroCode into their banking app. Wero lets many people pay straight from their phone, which is quicker and could bring in more small donations and on-time fees. First find out whether Wero offers QR codes or payment requests for a Verein account and what the bank charges; if it doesn't, or it costs too much, the story ends with that finding.
+
+**AC:** the finding (available for a Verein account or not, costs) is written down and shown to the Vorstand; if the Vorstand agrees, the donation page and the place where membership fees are explained show a Wero QR code next to the existing options; a scan opens a payment to the Verein with a sensible reference; the code is hidden until the Verein has set it up; usable at 375 px.
+
+### ⏳ S5.36 — Multi-day events span their days in the calendar view (S)
+**Source:** IDEAS.md, 2026-12-18.
+An event that runs over several days shows up in the calendar view on its first day only, so visitors looking at a later day think nothing is on.
+
+**AC:** in the calendar view on the events page, an event lasting several days covers every one of its days, also across a week or month boundary, and it is clear that it is one event, not several; one-day events look as today; readable at 375 px.
+
+### ⏳ S5.37 — Visitors get from the start page's event list to all events (S)
+**Source:** IDEAS.md, 2026-12-18.
+The event list on the start page shows only the next few dates. Visitors who want to see more or plan ahead have to find the events page through the menu.
+
+**AC:** right below the start page's event list there is a clearly visible link to all events; it leads to the events page; the list looks as today otherwise; usable at 375 px.
+
 ---
 
 ## E6 — Playbook retrofit
@@ -764,6 +782,12 @@ After a push, a new image is ready for staging only after the app image has been
 When a page, the CMS, a save or a background job fails on the server, the error only lands in the container output, mixed with everything else, without a request to trace it by, and nobody hears about it until an editor or visitor complains.
 
 **AC:** every server error is recorded with time, what was requested and enough detail to find the cause, but no passwords, tokens or personal data; errors can be looked up for at least the last 14 days and no longer; a sudden error (e.g. the start page fails or a save breaks) reaches the admins as a notification, without a flood for repeats; a test error shows up in both places.
+
+### ⏳ S6.13 — Images get smaller again and a code change pushes less (M)
+**Source:** IDEAS.md, 2026-12-18 (Falk: "reduce image layer sizes and order them properly"). Follow-up of S6.8 and S6.10.
+After S6.8 the app image is still about 258 MB and the publisher about 285 MB, and each ordinary code change adds roughly 32 MB of new layers to the app image. Every push fills the image registry further, and pulling a new version on the server takes longer than it needs to.
+
+**AC:** the current sizes of the app, publisher and backup images and the new layer data per code change are measured and recorded with the date; afterwards each image is clearly smaller, and an ordinary code change pushes clearly less new layer data than today; dependency changes still give a correct image; site, admin, migrations, backups and static publishing work exactly as before on staging; the image scan reports no more findings than before.
 
 ---
 
