@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { EventArticle } from '@/components/Article'
+import { EventArticle, type EventSeriesLink } from '@/components/Article'
 import { socialImageUrl } from '@/lib/mappers'
-import { findBySlug } from '@/lib/publicData'
+import { findBySlug, findForRequest } from '@/lib/publicData'
+import type { Event } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,5 +32,14 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const { slug } = await params
   const ev = await findBySlug('events', slug, 2)
   if (!ev) notFound()
-  return <EventArticle ev={ev} />
+  return <EventArticle ev={ev} series={await liveSeries(ev)} />
+}
+
+/** The date's series (S5.32), only when its page is visible to this request: no link into a 404. */
+async function liveSeries(ev: Event): Promise<EventSeriesLink | undefined> {
+  const id = typeof ev.series === 'object' ? ev.series?.id : ev.series
+  if (id == null) return undefined
+  const { docs } = await findForRequest({ collection: 'series', where: { id: { equals: id } }, limit: 1, depth: 0 })
+  const s = docs[0]
+  return s?.slug ? { title: s.title, slug: s.slug } : undefined
 }

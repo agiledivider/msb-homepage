@@ -24,6 +24,7 @@ import {
   faImage,
   faKey,
   faPenNib,
+  faRepeat,
   faRightFromBracket,
   faScrewdriverWrench,
   faSliders,
@@ -39,6 +40,8 @@ export const NAV_ICONS: [id: string, icon: IconDefinition, name: string, alsoFor
   ['nav-folders', faFolder, 'faFolder'],
   ['nav-blog', faPenNib, 'faPenNib'],
   ['nav-events', faCalendarDays, 'faCalendarDays'],
+  // S5.32: recurring event series (Reihen)
+  ['nav-series', faRepeat, 'faRepeat'],
   ['nav-pages', faFileLines, 'faFileLines'],
   ['nav-workshops', faScrewdriverWrench, 'faScrewdriverWrench'],
   ['nav-media', faImage, 'faImage'],

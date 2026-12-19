@@ -119,12 +119,21 @@ const FIXED_TITLES: Record<string, string> = {
   '/suche': 'Suche',
 }
 
+/** Path prefix → collection; a path without one is a page. */
+const COLLECTION_OF: Record<string, 'blog' | 'events' | 'series' | 'workshops'> = {
+  blog: 'blog',
+  events: 'events',
+  'events/reihe': 'series',
+  werkzeug: 'workshops',
+}
+
 /** A readable name for each path: the document's title where one exists, else a fixed name, else the path. */
 export async function titlesFor(payload: Payload, paths: string[]): Promise<Map<string, string>> {
   const titles = new Map<string, string>()
-  const slugs: Record<'blog' | 'events' | 'pages' | 'workshops', string[]> = {
+  const slugs: Record<'blog' | 'events' | 'series' | 'pages' | 'workshops', string[]> = {
     blog: [],
     events: [],
+    series: [],
     pages: [],
     workshops: [],
   }
@@ -134,13 +143,18 @@ export async function titlesFor(payload: Payload, paths: string[]): Promise<Map<
     else if (/^\/blog\/seite\/\d+$/.test(path)) titles.set(path, `Blog, Seite ${path.split('/').at(-1)}`)
     else if (/^\/events\/archiv\/\d{4}$/.test(path)) titles.set(path, `Termin-Archiv ${path.split('/').at(-1)}`)
     else {
-      const m = /^\/(?:(blog|events|werkzeug)\/)?([^/]+)$/.exec(path)
+      const m = /^\/(?:(blog|events\/reihe|events|werkzeug)\/)?([^/]+)$/.exec(path)
       if (!m?.[2]) continue
-      const coll = m[1] === 'blog' ? 'blog' : m[1] === 'events' ? 'events' : m[1] === 'werkzeug' ? 'workshops' : 'pages'
-      slugs[coll].push(m[2])
+      slugs[(m[1] && COLLECTION_OF[m[1]]) || 'pages'].push(m[2])
     }
   }
-  const prefix = { blog: '/blog/', events: '/events/', pages: '/', workshops: '/werkzeug/' } as const
+  const prefix = {
+    blog: '/blog/',
+    events: '/events/',
+    series: '/events/reihe/',
+    pages: '/',
+    workshops: '/werkzeug/',
+  } as const
   for (const coll of Object.keys(slugs) as (keyof typeof slugs)[]) {
     if (slugs[coll].length === 0) continue
     const found = await payload.find({

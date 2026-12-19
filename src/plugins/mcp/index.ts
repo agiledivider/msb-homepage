@@ -61,6 +61,11 @@ const basePlugin = mcpPlugin({
   collections: {
     blog: { enabled: writable, description: 'Blog posts of the MakerSpace (Blog).' },
     events: { enabled: writable, description: 'Events: workshops, open evenings, meetups (Termine).' },
+    series: {
+      enabled: writable,
+      description:
+        'Recurring event series (Reihen), one page each at /events/reihe/<slug>: rhythm, description, text. Each date stays an event; set its "series" field to link it.',
+    },
     pages: { enabled: writable, description: 'Content pages built from blocks, e.g. Verein, Mitmachen.' },
     workshops: {
       enabled: writable,

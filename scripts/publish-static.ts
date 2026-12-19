@@ -233,6 +233,7 @@ async function collectRoutes() {
   for (const [collection, base] of [
     ['blog', '/blog'],
     ['events', '/events'],
+    ['series', '/events/reihe'],
     ['workshops', '/werkzeug'],
   ] as const) {
     const docs = await publishedDocs(collection)

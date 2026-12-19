@@ -4,6 +4,7 @@ import { seedSiteContent } from './content'
 import { upsertLegacyArticles } from './legacy'
 import { fillLegacyAuthors } from './legacyAuthors'
 import { upsertLegalPages } from './legal'
+import { seedInitialSeries } from './series'
 import { upsertWorkshops } from './workshops'
 
 /**
@@ -29,7 +30,7 @@ const seed = async () => {
   }
 
   // wipe content collections so re-running is a clean slate (keeps users)
-  for (const collection of ['pages', 'blog', 'events', 'workshops', 'media'] as const) {
+  for (const collection of ['pages', 'blog', 'events', 'series', 'workshops', 'media'] as const) {
     await payload.delete({ collection, where: { id: { exists: true } } })
   }
 
@@ -39,6 +40,7 @@ const seed = async () => {
   await upsertLegacyArticles()
   await fillLegacyAuthors(payload)
   await upsertWorkshops(payload)
+  await seedInitialSeries(payload)
 
   payload.logger.info('✓ Seed complete.')
 }

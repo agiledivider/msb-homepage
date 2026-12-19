@@ -139,6 +139,14 @@ export const Events: CollectionConfig = {
     { name: 'image', type: 'upload', relationTo: 'media', label: 'Bild' },
     hideFromHeroField(),
     {
+      name: 'series',
+      type: 'relationship',
+      relationTo: 'series',
+      label: 'Reihe',
+      index: true,
+      admin: { position: 'sidebar', description: 'Nur bei wiederkehrenden Terminen, z. B. Offene Tür.' },
+    },
+    {
       name: 'workshops',
       type: 'relationship',
       relationTo: 'workshops',

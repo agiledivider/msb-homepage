@@ -12,10 +12,11 @@ const STATIC_ROUTES = ['/', '/blog', '/events', '/events/archiv']
 const DETAIL_BASE: Record<Exclude<PublicCollection, 'pages'>, string> = {
   blog: '/blog',
   events: '/events',
+  series: '/events/reihe',
   workshops: '/werkzeug',
 }
 
-/** Every live (published + approved) page, post, event and workshop. */
+/** Every live (published + approved) page, post, event, series and workshop. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl()
   const live = (collection: PublicCollection) => findPublic({ collection, limit: 5000, depth: 0 })

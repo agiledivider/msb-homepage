@@ -648,13 +648,16 @@ Google can show upcoming events with date, place and a ticket link right in the 
 
 **AC:** Google's rich results test recognises an upcoming event page as an event with date, place and, where there is one, the ticket link; a cancelled event is marked as cancelled; a past event no longer says "Nächster Termin"; two events with the same name have different page titles (e.g. with the date); the events listing and start page look unchanged.
 
-### ⏳ S5.32 — Each recurring event series has its own page (M)
+### ✅ S5.32 — Each recurring event series has its own page (M) — 2026-12-19
+**Status:** ✅ done 2026-12-19 (Falk).
 **Source:** event-page SEO review 2026-12-11; Falk's voice note 2026-12-16; split into S5.32 and S5.38–S5.41 with Falk on 2026-12-19.
 People search for "Repair Café Bonn" or "Handarbeitstreff Bonn", not for one date of it. Today every date is its own short page (half of them under 140 words), and nothing ties the dates of a series together or links them to the workshop they take place in. A page per series should answer the search: what it is, when the next date is, where, for whom, and which workshop it belongs to.
 
 **Decided (Falk 2026-12-19):** every date stays its own event in the CMS. Events are kept in the CMS, and the opening hours keep coming from the Verein's Google Calendar; the two are not synced, and we accept that they can drift apart for now. The existing dates (Offene Tür, Handarbeitstreff, Repair Café, Spieleabend, Mitgliedertreffen …), the archive included, are assigned to their series once, and Falk checks the assignment.
 
 **AC:** a visitor finds a page per recurring series (e.g. Repair Café, Handarbeitstreff, Offene Tür) with a description, the next dates and past dates; each date's page links to its series and the series to its workshop; editors assign an event to a series without extra work for one-off events; the existing dates are assigned to their series; the series pages are in the sitemap; a series without upcoming dates still makes sense; usable at 375 px.
+
+**Implementation notes:** collection `series` ("Reihen", `src/collections/Series.ts`: title, rhythm text, place, label, members only, image, workshops, description, text; review workflow, static publishing and MCP like the others) and an event field `series`. Page `/events/reihe/<slug>` (`src/components/SeriesPage.tsx`): head, next date, text, upcoming dates (before the past ones on phones), workshops, past dates. An event page links its series only when the series is live. Sitemap, static export and statistics know the new path. `src/seed/series.ts` (prod seed and `pnpm seed`) creates the five series as drafts once (only while there is none) and assigns 41 existing dates by slug, skipping dates with an unpublished draft; Falk checked the list ("Handarbeitstreff & Makerbrunch" and the 2023 "Handarbeits-Brunch" dates → Handarbeitstreff, "GEM-einsam" not a Spieleabend). Migration `20261219_182744_event_series`. Tests: `tests/integration/series.test.ts`, `tests/unit/series-page.test.tsx`. Checked at 375 and 1440 px. Not included: site search doesn't find series yet.
 
 ### ⏳ S5.38 — A series creates its upcoming dates by itself (M)
 **Source:** Falk 2026-12-16/19 (the next months of Handarbeitstreff, Spieleabend, Mitgliedertreffen and Offene Tür were drafted one by one). **Needs:** S5.32

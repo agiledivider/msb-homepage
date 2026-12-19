@@ -5,6 +5,7 @@ import { seedSiteContent } from './content'
 import { upsertLegacyArticles } from './legacy'
 import { fillLegacyAuthors } from './legacyAuthors'
 import { upsertLegalPages } from './legal'
+import { seedInitialSeries } from './series'
 import { stripMediaMetadata } from './stripMediaMetadata'
 import { convertVereinPage } from './vereinLayout'
 import { upsertWorkshops } from './workshops'
@@ -30,7 +31,7 @@ const isFreshDb = async (payload: Payload) => {
   }
   return true
 }
-const COLLECTIONS = ['blog', 'events', 'pages', 'workshops']
+const COLLECTIONS = ['blog', 'events', 'series', 'pages', 'workshops']
 const ACTIONS = ['create', 'read', 'update', 'delete']
 
 type IdDoc = { id: string | number }
@@ -68,7 +69,7 @@ const run = async () => {
   await roleId(
     payload,
     'Reviewer',
-    ['blog', 'events', 'pages', 'workshops']
+    ['blog', 'events', 'series', 'pages', 'workshops']
       .flatMap((c) => [`${c}:create`, `${c}:read`, `${c}:update`])
       .concat('editorial:review')
       .map((k) => perms[k]),
@@ -115,6 +116,8 @@ const run = async () => {
   await fillLegacyAuthors(payload)
   // Photos uploaded before S1.9 still carry GPS/camera data on disk: strip once.
   await stripMediaMetadata(payload)
+  // Recurring series arrived with S5.32: create the first ones and assign their dates once.
+  await seedInitialSeries(payload)
 
   payload.logger.info('✓ prod seed done')
 }
