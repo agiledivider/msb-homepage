@@ -114,3 +114,35 @@ describe('event page link to its series', () => {
     expect(renderToStaticMarkup(createElement(EventArticle, { ev: anEvent() }))).not.toContain('Teil der Reihe')
   })
 })
+
+describe('a date of a series (S5.39)', () => {
+  const seriesText = {
+    root: {
+      type: 'root',
+      children: [
+        { type: 'paragraph', version: 1, children: [{ type: 'text', text: 'Der Text der Reihe.', version: 1 }] },
+      ],
+      direction: null,
+      format: '',
+      indent: 0,
+      version: 1,
+    },
+  } as unknown as Series['body']
+  const link = { title: 'Offene Tür', slug: 'offene-tuer', body: seriesText }
+  const html = (ev: Event) => renderToStaticMarkup(createElement(EventArticle, { ev, series: link }))
+
+  it('shows its note in a box and the series text below', () => {
+    const out = html(anEvent({ seriesNote: 'Heute: Weihnachtsdeko löten' }))
+    expect(out).toContain('AN DIESEM TERMIN')
+    expect(out).toContain('Heute: Weihnachtsdeko löten')
+    expect(out.indexOf('Weihnachtsdeko')).toBeLessThan(out.indexOf('Der Text der Reihe.'))
+  })
+
+  it('shows its own text instead of the series text', () => {
+    const own = JSON.parse(JSON.stringify(seriesText).replace('Der Text der Reihe.', 'Ein eigener Text.'))
+    const out = html(anEvent({ body: own }))
+    expect(out).toContain('Ein eigener Text.')
+    expect(out).not.toContain('Der Text der Reihe.')
+    expect(out).not.toContain('AN DIESEM TERMIN')
+  })
+})

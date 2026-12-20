@@ -11,7 +11,7 @@ import { BTN_PRIMARY, MONO_LINK, PROSE_LINKS, TEXT_LINK } from '@/components/ui'
 import { eventSignup, PRETIX_ANCHOR } from '@/lib/eventSignup'
 import { eventTimeText } from '@/lib/eventTime'
 import { postMeta } from '@/lib/postMeta'
-import type { Blog, Event } from '@/payload-types'
+import type { Blog, Event, Series } from '@/payload-types'
 
 /**
  * The body of a blog post / event page. Shared by the public detail pages and
@@ -61,13 +61,15 @@ const fmt = (d: string) =>
     year: 'numeric',
   }).format(new Date(d))
 
-/** The series a date belongs to (S5.32), when its page is live. */
-export type EventSeriesLink = { title: string; slug: string }
+/** The series a date belongs to (S5.32), when its page is live; its text stands in for a date without one (S5.39). */
+export type EventSeriesLink = { title: string; slug: string; body?: Series['body'] }
 
 export function EventArticle({ ev, series }: { ev: Event; series?: EventSeriesLink }) {
   // S5.19: an external sign-up shows on the page too (members-only events invite to membership instead);
   // S5.4: a pretix one shows its order form.
   const signup = ev.membersOnly ? undefined : eventSignup(ev.signupUrl)
+  // S5.39: a date without its own text shows its series' text.
+  const body = ev.body ?? series?.body
   return (
     <main className="mx-auto max-w-[760px] px-4 py-14 md:px-8">
       <div className="mb-3 font-mono text-[14px] tracking-[.06em] text-brand-text">NÄCHSTER TERMIN · EVENT</div>
@@ -137,10 +139,16 @@ export function EventArticle({ ev, series }: { ev: Event; series?: EventSeriesLi
           sizes="(max-width:760px) 100vw, 760px"
         />
       ) : null}
-      {ev.description && !ev.body ? <p className="mb-6 text-[17px] leading-[1.7] text-ink">{ev.description}</p> : null}
-      {ev.body ? (
+      {ev.seriesNote ? (
+        <div className="mb-8 rounded-[10px] border-l-8 border-brand bg-card px-5 py-4">
+          <div className="mb-1 font-mono text-[14px] tracking-[.06em] text-brand-text">AN DIESEM TERMIN</div>
+          <p className="whitespace-pre-line text-[17px] leading-[1.6] text-ink">{ev.seriesNote}</p>
+        </div>
+      ) : null}
+      {ev.description && !body ? <p className="mb-6 text-[17px] leading-[1.7] text-ink">{ev.description}</p> : null}
+      {body ? (
         <div className={PROSE}>
-          <RichText data={ev.body as SerializedEditorState} converters={richTextConverters} />
+          <RichText data={body as SerializedEditorState} converters={richTextConverters} />
         </div>
       ) : null}
       {signup?.kind === 'pretix' ? <PretixOrderForm url={signup.url} host={signup.host} /> : null}

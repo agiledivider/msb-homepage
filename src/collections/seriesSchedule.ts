@@ -1,5 +1,14 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Field } from 'payload'
-import { generateDatesFor, recordSkip, relationId, SKIP_SERIES_DATES } from '../lib/seriesDates'
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionBeforeChangeHook, Field } from 'payload'
+import {
+  generateDatesFor,
+  liveSeriesById,
+  recordSkip,
+  relationId,
+  SERIES_SYNC,
+  SKIP_SERIES_DATES,
+  syncSeriesDates,
+} from '../lib/seriesDates'
+import { differences, INHERITED, INHERITED_LABELS } from '../lib/seriesInherit'
 import { asDay, NTHS, WEEKDAYS } from '../lib/seriesSchedule'
 import type { Event, Series } from '../payload-types'
 
@@ -146,8 +155,25 @@ export const skippedField: Field = {
 /** A live series with a rule creates its missing dates right away when saved. */
 export const createDatesAfterChange: CollectionAfterChangeHook<Series> = async ({ doc, req, context }) => {
   if (context[SKIP_SERIES_DATES]) return doc
+  await syncSeriesDates(req.payload, doc, { req })
   await generateDatesFor(req.payload, doc, { req })
   return doc
+}
+
+/**
+ * Remembers which details a person changed on a date of a series (S5.39):
+ * those differ from the live series and stay when the series changes. A
+ * detail set back to the series' value follows it again. Writes by the
+ * series itself (SERIES_SYNC) don't count.
+ */
+export const trackOwnChanges: CollectionBeforeChangeHook<Event> = async ({ data, originalDoc, req, context }) => {
+  if (context[SERIES_SYNC]) return data
+  const seriesId = relationId('series' in data ? data.series : originalDoc?.series)
+  if (seriesId === undefined) return { ...data, seriesOverrides: [] }
+  const series = await liveSeriesById(req.payload, seriesId, req)
+  // No live series to compare with (yet): keep what was recorded.
+  if (!series) return data
+  return { ...data, seriesOverrides: differences({ ...originalDoc, ...data }, series) }
 }
 
 /** Deleting a date of a series means "skip this day" (S5.38). */
@@ -158,4 +184,32 @@ export const skipDeletedDate: CollectionAfterDeleteHook<Event> = async ({ doc, r
   // The series may be gone too (deleted together); then there is nothing to skip.
   const exists = await req.payload.count({ collection: 'series', where: { id: { equals: series } }, req })
   if (exists.totalDocs) await recordSkip(req.payload, { series, day, req })
+}
+
+/** The record of a date's own changes, shown in its sidebar (S5.39). */
+export const ownChangesField: Field = {
+  name: 'seriesOverrides',
+  type: 'select',
+  hasMany: true,
+  label: 'Weicht von der Reihe ab',
+  options: INHERITED.map((value) => ({ value, label: INHERITED_LABELS[value] })),
+  admin: {
+    position: 'sidebar',
+    readOnly: true,
+    description:
+      'Diese Angaben hat der Termin selbst geändert; sie bleiben, wenn sich die Reihe ändert. Alles andere übernimmt er von der Reihe. Leer: wie die Reihe.',
+    condition: (data) => Boolean(data?.series),
+  },
+}
+
+/** A short note for this one date (S5.39), shown above the text on its page. */
+export const seriesNoteField: Field = {
+  name: 'seriesNote',
+  type: 'textarea',
+  label: 'Notiz für diesen Termin',
+  admin: {
+    description:
+      'Was an diesem Termin besonders ist, z. B. „Heute: Weihnachtsdeko löten“. Steht als Kasten über dem Text.',
+    condition: (data) => Boolean(data?.series),
+  },
 }

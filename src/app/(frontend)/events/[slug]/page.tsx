@@ -35,11 +35,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   return <EventArticle ev={ev} series={await liveSeries(ev)} />
 }
 
-/** The date's series (S5.32), only when its page is visible to this request: no link into a 404. */
+/** The date's series (S5.32), only when its page is visible to this request: no link into a 404. Its text stands in for a date without one (S5.39). */
 async function liveSeries(ev: Event): Promise<EventSeriesLink | undefined> {
   const id = typeof ev.series === 'object' ? ev.series?.id : ev.series
   if (id == null) return undefined
-  const { docs } = await findForRequest({ collection: 'series', where: { id: { equals: id } }, limit: 1, depth: 0 })
+  const { docs } = await findForRequest({ collection: 'series', where: { id: { equals: id } }, limit: 1, depth: 1 })
   const s = docs[0]
-  return s?.slug ? { title: s.title, slug: s.slug } : undefined
+  return s?.slug ? { title: s.title, slug: s.slug, body: s.body } : undefined
 }

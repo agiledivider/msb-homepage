@@ -8,7 +8,7 @@ import { slugField } from '../fields/slug'
 import { TITLE_MAX, titleField } from '../fields/title'
 import { validateSignupUrl } from '../lib/eventSignup'
 import { generatePreviewPath } from '../lib/preview'
-import { skipDeletedDate } from './seriesSchedule'
+import { ownChangesField, seriesNoteField, skipDeletedDate, trackOwnChanges } from './seriesSchedule'
 
 /** Events. The next upcoming event drives hero face 2; the collection also
  *  feeds the Start "Was läuft" feed and the /events list. */
@@ -161,6 +161,7 @@ export const Events: CollectionConfig = {
         condition: (data) => Boolean(data?.seriesSlot),
       },
     },
+    ownChangesField,
     {
       name: 'workshops',
       type: 'relationship',
@@ -175,11 +176,15 @@ export const Events: CollectionConfig = {
       label: 'Kurzbeschreibung',
       admin: { description: 'Erscheint in Liste und Kacheln und, beim nächsten Event, im Startseiten-Karussell.' },
     },
+    seriesNoteField,
     {
       name: 'body',
       type: 'richText',
       label: 'Details',
-      admin: { description: 'Der ausführliche Text auf der Seite des Events.' },
+      admin: {
+        description:
+          'Der ausführliche Text auf der Seite des Events. Bei einem Termin einer Reihe: leer lassen, dann steht dort der Text der Reihe.',
+      },
       // Same editor as blog posts: photos can go in as a Polaroid block.
       editor: lexicalEditor({
         features: ({ defaultFeatures }) => [...defaultFeatures, BlocksFeature({ blocks: [PolaroidCard] })],
@@ -200,5 +205,5 @@ export const Events: CollectionConfig = {
       },
     },
   ],
-  hooks: { afterDelete: [skipDeletedDate] },
+  hooks: { beforeChange: [trackOwnChanges], afterDelete: [skipDeletedDate] },
 }

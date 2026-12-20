@@ -1,7 +1,7 @@
 import config from '@payload-config'
 import type { Payload } from 'payload'
 import { getPayload } from 'payload'
-import { generateSeriesDates } from '../lib/seriesDates'
+import { generateSeriesDates, recordOwnChanges } from '../lib/seriesDates'
 import { seedSiteContent } from './content'
 import { upsertLegacyArticles } from './legacy'
 import { fillLegacyAuthors } from './legacyAuthors'
@@ -121,6 +121,8 @@ const run = async () => {
   await seedInitialSeries(payload)
   // S5.38: live series with a rule create their upcoming dates (the server tops them up every few hours).
   await generateSeriesDates(payload)
+  // S5.39: hand-made dates keep what differs from their series.
+  await recordOwnChanges(payload)
 
   payload.logger.info('✓ prod seed done')
 }
