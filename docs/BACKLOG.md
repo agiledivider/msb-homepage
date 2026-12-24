@@ -704,6 +704,17 @@ The only blog content on the start page is the newest post, on the second face o
 
 **Implementation notes:** `src/components/blog/PhotoLine.tsx` with `latestPosts()` (`src/lib/latestPosts.ts`) and `isLightSeason()` (`src/lib/lightSeason.ts`, Berlin days). One fixed 1164 px drawing: four columns from 1180 px, a swipe row below. The chain is fixed data (`lightChainShape.ts`), drawn for exactly four polaroids, so fewer posts get the plain line. `SwipeRow` scrolls a focused polaroid into view, because browsers leave half-visible items where they are. On blog posts the checkbox is now called "Nicht auf der Startseite zeigen"; events keep the old label. Peg and light colours are decoration tokens outside the styleguide. Not checked on a real iPhone.
 
+### ✅ S5.43 — Phone visitors see time and place in the event list (S) — 2026-12-24
+**Status:** ✅ done 2026-12-24 (Falk).
+**Source:** Falk 2026-12-24.
+On phones the event list shows neither the time nor the place of an event. Date and photo sit side by side and take almost half the width, so the text runs in a narrow column and labels like "FÜR ALLE · KOSTENLOS" break in two.
+
+**Decided (Falk 2026-12-24):** the date goes under the photo, the text beside both; the same on the start page, the events page and in the archive.
+
+**AC:** at 375 px every event in the list shows date, time and, where known, place; common labels fit on one line; nothing scrolls sideways at 360 px; the list looks as before from 768 px.
+
+**Implementation notes:** one component, `src/components/events/ListView.tsx`, serves all three places. On phones the short description only shows when there is no subtitle. A place that doesn't fit moves to the next line as a whole. Not checked on a real iPhone.
+
 ### ⏳ S5.33 — Blog posts lead readers on and show up well in search (S)
 **Source:** blog SEO review 2026-12-11.
 A blog post is a dead end: none of the 77 posts links anywhere else on the site, not back to the blog, not to related posts, not to the workshop it is about, although posts can already be assigned to a workshop. In search results, 26 titles and 36 descriptions are cut off, two posts use a photo credit as their description, and search engines get neither the date nor the author in a form they can read.
