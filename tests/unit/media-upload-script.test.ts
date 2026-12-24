@@ -1,8 +1,8 @@
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
-import { type Env, parseCli, parseEnv, prepareFile, uploadViaMcp } from '../../scripts/media-upload'
+import { type Connection, parseCli, parseEnv, prepareFile, uploadViaMcp } from '../../scripts/media-upload'
 
-const ENV: Env = { MSB_MCP_URL: 'https://cms.example.test/api/mcp', MSB_CMS_TOKEN: 'test-key' }
+const CMS: Connection = { url: 'https://cms.example.test/api/mcp', token: 'test-key' }
 
 const anImage = (width: number, height: number, alpha = false) =>
   sharp({
@@ -33,11 +33,24 @@ const aFakeCms = (toolText: string, opts: { isError?: boolean; sse?: boolean } =
 }
 
 describe('media:upload command line', () => {
-  it('reads file, alt text, AI label and size', () => {
+  it('reads file, target site, alt text, AI label and size', () => {
     expect(
-      parseCli(['photo.jpg', '--alt', ' Ein Drucker ', '--ai', 'edited', '--people', 'none', '--max', '1200']),
+      parseCli([
+        'photo.jpg',
+        '--to',
+        'live',
+        '--alt',
+        ' Ein Drucker ',
+        '--ai',
+        'edited',
+        '--people',
+        'none',
+        '--max',
+        '1200',
+      ]),
     ).toEqual({
       file: 'photo.jpg',
+      to: 'live',
       alt: 'Ein Drucker',
       ai: 'edited',
       people: 'none',
@@ -47,13 +60,28 @@ describe('media:upload command line', () => {
 
   it('names every problem at once', () => {
     expect(() => parseCli(['--ai', 'maybe', '--people', 'maybe', '--max', 'big'])).toThrow(
-      /one file[\s\S]*--alt is required[\s\S]*--ai must be[\s\S]*--people must be[\s\S]*--max must be/,
+      /one file[\s\S]*--to is required[\s\S]*--alt is required[\s\S]*--ai must be[\s\S]*--people must be[\s\S]*--max must be/,
     )
   })
 
-  it('lists every missing env value without printing any', () => {
-    expect(() => parseEnv({})).toThrow(/MSB_MCP_URL[\s\S]*MSB_CMS_TOKEN/)
-    expect(parseEnv({ ...ENV, OTHER: 'x' })).toEqual(ENV)
+  it('never picks a site by itself, because uploads are public right away', () => {
+    expect(() => parseCli(['photo.jpg', '--alt', 'x'])).toThrow('--to is required: staging or live')
+    expect(() => parseCli(['photo.jpg', '--alt', 'x', '--to', 'prod'])).toThrow('--to is required: staging or live')
+  })
+
+  it('takes the address of the chosen site, with the same key', () => {
+    const env = {
+      MSB_MCP_URL: 'https://staging.example.test/api/mcp',
+      MSB_MCP_URL_LIVE: 'https://live.example.test/api/mcp',
+      MSB_CMS_TOKEN: 'test-key',
+    }
+    expect(parseEnv(env, 'staging')).toEqual({ url: env.MSB_MCP_URL, token: 'test-key' })
+    expect(parseEnv(env, 'live')).toEqual({ url: env.MSB_MCP_URL_LIVE, token: 'test-key' })
+  })
+
+  it('lists every missing env value, and never falls back to the other site', () => {
+    expect(() => parseEnv({}, 'staging')).toThrow(/MSB_MCP_URL is missing[\s\S]*MSB_CMS_TOKEN/)
+    expect(() => parseEnv({ MSB_MCP_URL: CMS.url, MSB_CMS_TOKEN: 'test-key' }, 'live')).toThrow(/MSB_MCP_URL_LIVE/)
   })
 })
 
@@ -86,7 +114,7 @@ describe('media:upload talks to the CMS like Claude does', () => {
 
   it('calls uploadMedia with the key, session and metadata, and returns the media ID', async () => {
     const cms = aFakeCms('Uploaded media 42 (drucker.jpg, image/jpeg). Use this ID in a post or event.', { sse: true })
-    const res = await uploadViaMcp(ENV, file, { alt: 'Ein Drucker', ai: 'none' }, cms.fetchFn)
+    const res = await uploadViaMcp(CMS, file, { alt: 'Ein Drucker', ai: 'none' }, cms.fetchFn)
 
     expect(res.mediaId).toBe(42)
     expect(cms.calls.map((c) => c.body.method)).toEqual(['initialize', 'tools/call'])
@@ -100,14 +128,14 @@ describe('media:upload talks to the CMS like Claude does', () => {
 
   it('passes the CMS refusal on', async () => {
     const cms = aFakeCms('This file type is not allowed.', { isError: true })
-    await expect(uploadViaMcp(ENV, file, { alt: 'x', ai: 'none' }, cms.fetchFn)).rejects.toThrow(
+    await expect(uploadViaMcp(CMS, file, { alt: 'x', ai: 'none' }, cms.fetchFn)).rejects.toThrow(
       'CMS refused the upload: This file type is not allowed.',
     )
   })
 
   it('stops on an HTTP error, e.g. a wrong key', async () => {
     const fetchFn = (async () => new Response('Unauthorized', { status: 401 })) as unknown as typeof fetch
-    await expect(uploadViaMcp(ENV, file, { alt: 'x', ai: 'none' }, fetchFn)).rejects.toThrow(
+    await expect(uploadViaMcp(CMS, file, { alt: 'x', ai: 'none' }, fetchFn)).rejects.toThrow(
       'CMS answered 401 to initialize',
     )
   })

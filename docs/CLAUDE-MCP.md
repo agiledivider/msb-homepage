@@ -79,11 +79,13 @@ under KI-Zugänge if a device is lost.
   URLs go through `fetchPublicFile.ts`: https on port 443 only, every resolved
   address must be public (checked in the connection's own DNS lookup, so DNS
   rebinding can't slip through), max 3 redirects, 10 MB, 15 s.
-- `pnpm media:upload <file> --alt "…"` (`scripts/media-upload.ts`) calls the same
+- `pnpm media:upload <file> --to staging|live --alt "…"` (`scripts/media-upload.ts`) calls the same
   `uploadMedia` tool from the command line, for local files too large to send as
-  base64 through a chat. It shrinks images to 1600 px first. Needs `MSB_MCP_URL`
-  and `MSB_CMS_TOKEN` in `.env` (since 2026-11-26; one key variable since
-  2026-12-13). Keep the Claude Code connector on the same variable (e.g. a
+  base64 through a chat. It shrinks images to 1600 px first. `--to` has no
+  default, because uploads are public right away. Needs `MSB_MCP_URL` (staging) or
+  `MSB_MCP_URL_LIVE` (live) and `MSB_CMS_TOKEN` in `.env` (since 2026-11-26; one
+  key variable since 2026-12-13, two sites since 2026-12-24). Keep the Claude
+  Code connectors on the same key variable (e.g. a
   `headersHelper` that reads `MSB_CMS_TOKEN` from `.env`), so a renewed key is
   entered once.
 - Deleting a user deletes their keys first (the plugin's `user_id` is NOT NULL

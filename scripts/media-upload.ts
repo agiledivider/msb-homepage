@@ -1,7 +1,10 @@
 /**
  * media-upload — put a local image or PDF into the CMS media library.
  *
- *   pnpm media:upload <file> --alt "Was zu sehen ist" --people none|consent [--ai generated|edited] [--max 1600]
+ *   pnpm media:upload <file> --to staging|live --alt "Was zu sehen ist" --people none|consent
+ *                     [--ai generated|edited] [--max 1600]
+ *
+ * --to has no default: uploads are public right away, so the site is always named.
  *
  * Shrinks images to at most --max px on the long side (EXIF rotation applied,
  * metadata dropped), then calls the CMS's own `uploadMedia` MCP tool, so the
@@ -12,9 +15,10 @@
  * Why a script: through the chat a file travels as base64 inside a tool call,
  * which is impractical beyond a few kilobytes. Since 2026-11-26.
  *
- * Needs in `.env`: MSB_MCP_URL (`https://<CMS address>/api/mcp`) and
- * MSB_CMS_TOKEN (an MCP key from the CMS, docs/CLAUDE-MCP.md; the msb-cms
- * connector reads the same variable).
+ * Needs in `.env`: the target's address (`https://<CMS address>/api/mcp`) in
+ * MSB_MCP_URL (staging) or MSB_MCP_URL_LIVE (live), and MSB_CMS_TOKEN (an MCP
+ * key from the CMS, docs/CLAUDE-MCP.md; valid on both sites, and the Claude Code
+ * connectors read the same variable).
  */
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -28,21 +32,34 @@ const TIMEOUT_MS = 60_000
 
 const AiLabel = z.enum(['none', 'generated', 'edited'])
 
-const EnvSchema = z.object({
-  MSB_MCP_URL: z.string().url({ message: 'MSB_MCP_URL must be the CMS MCP address, https://<CMS address>/api/mcp' }),
-  MSB_CMS_TOKEN: z.string().min(1, { message: 'MSB_CMS_TOKEN is missing (an MCP key from the CMS)' }),
-})
-export type Env = z.infer<typeof EnvSchema>
+const TARGETS = ['staging', 'live'] as const
+export type Target = (typeof TARGETS)[number]
 
-/** Parsed env, or every problem at once. */
-export function parseEnv(env: Record<string, string | undefined>): Env {
-  const res = EnvSchema.safeParse(env)
+/** Which env variable holds each site's MCP address. */
+const URL_VAR = { staging: 'MSB_MCP_URL', live: 'MSB_MCP_URL_LIVE' } as const satisfies Record<Target, string>
+
+export type Connection = { url: string; token: string }
+
+/** Address and key for the chosen site, or every problem at once. */
+export function parseEnv(env: Record<string, string | undefined>, target: Target): Connection {
+  const urlVar = URL_VAR[target]
+  const res = z
+    .object({
+      url: z.string({ message: `${urlVar} is missing` }).url({
+        message: `${urlVar} must be the ${target} CMS MCP address, https://<CMS address>/api/mcp`,
+      }),
+      token: z
+        .string({ message: 'MSB_CMS_TOKEN is missing (an MCP key from the CMS)' })
+        .min(1, { message: 'MSB_CMS_TOKEN is empty (an MCP key from the CMS)' }),
+    })
+    .safeParse({ url: env[urlVar], token: env.MSB_CMS_TOKEN })
   if (res.success) return res.data
-  throw new Error(res.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('\n'))
+  throw new Error(res.error.issues.map((i) => i.message).join('\n'))
 }
 
 export type Options = {
   file: string
+  to: Target
   alt: string
   ai: z.infer<typeof AiLabel>
   people: PeopleAnswer | undefined
@@ -54,6 +71,7 @@ export function parseCli(argv: string[]): Options {
     args: argv,
     allowPositionals: true,
     options: {
+      to: { type: 'string' },
       alt: { type: 'string' },
       ai: { type: 'string', default: 'none' },
       people: { type: 'string' },
@@ -62,6 +80,8 @@ export function parseCli(argv: string[]): Options {
   })
   const problems: string[] = []
   if (positionals.length !== 1) problems.push('give exactly one file')
+  const to = z.enum(TARGETS).safeParse(values.to)
+  if (!to.success) problems.push('--to is required: staging or live')
   if (!values.alt?.trim()) problems.push('--alt is required: what the image shows, in German')
   const ai = AiLabel.safeParse(values.ai)
   if (!ai.success) problems.push('--ai must be generated or edited')
@@ -69,9 +89,10 @@ export function parseCli(argv: string[]): Options {
   if (people && !people.success) problems.push('--people must be none or consent')
   const max = Number(values.max)
   if (!Number.isInteger(max) || max < 200) problems.push('--max must be a whole number of pixels, at least 200')
-  if (problems.length) throw new Error(problems.join('\n'))
+  if (problems.length || !to.success) throw new Error(problems.join('\n'))
   return {
     file: positionals[0],
+    to: to.data,
     alt: (values.alt ?? '').trim(),
     ai: ai.success ? ai.data : 'none',
     people: people?.success ? people.data : undefined,
@@ -119,18 +140,18 @@ export type Upload = { mediaId: number; message: string }
 
 /** Calls the CMS's uploadMedia tool over MCP (streamable HTTP). */
 export async function uploadViaMcp(
-  env: Env,
+  cms: Connection,
   file: Prepared,
   meta: { alt: string; ai: Options['ai']; people?: Options['people'] },
   fetchFn: typeof fetch = fetch,
 ): Promise<Upload> {
   const headers: Record<string, string> = {
-    authorization: `Bearer ${env.MSB_CMS_TOKEN}`,
+    authorization: `Bearer ${cms.token}`,
     'content-type': 'application/json',
     accept: 'application/json, text/event-stream',
   }
   const rpc = async (id: number, method: string, params: unknown) => {
-    const res = await fetchFn(env.MSB_MCP_URL, {
+    const res = await fetchFn(cms.url, {
       method: 'POST',
       headers,
       body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
@@ -172,15 +193,17 @@ async function main() {
     // no .env: the environment may already carry the values
   }
   const opts = parseCli(process.argv.slice(2))
-  const env = parseEnv(process.env)
+  const cms = parseEnv(process.env, opts.to)
   const prepared = await prepareFile(await readFile(opts.file), opts.file, opts.max)
   if (prepared.data.length > MAX_BYTES) {
     throw new Error(
       `${prepared.filename} is ${(prepared.data.length / 1e6).toFixed(1)} MB after resizing; the CMS takes 10 MB`,
     )
   }
-  const { mediaId } = await uploadViaMcp(env, prepared, opts)
-  console.log(`media ${mediaId}: ${prepared.filename} (${Math.round(prepared.data.length / 1024)} KB)`)
+  const { mediaId } = await uploadViaMcp(cms, prepared, opts)
+  console.log(
+    `${opts.to} (${new URL(cms.url).host}) media ${mediaId}: ${prepared.filename} (${Math.round(prepared.data.length / 1024)} KB)`,
+  )
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
