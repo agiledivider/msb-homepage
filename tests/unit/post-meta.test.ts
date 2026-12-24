@@ -13,6 +13,10 @@ describe('postDate', () => {
     expect(postDate(iso)).toBe(expected)
   })
 
+  it('shortens the month for narrow cards', () => {
+    expect(postDate('2026-12-16T09:00:00.000Z', { shortMonth: true })).toBe('16. Dez. 2026')
+  })
+
   it.each([[null], [undefined], [''], ['kein Datum']])('%s → null', (v) => {
     expect(postDate(v)).toBeNull()
   })

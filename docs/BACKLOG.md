@@ -693,6 +693,17 @@ For a series with sign-up (e.g. the CNC induction) each date needs its own preti
 
 **AC:** when a series with sign-up creates a date, the matching pretix date exists with the right time and places, and the date's sign-up shows it; moving or cancelling a date changes the pretix date the same way, and tickets already sold are never lost silently; series without sign-up are unaffected.
 
+### ✅ S5.42 — The newest blog posts hang on the start page (S) — 2026-12-24
+**Status:** ✅ done 2026-12-24 (Falk).
+**Source:** Falk 2026-12-24 (blog posts are neglected on the start page).
+The only blog content on the start page is the newest post, on the second face of the carousel. Visitors who don't wait for it or tap it never see that the Verein writes about its work, and a greeting pushes a real story out of sight.
+
+**Decided (Falk 2026-12-24):** a "Fotoleine" (polaroids pegged to a line) before "Werkzeug & Räume"; always the four newest posts, however old; from the first Advent to 6 January the line wears a loosely wound chain of coloured lights; the checkbox that keeps a post out of the carousel also keeps it off the line.
+
+**AC:** the start page shows the four newest posts with photo, date, author and title, each leading to its post, and a link to all posts; a post without a photo shows its first lines instead; AI images keep their label; the lights appear and disappear by themselves every year; their movement stops within 5 seconds and never starts with reduced motion; usable at 375 px (swipe) and by keyboard, in light and dark mode.
+
+**Implementation notes:** `src/components/blog/PhotoLine.tsx` with `latestPosts()` (`src/lib/latestPosts.ts`) and `isLightSeason()` (`src/lib/lightSeason.ts`, Berlin days). One fixed 1164 px drawing: four columns from 1180 px, a swipe row below. The chain is fixed data (`lightChainShape.ts`), drawn for exactly four polaroids, so fewer posts get the plain line. `SwipeRow` scrolls a focused polaroid into view, because browsers leave half-visible items where they are. On blog posts the checkbox is now called "Nicht auf der Startseite zeigen"; events keep the old label. Peg and light colours are decoration tokens outside the styleguide. Not checked on a real iPhone.
+
 ### ⏳ S5.33 — Blog posts lead readers on and show up well in search (S)
 **Source:** blog SEO review 2026-12-11.
 A blog post is a dead end: none of the 77 posts links anywhere else on the site, not back to the blog, not to related posts, not to the workshop it is about, although posts can already be assigned to a workshop. In search results, 26 titles and 36 descriptions are cut off, two posts use a photo credit as their description, and search engines get neither the date nor the author in a form they can read.

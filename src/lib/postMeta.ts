@@ -14,17 +14,28 @@ const dateFmt = new Intl.DateTimeFormat('de-DE', {
   timeZone: BERLIN_TZ,
 })
 
-/** "22. August 2017", or null for a missing or unreadable date. */
-export function postDate(publishedAt: string | null | undefined): string | null {
+const shortDateFmt = new Intl.DateTimeFormat('de-DE', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: BERLIN_TZ,
+})
+
+/** "22. August 2017" ("22. Aug. 2017" with `shortMonth`), or null for a missing or unreadable date. */
+export function postDate(publishedAt: string | null | undefined, { shortMonth = false } = {}): string | null {
   if (!publishedAt) return null
   const d = new Date(publishedAt)
-  return Number.isNaN(d.getTime()) ? null : dateFmt.format(d)
+  return Number.isNaN(d.getTime()) ? null : (shortMonth ? shortDateFmt : dateFmt).format(d)
 }
 
 type PostLike = { publishedAt?: string | null; author?: string | null; readingTime?: string | null }
 
-export function postMeta(post: PostLike, { readingTime = true } = {}): string {
-  return [postDate(post.publishedAt), post.author?.trim(), readingTime ? post.readingTime?.trim() : null]
+export function postMeta(post: PostLike, { readingTime = true, shortMonth = false } = {}): string {
+  return [
+    postDate(post.publishedAt, { shortMonth }),
+    post.author?.trim(),
+    readingTime ? post.readingTime?.trim() : null,
+  ]
     .filter(Boolean)
     .join(' · ')
 }

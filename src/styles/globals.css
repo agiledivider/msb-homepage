@@ -40,6 +40,8 @@
   --color-tinte: #1e1c19;        /* Tinte — text on Markengrün, yellow, orange; also in dark mode (ink flips, tinte doesn't) */
   --color-green-600: #33791a;    /* Grün 600 — green text on white that must stay green in dark mode too */
   --color-creme: #faf2e4;        /* Creme — polaroid paper; a photo print stays light in dark mode too */
+  --color-creme-edge: #e4dccb;   /* edge of the polaroid paper (= Linie, light in dark mode too) */
+  --color-stein: #5f5850;        /* Stein — metadata on polaroid paper (= Text leise, dark in dark mode too) */
   --color-brand: #5eb130;        /* Markengrün · Grün 500 — logo, bars, surfaces; text on it is ink, never white */
   --color-green-300: #9cd27d;    /* Grün 300 — light green text on Grün 800/900 */
   --color-green-deep: #325725;   /* Grün 800 — brand surfaces: cutting mat, footer, CTA band; text on it Kreide */
@@ -58,6 +60,18 @@
   --color-pegboard: #e9dfc9;
   --color-pegboard-edge: #d7c9a8;
   --color-pegboard-peg: #c9bfa4;
+
+  /* Photo line on the start page (Falk, 2026-12-24): clothes pegs and the
+     Christmas lights. Decoration only, never text or surfaces; not in the
+     styleguide. The light yellow and orange are not the member/event colours. */
+  --color-peg: #d7c9a8;          /* wooden clothes peg */
+  --color-peg-wire: #948d81;     /* its wire; bulb sockets in dark mode */
+  --color-light-cap: #3b3a35;    /* bulb sockets */
+  --color-light-red: #e23b2e;
+  --color-light-yellow: #ffc62b;
+  --color-light-green: #3fae2a;
+  --color-light-blue: #2f7fe0;
+  --color-light-orange: #f58220;
 
   /* Fonts — IBM Plex Sans is the brand typeface for body/UI; Archivo (Black/900)
      is the display face for thick headlines (Plex Sans caps at Bold/700).
@@ -82,6 +96,25 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+  /* The light chain's one wave: dims and swings each bulb once, 4.4 s in all. */
+  --animate-bulb-dim: bulb-dim 1.8s ease-in-out var(--bulb-delay, 0s);
+  @keyframes bulb-dim {
+    40% {
+      opacity: 0.35;
+    }
+  }
+  --animate-bulb-swing: bulb-swing 2.8s ease-in-out var(--bulb-delay, 0s);
+  @keyframes bulb-swing {
+    20% {
+      transform: rotate(var(--bulb-swing));
+    }
+    45% {
+      transform: rotate(calc(var(--bulb-swing) * -0.6));
+    }
+    70% {
+      transform: rotate(calc(var(--bulb-swing) * 0.3));
     }
   }
   --animate-msbfade: msbfade 0.4s ease both;

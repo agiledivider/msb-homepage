@@ -2,12 +2,15 @@ import { CtaBandComponent } from '@/blocks/CtaBand/Component'
 import { EventFeedSidebar } from '@/blocks/EventFeed/Sidebar'
 import { type Face, HeroComponent } from '@/blocks/Hero/Component'
 import { WorkshopsComponent } from '@/blocks/Workshops/Component'
+import { PhotoLine } from '@/components/blog/PhotoLine'
 import { toEventDTO } from '@/components/events/model'
 import { UpcomingList } from '@/components/events/UpcomingList'
 import { SectionHeading } from '@/components/ui'
 import { startOfTodayBerlin } from '@/lib/eventTime'
 import { getPayloadClient } from '@/lib/getPayload'
 import { heroContent } from '@/lib/heroContent'
+import { latestPosts } from '@/lib/latestPosts'
+import { isLightSeason } from '@/lib/lightSeason'
 import { blogToFace, eventToFace, fallbackBlogFace, fallbackEventFace, heroToFace } from '@/lib/mappers'
 import { loadOpeningHours, pickHourRows } from '@/lib/openingHours'
 import { findPublic, isDraftRequest } from '@/lib/publicData'
@@ -37,7 +40,7 @@ export default async function StartPage() {
   // Day-only events stay "upcoming" for their whole Berlin day (see eventTime).
   const since = startOfTodayBerlin().toISOString()
 
-  const [hero, heroItems, feedRes, hours] = await Promise.all([
+  const [hero, heroItems, feedRes, hours, posts] = await Promise.all([
     payload.findGlobal({ slug: 'heroSettings', depth: 2, draft }),
     heroContent(since),
     // Deeper than the 5 displayed: the feed re-filters against the real clock in
@@ -50,6 +53,7 @@ export default async function StartPage() {
       depth: 2,
     }),
     openingHoursRows(),
+    latestPosts(),
   ])
 
   // ALWAYS exactly 3 faces (the carousel requires it)
@@ -88,6 +92,8 @@ export default async function StartPage() {
           }}
         />
       </section>
+
+      <PhotoLine posts={posts} lights={isLightSeason(new Date())} />
 
       <WorkshopsComponent
         blockType="workshops"

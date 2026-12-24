@@ -83,7 +83,11 @@ export const Blog: CollectionConfig = {
     { name: 'subtitle', type: 'text', label: 'Untertitel (kursive Zeile im Hero)' },
     { name: 'excerpt', type: 'textarea', label: 'Anrisstext' },
     { name: 'badge', type: 'text', label: 'Hero-Badge', defaultValue: 'NEU IM BLOG' },
-    hideFromHeroField(),
+    hideFromHeroField({
+      label: 'Nicht auf der Startseite zeigen',
+      description:
+        'Erscheint weiter in der Blogliste und auf der eigenen Seite, aber weder im großen Karussell noch an der Fotoleine.',
+    }),
     { name: 'cover', type: 'upload', relationTo: 'media', label: 'Titelbild' },
     {
       name: 'workshops',

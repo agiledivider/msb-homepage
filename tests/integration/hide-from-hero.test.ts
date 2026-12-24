@@ -10,6 +10,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 vi.mock('next/headers', () => ({ draftMode: async () => ({ isEnabled: false }) }))
 
 import { heroContent } from '@/lib/heroContent'
+import { latestPosts } from '@/lib/latestPosts'
 import { findPublic } from '@/lib/publicData'
 import { EDITORIAL_SKIP } from '@/plugins/editorial/types'
 
@@ -62,6 +63,12 @@ describe('hero skips what is kept out of it', () => {
 
   it('shows the newest post that may be in the hero', async () => {
     expect((await heroContent(since)).post?.slug).toBe(`normaler-post-${run}`)
+  })
+
+  it('keeps a hidden post off the photo line, too', async () => {
+    const slugs = (await latestPosts()).map((p) => p.slug)
+    expect(slugs).toContain(`normaler-post-${run}`)
+    expect(slugs).not.toContain(`interner-post-${run}`)
   })
 
   it('treats an event without the setting as shown', async () => {
