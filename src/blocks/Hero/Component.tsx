@@ -226,6 +226,14 @@ function FaceContent({ face, priority = false }: { face: Face; priority?: boolea
   )
 }
 
+/**
+ * The prism's depth before any script runs: scene width · 0.2887, with the scene
+ * as wide as the viewport minus its margins (phones 52px, from md 64px, at most
+ * the 1116px shell). A fixed depth made the side faces stick out ~70px on phones
+ * until hydration, and iOS kept that wider page: it could be dragged sideways.
+ */
+const SCENE_DEPTH = '[--tz:calc((100vw_-_52px)_*_0.2887)] md:[--tz:calc(min(100vw_-_64px,1116px)_*_0.2887)]'
+
 export function HeroComponent({
   faces,
   initialFace = 0,
@@ -346,7 +354,8 @@ export function HeroComponent({
   if (!list.length) return null
 
   // apothem of an equilateral-triangle prism = (width/2)/tan(60°) = width·0.2887
-  const tz = `${sw > 0 ? Math.round(sw * 0.2887) : 322}px`
+  // Until the scene is measured, SCENE_DEPTH supplies it from the viewport width.
+  const tz = sw > 0 ? `${Math.round(sw * 0.2887)}px` : undefined
   const tilt = isMobile ? 'rotateX(4deg) rotateY(0deg)' : 'rotateX(4.5deg) rotateY(8deg)'
   const flipTf = `${tilt} translateZ(calc(var(--tz) * -1)) rotateY(${spin}deg)`
 
@@ -355,7 +364,7 @@ export function HeroComponent({
   return (
     <>
       <div
-        className="relative mx-2.5 mt-2.5 mb-3 h-[min(calc(100svh-176px),540px)] perspective-[2000px] [perspective-origin:50%_48%] md:mx-0 md:mt-14 md:mb-[22px] md:h-[500px] md:perspective-[2400px] md:[perspective-origin:50%_42%]"
+        className={`relative mx-2.5 mt-2.5 mb-3 h-[min(calc(100svh-176px),540px)] perspective-[2000px] [perspective-origin:50%_48%] md:mx-0 md:mt-14 md:mb-[22px] md:h-[500px] md:perspective-[2400px] md:[perspective-origin:50%_42%] ${carousel ? SCENE_DEPTH : ''}`}
         ref={sceneRef}
       >
         <div
