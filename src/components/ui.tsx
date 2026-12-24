@@ -75,7 +75,7 @@ export function SectionHeading({
 }) {
   return (
     <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 ${className ?? ''}`}>
-      <div className="flex items-center gap-3.5">
+      <div className="flex items-center gap-x-3.5 gap-y-2 max-[349px]:flex-wrap">
         {tag ? <TapeTag color={tagColor}>{tag}</TapeTag> : null}
         {heading ? (
           <h2 id={headingId} className="m-0 font-display text-[26px] font-extrabold">

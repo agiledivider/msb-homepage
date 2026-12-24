@@ -78,7 +78,8 @@ export function EventsClient({ events, nowIso }: { events: EventDTO[]; nowIso: s
     <>
       <div className="mb-8 mt-6 flex flex-wrap items-center justify-between gap-3">
         <ViewSwitcher current={view} onChange={setView} />
-        <div className="flex items-center gap-4">
+        {/* Below 390px the two buttons need the whole row, so the archive link gets its own. */}
+        <div className="flex items-center gap-x-4 gap-y-2 max-[389px]:flex-wrap">
           <a href="/events/archiv" className={MONO_LINK}>
             Archiv →
           </a>
