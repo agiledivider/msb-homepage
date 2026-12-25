@@ -42,6 +42,8 @@ import { siteStats } from './plugins/stats'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default buildConfig({
+  // No usage reports to Payload's maker (Falk, 2026-12-25).
+  telemetry: false,
   admin: {
     user: Users.slug,
     dateFormat: 'dd.MM.yyyy, HH:mm',
