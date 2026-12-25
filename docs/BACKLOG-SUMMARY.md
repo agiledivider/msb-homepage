@@ -2,7 +2,7 @@
 
 Generated from [BACKLOG.md](BACKLOG.md) by `scripts/backlog-summary.sh`; don't edit by hand.
 
-**44 open · 81 done** · ✅ 81 · ⏳ 43 · ⏭️ 1
+**43 open · 82 done** · ✅ 82 · ⏳ 42 · ⏭️ 1
 
 ## Blockers (2/2 done)
 
@@ -70,13 +70,12 @@ All done.
 
 All done.
 
-## E9 — Admin area polish (7/11 done)
+## E9 — Admin area polish (8/11 done)
 
 - ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1005)
-- ⏳ [S9.8 — Editors see where a picture or document is used (S)](BACKLOG.md#L1011)
-- ⏳ [S9.9 — A picture or document that is still used can't be deleted (S)](BACKLOG.md#L1017)
-- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1025)
+- ⏳ [S9.9 — A picture or document that is still used can't be deleted (S)](BACKLOG.md#L1020)
+- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1028)
 
 ## E10 — Werkstätten (4/5 done)
 
-- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1080)
+- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1083)

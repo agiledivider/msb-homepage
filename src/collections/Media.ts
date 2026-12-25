@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { CollectionConfig } from 'payload'
+import { mediaUsageEndpoint } from '../endpoints/mediaUsage'
 import { peopleConsentField } from '../fields/peopleConsent'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -11,6 +12,7 @@ export const Media: CollectionConfig = {
   // `filename` leads so its cell (thumbnail preview + name) is the first column.
   labels: { singular: 'Medium', plural: 'Medien' },
   folders: true,
+  endpoints: [mediaUsageEndpoint],
   admin: {
     group: 'Inhalte',
     useAsTitle: 'alt',
@@ -77,6 +79,16 @@ export const Media: CollectionConfig = {
         ],
       },
       admin: { position: 'sidebar', readOnly: true },
+    },
+    {
+      name: 'usage', // S9.8; stores nothing
+      type: 'ui',
+      label: 'Verwendet in',
+      admin: {
+        disableBulkEdit: true,
+        disableListColumn: true,
+        components: { Field: '/components/admin/MediaUsage#MediaUsage' },
+      },
     },
   ],
 }

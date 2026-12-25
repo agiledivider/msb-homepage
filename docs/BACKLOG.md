@@ -1008,11 +1008,14 @@ The media library only has a table. Even with larger previews, an editor looking
 
 **AC:** the media library offers a grid view next to the existing list, and the editor can switch between them; each tile shows the picture uncropped, large enough to see who is on it, with its alt text and whether "Personen auf dem Bild" is still open; clicking a tile opens the medium; search, filters and folders work as in the list; PDFs and logos show something recognisable; usable at 375 px.
 
-### ⏳ S9.8 — Editors see where a picture or document is used (S)
+### ✅ S9.8 — Editors see where a picture or document is used (S) — 2026-12-26
+**Status:** ✅ done 2026-12-26 (Falk).
 **Source:** IDEAS.md, 2026-11-30.
 Before an editor replaces, renames or removes a medium, they can't tell which pages, posts, events or Werkstätten show it, so they risk breaking a page they didn't look at.
 
 **AC:** opening a medium in the CMS lists every page, post, event, Werkstatt and setting that uses it, each a link to that entry, drafts marked as such; a medium used nowhere says so; the list is up to date after an entry changes.
+
+**Implementation notes:** section "Verwendet in" below the fields of a medium (`src/components/admin/MediaUsage.tsx`), loaded from `GET /api/media/:id/usages` on opening and on coming back to the tab; CMS accounts only, because it names drafts. `findMediaUsages` (`src/lib/mediaUsage/`) looks everything up afresh and stores nothing: it takes the places from the Payload config (fields, blocks, rich text) and also finds plain links to the file, so new fields and blocks are covered; a test proves it for every media relation. It counts the live version and the newest draft, not older versions. Series are listed too. Checked against a direct count in the local database: 286 media, 312 usages, no difference; about 130 ms per lookup.
 
 ### ⏳ S9.9 — A picture or document that is still used can't be deleted (S)
 **Source:** IDEAS.md, 2026-11-30.
