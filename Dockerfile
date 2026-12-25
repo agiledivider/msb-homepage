@@ -29,7 +29,9 @@ RUN pnpm prune --prod --config.dangerouslyAllowAllBuilds=true \
 # Starts from deps rather than copying node_modules over: the copy took ~20 s
 # per build and stored a second ~1 GB layer in the build cache (S6.10).
 FROM deps AS builder
-COPY . .
+# Without the tutorial videos: the build never reads them, so a new video
+# doesn't rebuild the app.
+COPY --exclude=public/hilfe . .
 # placeholders so config init during `next build` doesn't complain; no DB is touched
 ENV PAYLOAD_SECRET=build-placeholder DATABASE_URI=file:/tmp/build.db
 # Generate Payload's types first: src/payload-types.ts is git-ignored, so it is
@@ -62,7 +64,10 @@ COPY --from=prod-deps --chown=nextjs:nodejs /app/node_modules ./node_modules
 # Satzung PDF). The first-boot prod seed reads them from here and writes the
 # resulting media onto the `media` volume. Not served directly.
 COPY --chown=nextjs:nodejs uploads ./uploads
-COPY --chown=nextjs:nodejs public ./public
+# The tutorial videos (~27 MB, S5.44) have their own layer: they rarely change,
+# and a new logo or icon shouldn't ship them again.
+COPY --chown=nextjs:nodejs public/hilfe ./public/hilfe
+COPY --chown=nextjs:nodejs --exclude=hilfe public ./public
 COPY --chown=nextjs:nodejs package.json next.config.mjs tsconfig.json ./
 # From the builder: it carries the generated src/payload-types.ts.
 COPY --from=builder --chown=nextjs:nodejs /app/src ./src
