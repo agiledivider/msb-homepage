@@ -1017,13 +1017,16 @@ Before an editor replaces, renames or removes a medium, they can't tell which pa
 
 **Implementation notes:** section "Verwendet in" below the fields of a medium (`src/components/admin/MediaUsage.tsx`), loaded from `GET /api/media/:id/usages` on opening and on coming back to the tab; CMS accounts only, because it names drafts. `findMediaUsages` (`src/lib/mediaUsage/`) looks everything up afresh and stores nothing: it takes the places from the Payload config (fields, blocks, rich text) and also finds plain links to the file, so new fields and blocks are covered; a test proves it for every media relation. It counts the live version and the newest draft, not older versions. Series are listed too. Checked against a direct count in the local database: 286 media, 312 usages, no difference; about 130 ms per lookup.
 
-### ⏳ S9.9 — A picture or document that is still used can't be deleted (S)
+### ✅ S9.9 — A picture or document that is still used can't be deleted (S) — 2026-12-26
+**Status:** ✅ done 2026-12-26 (Falk).
 **Source:** IDEAS.md, 2026-11-30.
 Deleting a medium that a page, post or event still shows leaves a broken image or a dead link on the site, and nobody notices until a visitor does.
 
 **AC:** deleting a medium that is still used is refused with a message naming where it is used; an unused medium can be deleted as before; this also holds for deleting several media at once.
 
 **Needs:** S9.8
+
+**Implementation notes:** a `beforeDelete` hook on media (`src/lib/mediaUsage/keepUsed.ts`) refuses with the S9.8 lookup, before Payload removes the files; it holds for the CMS, REST and code. Drafts count as use. The message names up to five places and counts the rest, and counts entries the user may not read without naming them. When several are deleted at once, the unused ones go and each other one gets its own line; they share one read of the entries. `pnpm seed` keeps media that a setting still uses. Known: an entry saved in the split second between check and deletion can still lose its picture. Not clicked in the browser: deleting from the folder view (same request as the list).
 
 ### ⏳ S9.10 — Editors and reviewers are told when something needs their attention (M)
 **Source:** Falk, voice note 2026-12-25.

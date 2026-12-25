@@ -4,16 +4,8 @@ import { Pill, useConfig, useDocumentInfo } from '@payloadcms/ui'
 import { formatAdminURL } from 'payload/shared'
 import { useEffect, useState } from 'react'
 import type { MediaUsageAnswer } from '@/endpoints/mediaUsage'
-import type { MediaUsage as Usage, UsageState } from '@/lib/mediaUsage/find'
-
-const STATE_LABELS: Record<Exclude<UsageState, 'live'>, string> = {
-  offline: 'Entwurf',
-  draftOnly: 'Nur im neuen Entwurf',
-  liveOnly: 'Noch online, im neuen Entwurf entfernt',
-}
-
-const day = (iso: string) =>
-  new Date(iso).toLocaleDateString('de-DE', { dateStyle: 'medium', timeZone: 'Europe/Berlin' })
+import type { MediaUsage as Usage } from '@/lib/mediaUsage/find'
+import { STATE_LABELS, usageDay } from '@/lib/mediaUsage/labels'
 
 function UsageRow({ usage }: { usage: Usage }) {
   const { config } = useConfig()
@@ -28,7 +20,7 @@ function UsageRow({ usage }: { usage: Usage }) {
       {/* A new tab: this form, or the one below this drawer, may hold unsaved input. */}
       <a href={href} target="_blank" rel="noreferrer">
         {title}
-        {date && `, ${day(date)}`} ↗
+        {date && `, ${usageDay(date)}`} ↗
       </a>
       {state !== 'live' && (
         <Pill size="small" pillStyle="warning">

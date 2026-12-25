@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import type { CollectionConfig } from 'payload'
 import { mediaUsageEndpoint } from '../endpoints/mediaUsage'
 import { peopleConsentField } from '../fields/peopleConsent'
+import { keepUsedMedia, shareUsageSearch } from '../lib/mediaUsage/keepUsed'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -13,6 +14,7 @@ export const Media: CollectionConfig = {
   labels: { singular: 'Medium', plural: 'Medien' },
   folders: true,
   endpoints: [mediaUsageEndpoint],
+  hooks: { beforeOperation: [shareUsageSearch], beforeDelete: [keepUsedMedia] }, // S9.9
   admin: {
     group: 'Inhalte',
     useAsTitle: 'alt',

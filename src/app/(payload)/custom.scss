@@ -755,6 +755,17 @@ html[data-theme] {
   color: var(--theme-elevation-500);
 }
 
+// ── Error messages of a bulk action (S9.9) ─────────────────────────────────
+// Payload puts one error per line into the description, but shows it as one line.
+.payload-toast-item [data-description] {
+  max-height: 50vh;
+  margin-inline-end: 20px;
+  overflow-y: auto;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 // ── Hilfe (S5.44, src/plugins/help) ────────────────────────────────────────
 .msb-help {
   max-width: 1100px;

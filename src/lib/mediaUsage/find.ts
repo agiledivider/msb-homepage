@@ -1,4 +1,4 @@
-import type { Field, GlobalSlug, Payload, SanitizedCollectionConfig, SanitizedConfig } from 'payload'
+import type { Field, GlobalSlug, Payload, PayloadRequest, SanitizedCollectionConfig, SanitizedConfig } from 'payload'
 import type { Media } from '@/payload-types'
 import { type Medium, usesMedium } from './uses'
 
@@ -39,7 +39,15 @@ const text = (label: unknown, fallback: string) => (typeof label === 'string' &&
 export const searchedCollections = (config: SanitizedConfig): SanitizedCollectionConfig[] =>
   config.collections.filter((c) => !c.slug.startsWith('payload-') && c.admin.hidden !== true)
 
-async function inCollection(payload: Payload, collection: SanitizedCollectionConfig, medium: Medium) {
+/** Finds a medium in entries that were read before. */
+export type UsageSearch = (media: Pick<Media, 'id' | 'filename' | 'sizes'>) => MediaUsage[]
+type SearchIn = (medium: Medium) => MediaUsage[]
+
+async function inCollection(
+  payload: Payload,
+  collection: SanitizedCollectionConfig,
+  req?: PayloadRequest,
+): Promise<SearchIn> {
   const all = async (draft: boolean) => {
     const { docs } = await payload.find({
       collection: collection.slug,
@@ -48,30 +56,36 @@ async function inCollection(payload: Payload, collection: SanitizedCollectionCon
       pagination: false,
       showHiddenFields: true,
       overrideAccess: true,
+      req,
     })
     return docs as unknown as Doc[]
   }
   const stored = await all(false)
   const newest = new Map(collection.versions?.drafts ? (await all(true)).map((doc) => [doc.id, doc]) : [])
-  return stored.flatMap((doc): MediaUsage[] => {
-    if (collection.slug === 'media' && String(doc.id) === String(medium.id)) return []
-    const shown = newest.get(doc.id) ?? doc
-    const state = usageState(collection.fields, doc, shown, medium)
-    if (!state) return []
-    return [
-      {
-        slug: collection.slug,
-        id: doc.id,
-        kind: text(collection.labels.singular, collection.slug),
-        title: text(shown[collection.admin.useAsTitle ?? 'id'], 'Ohne Titel'),
-        ...(typeof shown.date === 'string' ? { date: shown.date } : {}),
-        state,
-      },
-    ]
-  })
+  return (medium) =>
+    stored.flatMap((doc): MediaUsage[] => {
+      if (collection.slug === 'media' && String(doc.id) === String(medium.id)) return []
+      const shown = newest.get(doc.id) ?? doc
+      const state = usageState(collection.fields, doc, shown, medium)
+      if (!state) return []
+      return [
+        {
+          slug: collection.slug,
+          id: doc.id,
+          kind: text(collection.labels.singular, collection.slug),
+          title: text(shown[collection.admin.useAsTitle ?? 'id'], 'Ohne Titel'),
+          ...(typeof shown.date === 'string' ? { date: shown.date } : {}),
+          state,
+        },
+      ]
+    })
 }
 
-async function inGlobal(payload: Payload, global: SanitizedConfig['globals'][number], medium: Medium) {
+async function inGlobal(
+  payload: Payload,
+  global: SanitizedConfig['globals'][number],
+  req?: PayloadRequest,
+): Promise<SearchIn> {
   const read = (draft: boolean) =>
     payload.findGlobal({
       slug: global.slug as GlobalSlug,
@@ -79,11 +93,27 @@ async function inGlobal(payload: Payload, global: SanitizedConfig['globals'][num
       depth: 0,
       showHiddenFields: true,
       overrideAccess: true,
+      req,
     })
   const stored = await read(false)
   const newest = global.versions?.drafts ? await read(true) : stored
-  const state = usageState(global.fields, stored, newest, medium)
-  return state ? [{ slug: global.slug, kind: 'Einstellung', title: text(global.label, global.slug), state }] : []
+  return (medium) => {
+    const state = usageState(global.fields, stored, newest, medium)
+    return state ? [{ slug: global.slug, kind: 'Einstellung', title: text(global.label, global.slug), state }] : []
+  }
+}
+
+/** Reads all entries and settings once, to look up several media in them. Don't keep it: it doesn't see later changes. */
+export async function loadUsageSearch(payload: Payload, req?: PayloadRequest): Promise<UsageSearch> {
+  const places = await Promise.all([
+    ...searchedCollections(payload.config).map((c) => inCollection(payload, c, req)),
+    ...payload.config.globals.map((g) => inGlobal(payload, g, req)),
+  ])
+  return (media) => {
+    const files = [media.filename, ...Object.values(media.sizes ?? {}).map((size) => size?.filename)]
+    const medium: Medium = { id: media.id, files: files.filter((name) => typeof name === 'string') }
+    return places.flatMap((searchIn) => searchIn(medium))
+  }
 }
 
 /**
@@ -92,15 +122,5 @@ async function inGlobal(payload: Payload, global: SanitizedConfig['globals'][num
  * covered. Reads with full access: the answer has to be complete, and callers
  * showing it to someone pass it through `readableUsages`.
  */
-export async function findMediaUsages(
-  payload: Payload,
-  media: Pick<Media, 'id' | 'filename' | 'sizes'>,
-): Promise<MediaUsage[]> {
-  const files = [media.filename, ...Object.values(media.sizes ?? {}).map((size) => size?.filename)]
-  const medium: Medium = { id: media.id, files: files.filter((name) => typeof name === 'string') }
-  const found = await Promise.all([
-    ...searchedCollections(payload.config).map((c) => inCollection(payload, c, medium)),
-    ...payload.config.globals.map((g) => inGlobal(payload, g, medium)),
-  ])
-  return found.flat()
-}
+export const findMediaUsages = async (payload: Payload, media: Parameters<UsageSearch>[0]): Promise<MediaUsage[]> =>
+  (await loadUsageSearch(payload))(media)

@@ -5,7 +5,6 @@
 import { randomUUID } from 'node:crypto'
 import type { Block, Field, Payload } from 'payload'
 import { createLocalReq } from 'payload'
-import sharp from 'sharp'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { findMediaUsages, searchedCollections } from '@/lib/mediaUsage/find'
 import { readableUsages } from '@/lib/mediaUsage/readable'
@@ -14,48 +13,18 @@ import type { Media } from '@/payload-types'
 import { EDITORIAL_SKIP } from '@/plugins/editorial/types'
 import { a, doc, p, t } from '@/seed/lexical'
 import { aLogin, rest } from '../helpers/cmsRest'
+import { aMedium, aNewDraft, anEntry, type Slug } from '../helpers/entries'
 
 let payload: Payload
 let editorToken: string
-let jpeg: Buffer
 
 beforeAll(async () => {
   const { getPayloadClient } = await import('@/lib/getPayload')
   payload = await getPayloadClient()
   editorToken = (await aLogin(payload, `usage-${randomUUID()}`, [])).token
-  jpeg = await sharp({ create: { width: 900, height: 600, channels: 3, background: '#888' } })
-    .jpeg()
-    .toBuffer()
 })
 
-const aMedium = async () =>
-  (await payload.create({
-    collection: 'media',
-    data: { alt: 'Testbild' } as never,
-    file: { data: jpeg, mimetype: 'image/jpeg', name: `usage-${randomUUID()}.jpg`, size: jpeg.length },
-  })) as Media
-
-type Slug = 'blog' | 'events' | 'series' | 'pages' | 'workshops'
 const skip = { context: { [EDITORIAL_SKIP]: true } }
-const anEntry = async (collection: Slug, data: object, { draft = false } = {}) => {
-  const title = `Test ${randomUUID().slice(0, 8)}`
-  const { id } = await payload.create({
-    collection,
-    ...skip,
-    draft,
-    data: {
-      title,
-      name: title,
-      slug: randomUUID(),
-      ...(collection === 'events' ? { date: '2027-03-01T18:00:00.000Z' } : {}),
-      ...(draft ? {} : { _status: 'published', reviewStatus: 'approved' }),
-      ...data,
-    } as never,
-  })
-  return id
-}
-const aNewDraft = (collection: Slug, id: number | string, data: object) =>
-  payload.update({ collection, id, draft: true, ...skip, data: { ...data, _status: 'draft' } as never })
 
 const found = async (media: Media) =>
   (await findMediaUsages(payload, media)).map((u) => `${u.slug}${u.id ? `:${u.id}` : ''} ${u.state}`).sort()
