@@ -3,6 +3,7 @@ import type { EventsListBlock } from '@/blocks/EventsList/Component'
 import type { Face } from '@/blocks/Hero/Component'
 import type { NavItem } from '@/components/Header'
 import type { MediaResource } from '@/components/Media'
+import type { Replacement, Replacements } from '@/lib/cancellation'
 import { eventSignup, PRETIX_ANCHOR } from '@/lib/eventSignup'
 import { BERLIN_TZ, eventTimeText } from '@/lib/eventTime'
 import type { SocialPlatform } from '@/lib/socialPlatforms'
@@ -176,9 +177,13 @@ export function eventsToFeed(events: Event[]): EventFeedBlock['events'] {
   })
 }
 
-type EventListItem = NonNullable<EventsListBlock['events']>[number] & { membersOnly?: boolean }
+type EventListItem = NonNullable<EventsListBlock['events']>[number] & {
+  membersOnly?: boolean
+  cancelled?: boolean
+  replacement?: Replacement
+}
 
-export function eventsToList(events: Event[]): EventListItem[] {
+export function eventsToList(events: Event[], replacements?: Replacements): EventListItem[] {
   return events.map((e) => {
     const d = new Date(e.date)
     return {
@@ -191,6 +196,8 @@ export function eventsToList(events: Event[]): EventListItem[] {
       text: e.description,
       link: { url: `/events/${e.slug}` },
       membersOnly: e.membersOnly === true,
+      cancelled: e.cancelled === true,
+      replacement: replacements?.get(e.id),
     }
   })
 }

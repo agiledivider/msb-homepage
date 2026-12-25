@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { BlogArticle, EventArticle } from '@/components/Article'
 import { HeroPreview } from '@/components/HeroPreview'
+import { loadReplacements } from '@/lib/cancelledEvents'
 import { findByPreviewToken } from '@/lib/publicData'
 
 export const dynamic = 'force-dynamic'
@@ -32,6 +33,9 @@ export default async function PreviewLinkPage({
   const hero = <HeroPreview edited={found} draftGlobal={false} bare={bare} mobileSrc={mobileSrc} />
   if (bare) return hero
 
+  const replacement =
+    found.collection === 'events' ? (await loadReplacements([found.doc])).get(found.doc.id) : undefined
+
   return (
     <>
       <div className="bg-tinte px-4 py-2 text-center font-mono text-[14px] tracking-[.06em] text-white">
@@ -41,7 +45,11 @@ export default async function PreviewLinkPage({
       <div className="mx-auto max-w-shell px-4 font-mono text-[14px] tracking-[.08em] text-muted md:px-8">
         {found.collection === 'blog' ? 'BLOGBEITRAG' : 'EVENT-SEITE'}
       </div>
-      {found.collection === 'blog' ? <BlogArticle post={found.doc} /> : <EventArticle ev={found.doc} />}
+      {found.collection === 'blog' ? (
+        <BlogArticle post={found.doc} />
+      ) : (
+        <EventArticle ev={found.doc} replacement={replacement} />
+      )}
     </>
   )
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { CARD_TITLE } from '@/components/ui'
 import type { eventsToList } from '@/lib/mappers'
+import { CancelledBadge, EventTitle, ReplacementLink } from './Cancelled'
 import { MembersOnlyBadge } from './MembersOnlyBadge'
 
 type DateItem = ReturnType<typeof eventsToList>[number]
@@ -24,13 +25,17 @@ export function DateList({ items, membersFlag = false }: { items: DateItem[]; me
               <span className="block font-mono text-[14px] text-muted">{e.sub?.split(' · ')[0]}</span>
             </span>
             <span>
+              {e.cancelled ? <CancelledBadge className="mr-1.5 mb-1" /> : null}
               {membersFlag && e.membersOnly ? <MembersOnlyBadge className="mb-1" /> : null}
-              <span className={`block text-[15px] font-bold leading-snug ${CARD_TITLE}`}>{e.title}</span>
+              <span className={`block text-[15px] font-bold leading-snug ${CARD_TITLE}`}>
+                <EventTitle cancelled={e.cancelled}>{e.title}</EventTitle>
+              </span>
               <span className="block text-[14px] text-muted">
                 {e.sub?.split(' · ')[1]} · {e.time}
               </span>
             </span>
           </Link>
+          {e.replacement ? <ReplacementLink replacement={e.replacement} className="ml-16" /> : null}
         </li>
       ))}
     </ul>

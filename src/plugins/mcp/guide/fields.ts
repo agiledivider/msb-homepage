@@ -46,6 +46,11 @@ export const COLLECTION_FIELDS: Record<'blog' | 'events' | 'series' | 'workshops
       location: 'Ort. Vorgabe „Kennedyallee 18“; bei Terminen woanders immer eintragen.',
       category: 'Etikett in Großbuchstaben, z. B. „WORKSHOP“ oder „FÜR ALLE · KOSTENLOS“.',
       tagColor: `Farbe des Etiketts: ${TAG_COLORS}.`,
+      cancelled:
+        '`true`: der Termin fällt aus. Die Website zeigt überall „Abgesagt“ und bietet keine Anmeldung mehr an. Lass Titel und Texte dabei unverändert; `false` macht die Absage rückgängig.',
+      cancelReason: 'Grund der Absage, ein kurzer Satz, höchstens 140 Zeichen. Nur mit `cancelled`; nie raten.',
+      replacement:
+        'ID des Events, das stattdessen stattfindet. Nur mit `cancelled`. Die Website verlinkt es, sobald es online ist.',
       membersOnly:
         '`true`: nur für Mitglieder. Die Website zeigt das Zeichen selbst und lädt zur Mitgliedschaft statt zur Teilnahme ein.',
       free: 'Vorgabe `true`: die Website wirbt mit „kostenlos“. Auf `false` setzen, wenn es etwas kostet oder jeder selbst einen Beitrag wählt.',

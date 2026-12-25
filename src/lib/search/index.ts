@@ -37,6 +37,8 @@ export type SearchHit = {
   date: string | null
   /** events only: already over (Berlin day) */
   past: boolean
+  /** events only (S5.34) */
+  cancelled: boolean
   author: string | null
   image: SearchImage
   icon: ToolIconName | null
@@ -54,6 +56,7 @@ type Entry = {
   nLead: string
   nBody: string
   date: string | null
+  cancelled?: boolean
   author: string | null
   image: SearchImage
   icon: ToolIconName | null
@@ -147,6 +150,7 @@ async function buildIndex(): Promise<Entry[]> {
         lead: join(e.subtitle, e.description, e.category, e.location),
         body: join(plainText(e.body)),
         date: e.date,
+        cancelled: e.cancelled === true,
         author: null,
         image: asImage(e.image),
         icon: null,
@@ -278,6 +282,7 @@ export async function search(
         snippet: compact ? snippet(source, terms, 110, 18) : snippet(source, terms),
         date: e.date,
         past: e.kind === 'event' && !!e.date && new Date(e.date) < today,
+        cancelled: e.cancelled === true,
         author: e.author,
         image: e.image,
         icon: e.icon,

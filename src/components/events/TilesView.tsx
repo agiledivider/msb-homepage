@@ -5,6 +5,7 @@ import type { CSSProperties } from 'react'
 import { useEffect, useState } from 'react'
 import { Media } from '@/components/Media'
 import { CARD_LINK, CARD_TITLE, eventTagClasses } from '@/components/ui'
+import { CancelledBadge, EventTitle, ReplacementLink } from './Cancelled'
 import { MembersOnlyBadge } from './MembersOnlyBadge'
 import { type EventVM, fmtDay2, fmtMonthShort, fmtWeekdayShort } from './model'
 
@@ -26,7 +27,7 @@ function useColumns() {
 }
 
 function Tile({ e }: { e: EventVM }) {
-  return (
+  const card = (
     <Link
       href={e.href}
       className={`${CARD_LINK} overflow-hidden rounded-[14px] border ${e.membersOnly ? 'border-yellow' : 'border-line'} bg-card shadow-[0_12px_34px_-22px_rgba(0,0,0,.5)]`}
@@ -39,8 +40,9 @@ function Tile({ e }: { e: EventVM }) {
         sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw"
       />
       <div className={`p-4 ${e.membersOnly ? 'border-t-[6px] border-yellow' : ''}`}>
-        {e.category || e.membersOnly ? (
+        {e.category || e.membersOnly || e.cancelled ? (
           <div className="mb-2 flex flex-wrap items-center gap-1.5">
+            {e.cancelled ? <CancelledBadge /> : null}
             {e.membersOnly ? <MembersOnlyBadge /> : null}
             {e.category ? (
               <span
@@ -54,7 +56,9 @@ function Tile({ e }: { e: EventVM }) {
         <div className="font-mono text-[14px] text-muted">
           {fmtWeekdayShort(e.date)} {fmtDay2(e.date)}. {fmtMonthShort(e.date)} · {e.time}
         </div>
-        <h3 className={`m-0 mt-1 font-sans text-[18px] font-bold text-ink ${CARD_TITLE}`}>{e.title}</h3>
+        <h3 className={`m-0 mt-1 font-sans text-[18px] font-bold text-ink ${CARD_TITLE}`}>
+          <EventTitle cancelled={e.cancelled}>{e.title}</EventTitle>
+        </h3>
         {e.subtitle ? (
           <p className="m-0 mt-0.5 font-serif text-[16px] italic leading-[1.35] text-muted">{e.subtitle}</p>
         ) : null}
@@ -63,6 +67,14 @@ function Tile({ e }: { e: EventVM }) {
         ) : null}
       </div>
     </Link>
+  )
+  if (!e.replacement) return card
+  // The whole tile is one link, so this one goes below it.
+  return (
+    <div>
+      {card}
+      <ReplacementLink replacement={e.replacement} className="px-4" />
+    </div>
   )
 }
 

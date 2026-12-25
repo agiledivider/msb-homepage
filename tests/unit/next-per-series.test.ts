@@ -10,6 +10,7 @@ const on = (day: string, name: string, overrides: Partial<Turn> = {}): Row => ({
   time: '18–21',
   ...overrides,
 })
+const off = (row: Row): Row => ({ ...row, cancelled: true })
 const weekly = [
   on('2027-01-05', 'Tür 1', { series: 1 }),
   on('2027-01-12', 'Tür 2', { series: 1 }),
@@ -100,6 +101,66 @@ const cases: { what: string; events: Row[]; now: string; shown: string[] }[] = [
     now: '2027-03-28T10:00:00Z', // 12:00 in Berlin
     shown: ['abends'],
   },
+  // S5.34: cancelled dates.
+  {
+    what: 'a cancelled next date together with the one after it',
+    events: [off(weekly[0]), weekly[1], weekly[2]],
+    now: '2027-01-01T10:00:00Z',
+    shown: ['Tür 1', 'Tür 2'],
+  },
+  {
+    what: 'a cancelled date until its Berlin day is over',
+    events: [off(weekly[0]), weekly[1]],
+    now: '2027-01-05T22:59:00Z',
+    shown: ['Tür 1', 'Tür 2'],
+  },
+  {
+    what: 'no cancelled date from midnight on',
+    events: [off(weekly[0]), weekly[1]],
+    now: '2027-01-05T23:00:00Z',
+    shown: ['Tür 2'],
+  },
+  {
+    what: 'of several cancelled in a row only the next one',
+    events: [off(weekly[0]), off(weekly[1]), weekly[2]],
+    now: '2027-01-01T10:00:00Z',
+    shown: ['Tür 1', 'Tür 3'],
+  },
+  {
+    what: 'no cancelled date behind the next one that takes place',
+    events: [weekly[0], off(weekly[1]), weekly[2]],
+    now: '2027-01-01T10:00:00Z',
+    shown: ['Tür 1'],
+  },
+  {
+    what: 'the next cancelled date when no other follows',
+    events: [off(weekly[0]), off(weekly[1])],
+    now: '2027-01-01T10:00:00Z',
+    shown: ['Tür 1'],
+  },
+  {
+    what: 'a cancelled morning all day, next to the evening that takes place',
+    events: [off(sameDay[1]), sameDay[0], sameDay[2]],
+    now: '2027-01-05T15:00:00Z',
+    shown: ['morgens', 'abends'],
+  },
+  {
+    what: 'every cancelled one-off event',
+    events: [off(on('2027-01-04', 'LAN-Party')), off(on('2027-01-05', 'CNC-Kurs'))],
+    now: '2027-01-01T10:00:00Z',
+    shown: ['LAN-Party', 'CNC-Kurs'],
+  },
+  ...(
+    [
+      ['2027-03-28T21:59:00Z', ['Sonntag', 'Montag']],
+      ['2027-03-28T22:00:00Z', ['Montag']],
+    ] as const
+  ).map(([now, shown]) => ({
+    what: `${shown.join(' and ')} at ${now}, Sunday cancelled and the clocks changing`,
+    events: [off(on('2027-03-28', 'Sonntag', { series: 1 })), on('2027-03-29', 'Montag', { series: 1 })],
+    now,
+    shown: [...shown],
+  })),
 ]
 
 describe('the start page shows', () => {
@@ -134,5 +195,49 @@ describe('the list with three places', () => {
     const later = [5, 6, 7].map((n) => on(`2027-03-0${n}`, `Reihe ${n}`, { series: n }))
     const events = [on('2027-02-04', 'CNC-Kurs'), ...later, on('2027-04-01', 'LAN-Party')]
     expect(names(events, new Date('2027-02-05T10:00:00Z'))).toEqual(['Reihe 5', 'Reihe 6', 'LAN-Party'])
+  })
+  // S5.34
+  const pair = (day: number, series: number) => [
+    off(on(`2027-01-0${day}`, `Reihe ${series} fällt aus`, { series })),
+    on(`2027-01-1${day}`, `Reihe ${series} danach`, { series }),
+  ]
+  it.each<[string, Row[], string[]]>([
+    [
+      'gives a series two places while its next date is cancelled',
+      [pair(2, 1)[0], series[1], pair(2, 1)[1], ...series.slice(2)],
+      ['Reihe 1 fällt aus', 'Reihe 2', 'Reihe 1 danach'],
+    ],
+    [
+      'shows the following date too when it would come too late for the list',
+      [pair(2, 1)[0], ...series.slice(1), pair(2, 1)[1]],
+      ['Reihe 1 fällt aus', 'Reihe 2', 'Reihe 1 danach'],
+    ],
+    [
+      'lets the last single event make way when only one place is left for the two',
+      [series[0], series[1], ...pair(4, 3)],
+      ['Reihe 1', 'Reihe 3 fällt aus', 'Reihe 3 danach'],
+    ],
+    [
+      'still keeps a place for a one-off event',
+      [...pair(2, 1), on('2027-02-04', 'CNC-Kurs')],
+      ['Reihe 1 fällt aus', 'Reihe 1 danach', 'CNC-Kurs'],
+    ],
+    [
+      'keeps that place for a one-off event that takes place',
+      [...series, off(on('2027-02-04', 'LAN-Party')), on('2027-02-05', 'CNC-Kurs')],
+      ['Reihe 1', 'Reihe 2', 'CNC-Kurs'],
+    ],
+    [
+      'shows a cancelled one-off event by its date',
+      [off(on('2027-01-01', 'LAN-Party')), ...series, on('2027-02-05', 'CNC-Kurs')],
+      ['LAN-Party', 'Reihe 1', 'CNC-Kurs'],
+    ],
+    [
+      'never gets longer when every series pauses',
+      [...pair(2, 1), ...pair(3, 2), ...pair(4, 3)].sort((a, b) => a.date.getTime() - b.date.getTime()),
+      ['Reihe 1 fällt aus', 'Reihe 1 danach', 'Reihe 2 danach'],
+    ],
+  ])('%s', (_what, events, shown) => {
+    expect(names(events)).toEqual(shown)
   })
 })

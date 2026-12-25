@@ -1,4 +1,5 @@
 import { type EventDTO, toEventDTO } from '@/components/events/model'
+import { loadReplacements } from '@/lib/cancelledEvents'
 import type { Turn } from '@/lib/nextPerSeries'
 import { findPublic } from '@/lib/publicData'
 
@@ -24,7 +25,7 @@ export async function startPageEvents(since: string): Promise<StartPageEvent[]> 
     sort: 'date',
     limit: 0, // all of them
     depth: 0, // the series stays an id, live or not
-    select: { series: true },
+    select: { series: true, cancelled: true },
   })
 
   const seriesIds = [...new Set(rows.map((r) => r.series ?? null))].filter((id) => id !== null)
@@ -32,7 +33,8 @@ export async function startPageEvents(since: string): Promise<StartPageEvent[]> 
   const seriesNumber = new Map(rows.map((r) => [r.id, r.series ? seriesIds.indexOf(r.series) : undefined]))
 
   const taken = new Map<number | undefined, number>()
-  const chosen = rows.filter(({ id }) => {
+  const chosen = rows.filter(({ id, cancelled }) => {
+    if (cancelled) return true // a long break must not hide the date after it
     const series = seriesNumber.get(id)
     const count = (taken.get(series) ?? 0) + 1
     taken.set(series, count)
@@ -47,5 +49,6 @@ export async function startPageEvents(since: string): Promise<StartPageEvent[]> 
     limit: chosen.length,
     depth: 2,
   })
-  return docs.map((e) => ({ ...toEventDTO(e), endDate: e.endDate, series: seriesNumber.get(e.id) }))
+  const replacements = await loadReplacements(docs)
+  return docs.map((e) => ({ ...toEventDTO(e, replacements), endDate: e.endDate, series: seriesNumber.get(e.id) }))
 }

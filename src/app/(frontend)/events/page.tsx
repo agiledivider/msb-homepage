@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { PageIntroComponent } from '@/blocks/PageIntro/Component'
 import { EventsClient } from '@/components/events/EventsClient'
 import { toEventDTO } from '@/components/events/model'
+import { loadReplacements } from '@/lib/cancelledEvents'
 import { findPublic } from '@/lib/publicData'
 
 export const dynamic = 'force-dynamic'
@@ -22,6 +23,7 @@ export default async function EventsPage() {
     limit: 2000,
     depth: 1,
   })
+  const replacements = await loadReplacements(res.docs)
 
   return (
     <main className="mx-auto max-w-shell px-4 pb-[72px] md:px-8">
@@ -32,7 +34,7 @@ export default async function EventsPage() {
         headline="Events & Workshops"
         lede="Komm vorbei, lern was Neues, triff die Community."
       />
-      <EventsClient events={res.docs.map(toEventDTO)} nowIso={new Date().toISOString()} />
+      <EventsClient events={res.docs.map((e) => toEventDTO(e, replacements))} nowIso={new Date().toISOString()} />
     </main>
   )
 }

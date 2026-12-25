@@ -42,9 +42,15 @@ function foldLine(line: string): string {
   return out.join('\r\n ')
 }
 
+/** SEQUENCE has to grow with every change and fit in 32 bits: seconds since 2020. */
+const SEQUENCE_START = Date.UTC(2020, 0, 1)
+const sequence = (changed: Date) => Math.max(0, Math.floor((changed.getTime() - SEQUENCE_START) / 1000))
+
 type ICalEventBase = {
   uid: string
+  /** Last change; calendars that subscribed update an event by it. */
   stamp: Date
+  cancelled?: boolean
   summary: string
   description?: string | null
   location?: string | null
@@ -60,7 +66,15 @@ export type ICalEvent = ICalEventBase &
   ({ allDay: false; start: Date; end: Date } | { allDay: true; startDate: string; endDate: string })
 
 function renderEvent(e: ICalEvent): string[] {
-  const lines = ['BEGIN:VEVENT', `UID:${e.uid}`, `DTSTAMP:${toICalUTC(e.stamp)}`]
+  const stamp = toICalUTC(e.stamp)
+  const lines = [
+    'BEGIN:VEVENT',
+    `UID:${e.uid}`,
+    `DTSTAMP:${stamp}`,
+    `LAST-MODIFIED:${stamp}`,
+    `SEQUENCE:${sequence(e.stamp)}`,
+  ]
+  if (e.cancelled) lines.push('STATUS:CANCELLED')
   if (e.allDay) {
     lines.push(`DTSTART;VALUE=DATE:${e.startDate}`, `DTEND;VALUE=DATE:${e.endDate}`)
   } else {

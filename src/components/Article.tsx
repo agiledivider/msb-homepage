@@ -3,11 +3,13 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import Link from 'next/link'
 import { richTextConverters } from '@/blocks/richtext'
 import { seriesPath } from '@/collections/Series'
+import { CancelledNotice } from '@/components/events/Cancelled'
 import { MembersOnlyBadge } from '@/components/events/MembersOnlyBadge'
 import { PretixOrderForm } from '@/components/events/PretixOrderForm'
 import { Media } from '@/components/Media'
 import { TitleText } from '@/components/TitleText'
 import { BTN_PRIMARY, MONO_LINK, PROSE_LINKS, TEXT_LINK } from '@/components/ui'
+import type { Replacement } from '@/lib/cancellation'
 import { eventSignup, PRETIX_ANCHOR } from '@/lib/eventSignup'
 import { eventTimeText } from '@/lib/eventTime'
 import { postMeta } from '@/lib/postMeta'
@@ -64,15 +66,27 @@ const fmt = (d: string) =>
 /** The series a date belongs to (S5.32), when its page is live; its text stands in for a date without one (S5.39). */
 export type EventSeriesLink = { title: string; slug: string; body?: Series['body'] }
 
-export function EventArticle({ ev, series }: { ev: Event; series?: EventSeriesLink }) {
+export function EventArticle({
+  ev,
+  series,
+  replacement,
+}: {
+  ev: Event
+  series?: EventSeriesLink
+  /** Of a cancelled event, when visitors can open it. */
+  replacement?: Replacement
+}) {
   // S5.19: an external sign-up shows on the page too (members-only events invite to membership instead);
-  // S5.4: a pretix one shows its order form.
-  const signup = ev.membersOnly ? undefined : eventSignup(ev.signupUrl)
+  // S5.4: a pretix one shows its order form; S5.34: a cancelled event has neither.
+  const signup = ev.membersOnly || ev.cancelled ? undefined : eventSignup(ev.signupUrl)
   // S5.39: a date without its own text shows its series' text.
   const body = ev.body ?? series?.body
   return (
     <main className="mx-auto max-w-[760px] px-4 py-14 md:px-8">
-      <div className="mb-3 font-mono text-[14px] tracking-[.06em] text-brand-text">NÄCHSTER TERMIN · EVENT</div>
+      <div className="mb-3 font-mono text-[14px] tracking-[.06em] text-brand-text">
+        {ev.cancelled ? 'EVENT' : 'NÄCHSTER TERMIN · EVENT'}
+      </div>
+      {ev.cancelled ? <CancelledNotice ev={ev} replacement={replacement} /> : null}
       <h1 className={TITLE}>
         <TitleText text={ev.title} />
       </h1>
@@ -90,7 +104,7 @@ export function EventArticle({ ev, series }: { ev: Event; series?: EventSeriesLi
           Teil der Reihe „{series.title}“: alle Termine →
         </Link>
       ) : null}
-      {ev.membersOnly ? (
+      {ev.membersOnly && !ev.cancelled ? (
         <div className="mb-8 grid gap-3 rounded-[10px] border-l-8 border-yellow bg-card px-5 py-4 text-[15px] leading-[1.5] md:grid-cols-[1fr_auto] md:items-center md:gap-6">
           <div className="grid justify-items-start gap-1.5">
             <MembersOnlyBadge className="mb-1" />

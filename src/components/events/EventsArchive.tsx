@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { PageIntroComponent } from '@/blocks/PageIntro/Component'
 import { MONO_LINK, SectionHeading } from '@/components/ui'
 import { archiveYearPath, archiveYears, berlinYearRange } from '@/lib/archiveYears'
+import { loadReplacements } from '@/lib/cancelledEvents'
 import { startOfTodayBerlin } from '@/lib/eventTime'
 import { findPublic } from '@/lib/publicData'
 import { ListView } from './ListView'
@@ -49,7 +50,8 @@ export async function EventsArchive({ year }: { year?: number }) {
             limit: 500,
             depth: 1,
           })
-        ).docs.map(toEventVM)
+        ).docs
+  const replacements = await loadReplacements(events)
 
   const i = shown === undefined ? -1 : years.indexOf(shown)
   const newer = i > 0 ? years[i - 1] : undefined
@@ -81,7 +83,7 @@ export async function EventsArchive({ year }: { year?: number }) {
               headingId={`jahr-${shown}`}
               className="mb-4"
             />
-            <ListView events={events} showYear />
+            <ListView events={events.map((e) => toEventVM(e, replacements))} showYear />
           </section>
           <nav aria-label="Weitere Jahre" className="mt-10 flex flex-wrap justify-between gap-4">
             {newer !== undefined ? (

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { seriesPath } from '@/collections/Series'
 import { SeriesPage } from '@/components/SeriesPage'
+import { loadReplacements, upcomingDates } from '@/lib/cancelledEvents'
 import { startOfTodayBerlin } from '@/lib/eventTime'
 import { socialImageUrl } from '@/lib/mappers'
 import { findBySlug, findForRequest } from '@/lib/publicData'
@@ -35,13 +36,7 @@ export default async function SeriesRoute({ params }: { params: Promise<{ slug: 
   const today = startOfTodayBerlin().toISOString()
   const workshopIds = (series.workshops ?? []).map((w) => (typeof w === 'object' ? w.id : w))
   const [upcoming, past, workshops] = await Promise.all([
-    findForRequest({
-      collection: 'events',
-      where: { and: [mine, { date: { greater_than_equal: today } }] },
-      sort: 'date',
-      limit: 6,
-      depth: 0,
-    }),
+    upcomingDates(mine, 6),
     findForRequest({
       collection: 'events',
       where: { and: [mine, { date: { less_than: today } }] },
@@ -53,5 +48,13 @@ export default async function SeriesRoute({ params }: { params: Promise<{ slug: 
       ? findForRequest({ collection: 'workshops', where: { id: { in: workshopIds } }, sort: 'order', depth: 0 })
       : Promise.resolve({ docs: [] }),
   ])
-  return <SeriesPage series={series} upcoming={upcoming.docs} past={past.docs} workshops={workshops.docs} />
+  return (
+    <SeriesPage
+      series={series}
+      upcoming={upcoming}
+      past={past.docs}
+      workshops={workshops.docs}
+      replacements={await loadReplacements(upcoming)}
+    />
+  )
 }

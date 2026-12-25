@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { eventTagClasses } from '@/components/ui'
+import { CANCELLED_LABEL } from '@/lib/cancellation'
+import { CancelledSign, EventTitle } from './Cancelled'
 import { MEMBERS_ONLY_LABEL, MembersOnlyBadge } from './MembersOnlyBadge'
 import { type EventVM, fmtMonthYear } from './model'
 
@@ -91,11 +93,15 @@ export function CalendarView({
                       <Link
                         key={e.id}
                         href={e.href}
-                        title={`${e.time} · ${e.title}${e.membersOnly ? ` · ${MEMBERS_ONLY_LABEL}` : ''}`}
-                        className={`block truncate rounded-[4px] px-1.5 py-0.5 text-[14px] leading-tight no-underline decoration-2 underline-offset-2 hover:underline ${e.membersOnly ? 'bg-yellow text-tinte' : eventTagClasses(e.tagColor)}`}
+                        title={[e.time, e.title, e.membersOnly && MEMBERS_ONLY_LABEL, e.cancelled && CANCELLED_LABEL]
+                          .filter(Boolean)
+                          .join(' · ')}
+                        className={`relative block truncate rounded-[4px] px-1.5 py-0.5 text-[14px] leading-tight no-underline decoration-2 underline-offset-2 hover:underline ${e.membersOnly ? 'bg-yellow text-tinte' : eventTagClasses(e.tagColor)}`}
                       >
+                        {e.cancelled ? <CancelledSign className="mr-1" /> : null}
                         {e.membersOnly ? <MembersOnlyBadge compact className="mr-1" /> : null}
-                        <span className="font-semibold">{e.time}</span> {e.title}
+                        <span className="font-semibold">{e.time}</span>{' '}
+                        <EventTitle cancelled={e.cancelled}>{e.title}</EventTitle>
                       </Link>
                     ))}
                   </div>

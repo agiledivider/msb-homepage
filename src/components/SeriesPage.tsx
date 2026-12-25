@@ -3,8 +3,10 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import Link from 'next/link'
 import { richTextConverters } from '@/blocks/richtext'
 import { PROSE } from '@/components/Article'
+import { CancelledBadge, EventTitle } from '@/components/events/Cancelled'
 import { DateList } from '@/components/events/DateList'
 import { MembersOnlyBadge } from '@/components/events/MembersOnlyBadge'
+import type { Replacements } from '@/lib/cancellation'
 import { asMedia, eventsToList } from '@/lib/mappers'
 import { rhythmText, scheduleFrom } from '@/lib/seriesSchedule'
 import type { Event, Series, Workshop } from '@/payload-types'
@@ -36,6 +38,7 @@ export function SeriesPage({
   upcoming: upcomingEvents,
   past,
   workshops,
+  replacements,
 }: {
   series: Series
   /** Upcoming dates, soonest first. */
@@ -43,10 +46,12 @@ export function SeriesPage({
   /** Past dates, newest first. */
   past: Event[]
   workshops: Workshop[]
+  /** For the cancelled ones among `upcoming`. */
+  replacements?: Replacements
 }) {
   const image = asMedia(s.image)
-  const upcoming = eventsToList(upcomingEvents)
-  const next = upcoming[0]
+  const upcoming = eventsToList(upcomingEvents, replacements)
+  const next = upcoming.find((e) => !e.cancelled)
   // S5.38: the free text wins; otherwise the line is written from the rule.
   const rhythm = s.rhythm?.trim() || rhythmText(scheduleFrom(s.schedule), s.timeLabel)
   const facts = [rhythm, s.location].filter(Boolean).join(' · ')
@@ -113,7 +118,10 @@ export function SeriesPage({
                         className="group grid grid-cols-[96px_1fr] items-baseline gap-3 px-4 py-2.5 text-ink no-underline"
                       >
                         <span className="font-mono text-[14px] text-muted">{pastDate(e.date)}</span>
-                        <span className={`text-[15px] leading-snug ${CARD_TITLE}`}>{e.title}</span>
+                        <span className={`text-[15px] leading-snug ${CARD_TITLE}`}>
+                          {e.cancelled ? <CancelledBadge className="mr-2" /> : null}
+                          <EventTitle cancelled={e.cancelled === true}>{e.title}</EventTitle>
+                        </span>
                       </Link>
                     </li>
                   ))}

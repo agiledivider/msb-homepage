@@ -1,4 +1,5 @@
 import { type Face, HeroComponent } from '@/blocks/Hero/Component'
+import { TAKES_PLACE } from '@/lib/cancellation'
 import { getPayloadClient } from '@/lib/getPayload'
 import { blogToFace, eventToFace, fallbackBlogFace, fallbackEventFace, heroToFace } from '@/lib/mappers'
 import { PHONES } from '@/lib/phoneSizes'
@@ -21,6 +22,22 @@ type Props = {
 
 const FRAME = 8 // px border around each phone
 
+async function latestPostFace(): Promise<Face> {
+  const { docs } = await findPublic({ collection: 'blog', sort: '-publishedAt', limit: 1, depth: 2 })
+  return docs[0] ? blogToFace(docs[0]) : fallbackBlogFace
+}
+
+async function nextEventFace(): Promise<Face> {
+  const { docs } = await findPublic({
+    collection: 'events',
+    where: { and: [TAKES_PLACE, { date: { greater_than_equal: new Date().toISOString() } }] },
+    sort: 'date',
+    limit: 1,
+    depth: 2,
+  })
+  return docs[0] ? eventToFace(docs[0]) : fallbackEventFace
+}
+
 /**
  * How a blog post / event looks in the homepage hero carousel: the real 3-face
  * hero with the previewed doc in its slot, desktop plus a frame per common phone size.
@@ -28,42 +45,24 @@ const FRAME = 8 // px border around each phone
  */
 export async function HeroPreview({ edited, draftGlobal, bare, mobileSrc }: Props) {
   const payload = await getPayloadClient()
-  const now = new Date().toISOString()
   const hero = await payload.findGlobal({ slug: 'heroSettings', depth: 2, draft: draftGlobal })
 
+  // A cancelled event leaves the carousel (S5.34): the preview shows who takes its place.
+  const cancelled = edited.collection === 'events' && edited.doc?.cancelled === true
   let blogFace: Face
   let eventFace: Face
   let initialFace: number
 
   if (edited.collection === 'blog') {
     blogFace = edited.doc ? blogToFace(edited.doc) : fallbackBlogFace
-    const ev = await findPublic({
-      collection: 'events',
-      where: { date: { greater_than_equal: now } },
-      sort: 'date',
-      limit: 1,
-      depth: 2,
-    })
-    eventFace = ev.docs[0] ? eventToFace(ev.docs[0]) : fallbackEventFace
+    eventFace = await nextEventFace()
     initialFace = 1
   } else if (edited.collection === 'hero') {
-    const [bl, ev] = await Promise.all([
-      findPublic({ collection: 'blog', sort: '-publishedAt', limit: 1, depth: 2 }),
-      findPublic({
-        collection: 'events',
-        where: { date: { greater_than_equal: now } },
-        sort: 'date',
-        limit: 1,
-        depth: 2,
-      }),
-    ])
-    blogFace = bl.docs[0] ? blogToFace(bl.docs[0]) : fallbackBlogFace
-    eventFace = ev.docs[0] ? eventToFace(ev.docs[0]) : fallbackEventFace
+    ;[blogFace, eventFace] = await Promise.all([latestPostFace(), nextEventFace()])
     initialFace = 0
   } else {
-    eventFace = edited.doc ? eventToFace(edited.doc) : fallbackEventFace
-    const bl = await findPublic({ collection: 'blog', sort: '-publishedAt', limit: 1, depth: 2 })
-    blogFace = bl.docs[0] ? blogToFace(bl.docs[0]) : fallbackBlogFace
+    eventFace = cancelled ? await nextEventFace() : edited.doc ? eventToFace(edited.doc) : fallbackEventFace
+    blogFace = await latestPostFace()
     initialFace = 2
   }
 
@@ -81,6 +80,11 @@ export async function HeroPreview({ edited, draftGlobal, bare, mobileSrc }: Prop
 
   return (
     <main className="mx-auto max-w-shell px-4 pb-16 pt-6 md:px-8">
+      {cancelled ? (
+        <p className="m-0 mb-4 text-[15px]">
+          Abgesagte Events stehen nicht im Karussell. Hier siehst du, was stattdessen erscheint.
+        </p>
+      ) : null}
       <div className="mb-2 font-mono text-[14px] tracking-[.08em] text-muted">DESKTOP</div>
       <HeroComponent faces={faces} initialFace={initialFace} autoPlay={false} />
 

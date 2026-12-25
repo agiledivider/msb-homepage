@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import Link from 'next/link'
 import { Fragment } from 'react'
 import { ToolIcon } from '@/blocks/Workshops/ToolIcon'
+import { CancelledBadge, EventTitle } from '@/components/events/Cancelled'
 import { Media } from '@/components/Media'
 import { BERLIN_TZ } from '@/lib/eventTime'
 import type { SearchHit, SearchKind } from '@/lib/search'
@@ -149,13 +150,18 @@ export function SearchHitRow({
     >
       <Glyph hit={hit} size={size} />
       <div className="min-w-0 flex-1">
-        <p className="m-0 font-sans text-[14px] text-muted">{hitMeta(hit)}</p>
+        <p className="m-0 font-sans text-[14px] text-muted">
+          {hit.cancelled ? <CancelledBadge className="mr-2" /> : null}
+          {hitMeta(hit)}
+        </p>
         <p
           className={`m-0 font-sans font-bold leading-snug group-hover:text-brand-text ${
             size === 'full' ? 'text-[18px] md:text-[19px]' : 'text-[16px]'
           }`}
         >
-          <Marked segments={hit.title} />
+          <EventTitle cancelled={hit.cancelled}>
+            <Marked segments={hit.title} />
+          </EventTitle>
         </p>
         {hit.snippet.length ? (
           <p

@@ -107,6 +107,12 @@ export const editorial = (origin: string): GuideChapter => ({
       ],
     },
     {
+      title: 'Ein Termin fällt aus',
+      parts: [
+        'Setz beim Event `cancelled` auf `true` und trag, wenn bekannt, den Grund (`cancelReason`) und den Ersatztermin (`replacement`) ein. Schreib die Absage nicht in Titel, Etikett oder Text und lösch das Event nicht. Der Ersatztermin ist ein eigenes Event: Gibt es ihn noch nicht, leg ihn zuerst an.',
+      ],
+    },
+    {
       title: 'Termine aus Flyer, alter Website oder Partnerseite',
       parts: [
         {

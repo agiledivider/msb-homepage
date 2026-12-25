@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Media } from '@/components/Media'
 import { CARD_TITLE, eventTagClasses } from '@/components/ui'
+import { CancelledBadge, EventTitle, ReplacementLink } from './Cancelled'
 import { MembersOnlyBadge } from './MembersOnlyBadge'
 
 /** Members-only row (S5.15, design B): a Mitglieder-Gelb bar in the left margin. */
@@ -46,8 +47,9 @@ export function ListView({ events, showYear = false }: { events: EventVM[]; show
           />
 
           <div className="min-w-0 max-md:col-start-2 max-md:row-span-2 max-md:row-start-1">
-            {e.category || e.membersOnly ? (
+            {e.category || e.membersOnly || e.cancelled ? (
               <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                {e.cancelled ? <CancelledBadge /> : null}
                 {e.membersOnly ? <MembersOnlyBadge /> : null}
                 {e.category ? (
                   <span
@@ -60,7 +62,7 @@ export function ListView({ events, showYear = false }: { events: EventVM[]; show
             ) : null}
             <h3 className="m-0 mb-1 font-sans text-[18px] font-bold md:text-[19px]">
               <Link href={e.href} className={`text-inherit no-underline after:absolute after:inset-0 ${CARD_TITLE}`}>
-                {e.title}
+                <EventTitle cancelled={e.cancelled}>{e.title}</EventTitle>
               </Link>
             </h3>
             {e.subtitle ? (
@@ -84,6 +86,8 @@ export function ListView({ events, showYear = false }: { events: EventVM[]; show
                 </>
               ) : null}
             </p>
+            {/* Above the row's own link, which covers everything else. */}
+            {e.replacement ? <ReplacementLink replacement={e.replacement} className="relative z-[1]" /> : null}
           </div>
 
           <span className="hidden font-mono text-[14px] text-muted md:block md:justify-self-end md:text-right">

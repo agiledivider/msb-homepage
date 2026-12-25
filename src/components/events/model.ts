@@ -1,4 +1,5 @@
 import type { MediaResource } from '@/components/Media'
+import type { Replacement, Replacements } from '@/lib/cancellation'
 import { BERLIN_TZ, eventTimeText } from '@/lib/eventTime'
 import { labelBesideMarker } from '@/lib/membersOnly'
 import type { Event, Media } from '@/payload-types'
@@ -24,6 +25,9 @@ export type EventVM = {
   tagColor?: string | null
   /** S5.15: shown with the members-only marker everywhere. */
   membersOnly: boolean
+  /** S5.34: badge and struck-through title everywhere. */
+  cancelled?: boolean
+  replacement?: Replacement
   description?: string | null
   image?: MediaResource
 }
@@ -44,7 +48,7 @@ const asMedia = (v: number | Media | null | undefined): MediaResource =>
 const de = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('de-DE', { timeZone: BERLIN_TZ, ...opts })
 const strip = (s: string) => s.replace(/\.$/, '')
 
-export function toEventVM(e: Event): EventVM {
+export function toEventVM(e: Event, replacements?: Replacements): EventVM {
   const date = new Date(e.date)
   return {
     id: e.id,
@@ -57,14 +61,16 @@ export function toEventVM(e: Event): EventVM {
     category: e.membersOnly ? labelBesideMarker(e.category) : e.category,
     tagColor: e.tagColor,
     membersOnly: e.membersOnly === true,
+    cancelled: e.cancelled === true,
+    replacement: replacements?.get(e.id),
     description: e.description,
     image: asMedia(e.image),
   }
 }
 
 /** `toEventVM` with the date flattened to ISO — safe to JSON-serialize. */
-export const toEventDTO = (e: Event): EventDTO => {
-  const { date, ...rest } = toEventVM(e)
+export const toEventDTO = (e: Event, replacements?: Replacements): EventDTO => {
+  const { date, ...rest } = toEventVM(e, replacements)
   return { ...rest, date: date.toISOString() }
 }
 

@@ -4,6 +4,7 @@ import { isToolIcon } from '@/blocks/Workshops/icons'
 import { ToolIcon } from '@/blocks/Workshops/ToolIcon'
 import type { MachineAccess } from '@/collections/Workshops'
 import { DateList } from '@/components/events/DateList'
+import type { Replacements } from '@/lib/cancellation'
 import { asMedia, eventsToList } from '@/lib/mappers'
 import type { Blog, Event, Workshop } from '@/payload-types'
 import { Media } from './Media'
@@ -71,19 +72,22 @@ export function WorkshopPage({
   others,
   events,
   posts,
+  replacements,
 }: {
   workshop: Workshop
   others: Workshop[]
   events: Event[]
   posts: Blog[]
+  /** For the cancelled ones among `events`. */
+  replacements?: Replacements
 }) {
   const icon = isToolIcon(w.icon) ? w.icon : null
   const cover = asMedia(w.cover)
   const makes = w.makes ?? []
   const machines = w.machines ?? []
   const safety = w.safety ?? []
-  const upcoming = eventsToList(events) ?? []
-  const next = upcoming[0]
+  const upcoming = eventsToList(events, replacements)
+  const next = upcoming.find((e) => !e.cancelled)
   const contact = w.contact
   const contactPhoto = asMedia(contact?.photo)
   const chip = briefingChip(machines)

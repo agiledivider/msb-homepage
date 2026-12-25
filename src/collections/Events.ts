@@ -8,6 +8,7 @@ import { slugField } from '../fields/slug'
 import { TITLE_MAX, titleField } from '../fields/title'
 import { validateSignupUrl } from '../lib/eventSignup'
 import { generatePreviewPath } from '../lib/preview'
+import { cancellationFields } from './cancellation'
 import { ownChangesField, seriesNoteField, skipDeletedDate, trackOwnChanges } from './seriesSchedule'
 
 /** Events. The next upcoming event drives hero face 2; the collection also
@@ -19,7 +20,7 @@ export const Events: CollectionConfig = {
   admin: {
     group: 'Inhalte',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'date', 'category', '_status'],
+    defaultColumns: ['title', 'date', 'category', 'cancelled', '_status'],
     livePreview: { url: ({ data }) => generatePreviewPath({ path: `/events/${data?.slug}` }) },
     preview: (data) => generatePreviewPath({ path: `/events/${data?.slug}` }),
     components: { edit: { beforeDocumentControls: ['/components/HeroPreviewButton#HeroPreviewButton'] } },
@@ -77,6 +78,7 @@ export const Events: CollectionConfig = {
         { name: 'location', type: 'text', label: 'Ort', admin: { width: '50%' }, defaultValue: 'Kennedyallee 18' },
       ],
     },
+    ...cancellationFields,
     {
       type: 'row',
       fields: [

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { WorkshopPage } from '@/components/WorkshopPage'
-import { startOfTodayBerlin } from '@/lib/eventTime'
+import { loadReplacements, upcomingDates } from '@/lib/cancelledEvents'
 import { socialImageUrl } from '@/lib/mappers'
 import { findBySlug, findForRequest } from '@/lib/publicData'
 
@@ -30,21 +30,16 @@ export default async function WorkshopRoute({ params }: { params: Promise<{ slug
   const mine = { workshops: { contains: workshop.id } }
   const [all, events, posts] = await Promise.all([
     findForRequest({ collection: 'workshops', sort: 'order', limit: 50, depth: 0 }),
-    findForRequest({
-      collection: 'events',
-      where: { and: [mine, { date: { greater_than_equal: startOfTodayBerlin().toISOString() } }] },
-      sort: 'date',
-      limit: 3,
-      depth: 0,
-    }),
+    upcomingDates(mine, 3),
     findForRequest({ collection: 'blog', where: mine, sort: '-publishedAt', limit: 3, depth: 1 }),
   ])
   return (
     <WorkshopPage
       workshop={workshop}
       others={all.docs.filter((w) => w.id !== workshop.id)}
-      events={events.docs}
+      events={events}
       posts={posts.docs}
+      replacements={await loadReplacements(events)}
     />
   )
 }

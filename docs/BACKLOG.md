@@ -789,11 +789,16 @@ A blog post is a dead end: none of the 77 posts links anywhere else on the site,
 
 **AC:** every post links back to the blog and to the workshops it is assigned to, and offers a few related posts; titles and descriptions in search results and link previews are not cut mid-word (a too-long text is shortened sensibly); a photo credit never becomes the description; Google's rich results test recognises a post as an article with date and author; the page looks unchanged apart from the new links.
 
-### ⏳ S5.34 — Editors cancel an event with one switch (S)
+### ✅ S5.34 — Editors cancel an event with one switch (S) — 2026-12-26
+**Status:** ✅ done 2026-12-26 (Falk).
 **Source:** Falk 2026-12-13 (cancelling "Kurbeln gegen die Kälte" on 16 December).
 To cancel an event today, an editor rewrites the subtitle, label, short description and first paragraph by hand, and the page keeps offering the sign-up form of a ticket shop that is already closed. Visitors who only glance at the start page, a list or the calendar can miss that the date is off. An editor should mark an event as cancelled, optionally with a short reason and a replacement date, and the site shows it the same way everywhere.
 
 **AC:** an editor marks an event as cancelled (with optional reason and optional link to a replacement event) and submits it through the usual review; once live, the event page, lists, start page and calendar feed clearly show "Abgesagt", with the replacement date linked where there is one; a cancelled event offers no sign-up or tickets; it no longer appears as the next event in the start-page carousel; the original text stays unchanged so that undoing the cancellation is the same switch; events that are not cancelled look as before.
+
+**Decided (Falk 2026-12-26):** badge "Abgesagt" plus the title struck through; the start page shows a cancelled date of a series together with the next one that takes place, so the series takes two of the five places for a while.
+
+**Implementation notes:** event fields `cancelled`, `cancelReason` and `replacement` (`src/collections/cancellation.ts`, migration `20261225_233135_event_cancelled`), through the usual review; a copy of a cancelled event starts out uncancelled. Badge, struck title and notice are shared (`src/components/events/Cancelled.tsx`) by the event page, lists, tiles, calendar, start page, series and Werkstatt pages, archive and search. A replacement is linked only while it is live and takes place itself (`src/lib/cancelledEvents.ts`). The calendar feed has STATUS:CANCELLED, "Abgesagt:" in the title, and SEQUENCE/LAST-MODIFIED on every event so that subscribers get a change or an undo. The hero skips cancelled events, and the hero preview says so. Of several cancelled dates in a row the start page shows the first. Also fixed: the calendar no longer scrolls the page sideways at 375 px. Known: a ticket link typed into the text stays; the help video for events doesn't show the switch yet.
 
 ### ⏳ S5.35 — Visitors and members pay a donation or the membership fee with Wero (S)
 **Source:** IDEAS.md, Falk 2026-12-01.
