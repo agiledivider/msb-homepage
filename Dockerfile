@@ -59,9 +59,9 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 # Assets come straight from the build context, not via the builder: their cache
 # key is then their own content, so a fresh CI checkout still hits the cache.
 COPY --from=prod-deps --chown=nextjs:nodejs /app/node_modules ./node_modules
-# uploads/ holds the seed's source images (hero photos, legacy article images,
-# Satzung PDF). The first-boot prod seed reads them from here and writes the
-# resulting media onto the `media` volume. Not served directly.
+# uploads/ holds the seed's source images (hero photos, Satzung PDF). The
+# first-boot prod seed reads them from here and writes the resulting media onto
+# the `media` volume. Not served directly.
 COPY --chown=nextjs:nodejs uploads ./uploads
 # The tutorial videos (~27 MB, S5.44) have their own layer: they rarely change,
 # and a new logo or icon shouldn't ship them again.

@@ -3,7 +3,6 @@ import type { Payload } from 'payload'
 import { getPayload } from 'payload'
 import { generateSeriesDates, recordOwnChanges } from '../lib/seriesDates'
 import { seedSiteContent } from './content'
-import { upsertLegacyArticles } from './legacy'
 import { fillLegacyAuthors } from './legacyAuthors'
 import { upsertLegalPages } from './legal'
 import { seedInitialSeries } from './series'
@@ -19,9 +18,10 @@ import { upsertWorkshops } from './workshops'
  *    exist yet, creates a ready-to-use admin (Administrator role) so a fresh
  *    deploy isn't locked out.
  *  - on a *fresh* DB only (no pages/blog/events yet), seeds the real launch
- *    content: hand-authored globals + pages, legal pages, and the migrated
- *    "Aktuelles" blog posts + events. Skipped once any content exists, so it
- *    never clobbers edits made through /admin.
+ *    content: hand-authored globals + pages and the legal pages. Skipped once
+ *    any content exists, so it never clobbers edits made through /admin. The old
+ *    Joomla articles are not part of it: they are on the live site already, and a
+ *    new server gets them from a backup. `pnpm seed` still imports them locally.
  */
 
 /** True only on a genuinely empty DB — nothing to clobber. */
@@ -105,7 +105,6 @@ const run = async () => {
     payload.logger.info('fresh DB → seeding launch content')
     await seedSiteContent(payload) // globals (menu/footer/hero), pages
     await upsertLegalPages() // Impressum / Datenschutz / Haftung
-    await upsertLegacyArticles() // migrated "Aktuelles" → real blog posts + events (301 redirects)
     payload.logger.info('✓ launch content seeded')
   } else {
     payload.logger.info('content already present → skipping content seed')

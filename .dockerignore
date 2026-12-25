@@ -23,6 +23,8 @@
 src/payload-types.ts
 # runtime uploads (prod uses a volume)
 public/media
+# old Joomla pictures: only the local `pnpm seed` needs them (Git LFS, 38 MB)
+uploads/legacy
 # local cruft inside the allowed folders
 **/.DS_Store
 **/*.md
