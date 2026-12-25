@@ -1,5 +1,13 @@
 import { draftMode, headers } from 'next/headers'
-import type { DataFromCollectionSlug, PaginatedDocs, Sort, Where } from 'payload'
+import type {
+  DataFromCollectionSlug,
+  PaginatedDocs,
+  SelectType,
+  Sort,
+  TransformCollectionWithSelect,
+  TypedCollectionSelect,
+  Where,
+} from 'payload'
 import { isCmsUser } from '@/access/admin'
 import { getPayloadClient } from '@/lib/getPayload'
 import { isShareToken } from '@/lib/previewShare'
@@ -48,9 +56,13 @@ export const PUBLIC_WHERE: Where = {
   and: [{ _status: { equals: 'published' } }, { reviewStatus: { equals: 'approved' } }],
 }
 
-export async function findPublic<S extends PublicCollection>({ where, ...args }: PublicFindArgs<S>): Promise<Docs<S>> {
+/** With `select`, only those fields (and the id) are loaded. */
+export async function findPublic<S extends PublicCollection, F extends SelectType & TypedCollectionSelect[S]>({
+  where,
+  ...args
+}: PublicFindArgs<S> & { select?: F }): Promise<PaginatedDocs<TransformCollectionWithSelect<S, F>>> {
   const payload = await getPayloadClient()
-  return payload.find({
+  return payload.find<S, F>({
     ...args,
     where: where ? { and: [PUBLIC_WHERE, where] } : PUBLIC_WHERE,
     draft: false,

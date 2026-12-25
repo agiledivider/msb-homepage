@@ -3,7 +3,6 @@ import { EventFeedSidebar } from '@/blocks/EventFeed/Sidebar'
 import { type Face, HeroComponent } from '@/blocks/Hero/Component'
 import { WorkshopsComponent } from '@/blocks/Workshops/Component'
 import { PhotoLine } from '@/components/blog/PhotoLine'
-import { toEventDTO } from '@/components/events/model'
 import { UpcomingList } from '@/components/events/UpcomingList'
 import { SectionHeading } from '@/components/ui'
 import { startOfTodayBerlin } from '@/lib/eventTime'
@@ -13,7 +12,8 @@ import { latestPosts } from '@/lib/latestPosts'
 import { isLightSeason } from '@/lib/lightSeason'
 import { blogToFace, eventToFace, fallbackBlogFace, fallbackEventFace, heroToFace } from '@/lib/mappers'
 import { loadOpeningHours, pickHourRows } from '@/lib/openingHours'
-import { findPublic, isDraftRequest } from '@/lib/publicData'
+import { isDraftRequest } from '@/lib/publicData'
+import { startPageEvents } from '@/lib/startPageEvents'
 
 export const dynamic = 'force-dynamic' // always reflect the latest content
 
@@ -40,18 +40,10 @@ export default async function StartPage() {
   // Day-only events stay "upcoming" for their whole Berlin day (see eventTime).
   const since = startOfTodayBerlin().toISOString()
 
-  const [hero, heroItems, feedRes, hours, posts] = await Promise.all([
+  const [hero, heroItems, events, hours, posts] = await Promise.all([
     payload.findGlobal({ slug: 'heroSettings', depth: 2, draft }),
     heroContent(since),
-    // Deeper than the 5 displayed: the feed re-filters against the real clock in
-    // the browser, so a published bundle needs spare events to fall back on.
-    findPublic({
-      collection: 'events',
-      where: { date: { greater_than_equal: since } },
-      sort: 'date',
-      limit: 25,
-      depth: 2,
-    }),
+    startPageEvents(since),
     openingHoursRows(),
     latestPosts(),
   ])
@@ -62,8 +54,6 @@ export default async function StartPage() {
     heroItems.post ? blogToFace(heroItems.post) : fallbackBlogFace,
     heroItems.event ? eventToFace(heroItems.event) : fallbackEventFace,
   ]
-
-  const feedEvents = feedRes.docs.map(toEventDTO)
 
   return (
     <main className="mx-auto max-w-shell px-4 pb-[72px] md:px-8">
@@ -77,7 +67,7 @@ export default async function StartPage() {
             link={{ label: 'alle Events →', url: '/events' }}
             className="mb-4"
           />
-          <UpcomingList events={feedEvents} nowIso={new Date().toISOString()} limit={5} />
+          <UpcomingList events={events} nowIso={new Date().toISOString()} limit={5} />
         </div>
 
         <EventFeedSidebar

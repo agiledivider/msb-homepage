@@ -744,11 +744,16 @@ Some evenings of a series have something special (a topic, a guest, another room
 **Decided (Falk 2026-12-19):** the note shows as a box "An diesem Termin" above the text; a date without its own text shows the series text; series changes reach upcoming dates only; the CMS shows a date's own changes as one sidebar line.
 
 **Implementation notes:** event fields `seriesNote` and `seriesOverrides` (select hasMany, read-only, "Weicht von der Reihe ab"). The inherited details and their comparison are pure in `src/lib/seriesInherit.ts`. A person's save of a date records what differs from the live series (`trackOwnChanges`, beforeChange; writes by the series carry the `SERIES_SYNC` context and don't count). Saving a live series first brings its upcoming dates in line (`syncSeriesDates`), skipping dates with a pending draft, then creates missing ones. The prod seed records the differences of dates linked before S5.39 (`recordOwnChanges`, idempotent). The event page falls back to the series body. Migration `20261219_192410_series_date_details`. Tests: `tests/unit/series-inherit.test.ts`, `tests/integration/series-dates.test.ts`, `tests/unit/series-page.test.tsx`.
-### ⏳ S5.40 — The start page shows only the next date of each series (S)
+### ✅ S5.40 — The start page shows only the next date of each series (S) — 2026-12-25
+**Status:** ✅ done 2026-12-25 (Falk).
 **Source:** Falk 2026-12-19. **Needs:** S5.32
 A weekly series like the Offene Tür would fill the start page's carousel and event list with the same event, and one-off events would drop out of sight.
 
 **AC:** the start-page hero and event list show only the next date of each series, next to the one-off events; the calendar and the events page still show every date; a series date with its own note (S5.39) is still only shown once per series; one-off events look as today.
+
+**Decided (Falk 2026-12-25):** the list keeps five places; if series dates would fill them all, the last one goes to the next one-off event.
+
+**Implementation notes:** `src/lib/nextPerSeries.ts` (pure, clock passed in) picks the next date per series and the list's five events; it runs in the browser too, so an old static bundle or an open tab moves on by itself (checked every minute). `src/lib/startPageEvents.ts` loads the next 25 one-off events and 12 dates per series, counted separately; the page gets a running number instead of the series' id. The hero already showed a single event and is unchanged, as are the events page and the calendar. Known: if only a series' next date is kept out of the hero, the hero can show a later one of that series.
 
 ### ⏳ S5.41 — A series with ticket sign-up creates its pretix dates too (M)
 **Source:** Falk 2026-12-19 (CNC inductions are copied in pretix by hand today). **Needs:** S5.38
