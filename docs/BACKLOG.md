@@ -747,11 +747,16 @@ The event list on the start page shows only the next few dates. Visitors who wan
 
 **AC:** right below the start page's event list there is a clearly visible link to all events; it leads to the events page; the list looks as today otherwise; usable at 375 px.
 
-### ⏳ S5.44 — New editors learn the CMS from a short video (M)
+### ✅ S5.44 — New editors learn the CMS from a short video (M) — 2026-12-25
+**Status:** ✅ done 2026-12-25 (Falk).
 **Source:** Falk, voice note 2026-12-25.
 New editors don't know what each field is for, which options they have when they add a post, or how to let their AI do the work through MCP. Today someone has to show them.
 
 **AC:** a German video with captions shows how to create a blog post, from the empty form to submitting it for review, and explains every field; it shows connecting an AI through MCP and creating a draft with it; editors find the video from within the CMS; no real keys or personal data are visible.
+
+**Decided (Falk 2026-12-25):** separate videos instead of one; Claude Desktop in detail, Claude Code briefly; the CMS speaks German before it is filmed; the videos ship with the app and are stored in Git LFS; also a video for events, the previews, and cut-outs of the website beside labels and badges.
+
+**Implementation notes:** `/admin/hilfe` ("Hilfe" in the sidebar, "Anleitung" on new blog, event and KI-Zugang forms) shows three videos with captions and chapters: blog post, event, working with an AI. Code in `src/plugins/help/`; how to record again: `docs/HILFE-VIDEOS.md`. The generated voice was checked by speech recognition. The CI step that fetches the videos from LFS first runs with the next push. Seen while filming, not changed: right after submitting, the CMS shows "Status: Veröffentlicht" next to "In Prüfung" until the page reloads; many page-block fields still have English labels.
 
 ---
 

@@ -1,3 +1,4 @@
 uploads/legacy/** filter=lfs diff=lfs merge=lfs -text
 # iCalendar is CRLF by spec (RFC 5545); keep fixtures byte-exact like real feeds
 *.ics -text
+public/hilfe/*.mp4 filter=lfs diff=lfs merge=lfs -text

@@ -122,7 +122,7 @@ const MEDIA_SOURCES = [
   { dir: path.join(ROOT, 'public', 'brand'), prefixes: ['/brand'] },
 ]
 /** Copied wholesale (small, and referenced by plain <img src>). */
-const PUBLIC_SKIP = new Set(['media', 'diday', 'brand'])
+const PUBLIC_SKIP = new Set(['media', 'diday', 'brand', 'hilfe'])
 
 const RASTER_RE = /\.(jpe?g|png|webp)$/i
 
@@ -432,7 +432,7 @@ async function copyBuildAssets() {
     console.log('  ✓ .next/static → dist/_next/static')
   }
 
-  // public/, minus the media trees handled by the reference-driven copy.
+  // public/, minus the media trees handled by the reference-driven copy and the CMS tutorials (S5.44).
   const publicDir = path.join(ROOT, 'public')
   for (const entry of await readdir(publicDir, { withFileTypes: true })) {
     if (PUBLIC_SKIP.has(entry.name)) continue

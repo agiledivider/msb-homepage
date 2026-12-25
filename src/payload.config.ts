@@ -29,6 +29,7 @@ import { autofilePlugin } from './plugins/autofile/plugin'
 import { backupsAdmin } from './plugins/backups'
 import { editorialWorkflow } from './plugins/editorial'
 import { isAdmin } from './plugins/editorial/access'
+import { editorHelp } from './plugins/help'
 import { claudeMcp } from './plugins/mcp'
 import { kanidmEnabled, kanidmOAuth } from './plugins/oidc'
 import { previewSharing } from './plugins/previewShare'
@@ -158,6 +159,8 @@ export default buildConfig({
     }),
     // Claude via MCP, with each editor's own rights; writes are drafts only.
     claudeMcp,
+    // Tutorial videos; links from the blog, event and KI-Zugang forms (S5.44).
+    editorHelp(),
     // Unset access rules mean "a real CMS user", not "any authenticated
     // principal" (an MCP key on REST). After every plugin that adds collections.
     requireCmsUserByDefault,

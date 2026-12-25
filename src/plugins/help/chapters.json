@@ -1,0 +1,92 @@
+{
+  "blogbeitrag": [
+    {
+      "title": "Überblick",
+      "startS": 0
+    },
+    {
+      "title": "Titel und Texte",
+      "startS": 20
+    },
+    {
+      "title": "Titelbild",
+      "startS": 51
+    },
+    {
+      "title": "Inhalt",
+      "startS": 79
+    },
+    {
+      "title": "Einstellungen",
+      "startS": 88
+    },
+    {
+      "title": "Speichern",
+      "startS": 112
+    },
+    {
+      "title": "Vorschau",
+      "startS": 121
+    },
+    {
+      "title": "Einreichen",
+      "startS": 150
+    }
+  ],
+  "ki-zugang": [
+    {
+      "title": "Überblick",
+      "startS": 0
+    },
+    {
+      "title": "Schlüssel anlegen",
+      "startS": 11
+    },
+    {
+      "title": "Claude Desktop verbinden",
+      "startS": 38
+    },
+    {
+      "title": "Claude Code verbinden",
+      "startS": 54
+    },
+    {
+      "title": "Entwurf schreiben lassen",
+      "startS": 58
+    },
+    {
+      "title": "Prüfen und einreichen",
+      "startS": 67
+    }
+  ],
+  "event": [
+    {
+      "title": "Überblick",
+      "startS": 0
+    },
+    {
+      "title": "Titel und Termin",
+      "startS": 13
+    },
+    {
+      "title": "Etikett und Anmeldung",
+      "startS": 36
+    },
+    {
+      "title": "Bild und Texte",
+      "startS": 62
+    },
+    {
+      "title": "Einstellungen",
+      "startS": 80
+    },
+    {
+      "title": "Vorschau",
+      "startS": 97
+    },
+    {
+      "title": "Einreichen",
+      "startS": 113
+    }
+  ]
+}

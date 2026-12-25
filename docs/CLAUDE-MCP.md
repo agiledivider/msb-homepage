@@ -8,8 +8,9 @@ reviewer approves it in the CMS, as with any other draft.
 ## For editors
 
 1. In the CMS, open **Verwaltung → KI-Zugänge → Neu**, give the key a name
-   (e.g. "Claude Laptop"), tick **Enable API Key** and copy the key. Create,
-   update and find are allowed by default; untick what you don't want Claude to do.
+   (e.g. "Claude Laptop"), click **Neuen API-Schlüssel generieren**, copy the key and save.
+   Reading, creating and changing are allowed by default; untick what you don't want
+   Claude to do. The same steps as a video: **Hilfe** in the CMS sidebar.
 2. Connect Claude to `https://<CMS address>/api/mcp` with the header
    `Authorization: Bearer <key>`:
    - **Claude Code:**

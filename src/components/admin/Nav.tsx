@@ -70,6 +70,8 @@ export function Nav(props: NavProps) {
     ...(isAdmin(user)
       ? [{ label: 'Backups', entries: [{ id: 'nav-backups', href: `${admin}/backups`, label: 'Backups' }] }]
       : []),
+    // S5.44: tutorial videos
+    { label: 'Hilfe', entries: [{ id: 'nav-hilfe', href: `${admin}/hilfe`, label: 'Hilfe' }] },
   ]
 
   // S9.6: the same link as Payload's own logout button in the open sidebar.

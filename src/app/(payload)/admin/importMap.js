@@ -24,6 +24,7 @@ import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f
 import { InlineToolbarFeatureClient as InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { HelpLink as HelpLink_aa6be1b264f71f31433385387bd1958e } from '../../../plugins/help/components/HelpLink'
 import { ReviewPanel as ReviewPanel_812323546135d17338b9452fd3f00174 } from '../../../plugins/editorial/components/ReviewPanel'
 import { HeroPreviewButton as HeroPreviewButton_03026fad8d70bf6dd501024a562f1d95 } from '../../../components/HeroPreviewButton'
 import { SharePanel as SharePanel_359f99cb419abd06b46f94296e6d8a42 } from '../../../plugins/previewShare/components/SharePanel'
@@ -36,11 +37,13 @@ import { KanidmLoginButton as KanidmLoginButton_03bcb8f67202ba1581e10df9d6806a27
 import { DevLogin as DevLogin_c5a4fbfcec91834b45506686890fddc0 } from '../../../components/auth/DevLogin'
 import { StatsNavLink as StatsNavLink_de33cb6e3be258cc59835bffe04f947a } from '../../../plugins/stats/components/StatsNavLink'
 import { BackupsNavLink as BackupsNavLink_9fb487cc8e1eb156f1048abdeed6649c } from '../../../plugins/backups/components/BackupsNavLink'
+import { HelpNavLink as HelpNavLink_75705163cfda9ba1cfb67cec957516ab } from '../../../plugins/help/components/HelpNavLink'
 import { ReviewDashboard as ReviewDashboard_eaaae8e46032f1445a954959095ac5e4 } from '../../../plugins/editorial/components/ReviewDashboard'
 import { PublishSite as PublishSite_a4c7146036cdb0d0c6483019f622d27e } from '../../../plugins/publish/components/PublishSite'
 import { NavBrand as NavBrand_d7dd6c791c113ce8ff240c7282294e70 } from '../../../components/admin/NavBrand'
 import { BackupsView as BackupsView_51b8e52c7315dd6a437f9e6a7eff7074 } from '../../../plugins/backups/components/BackupsView'
 import { StatsView as StatsView_c9a79a1bffe2972b8963b0327ae5b3e7 } from '../../../plugins/stats/components/StatsView'
+import { HelpView as HelpView_d420d6d6cd56e0a5b61210b6ca5eec2a } from '../../../plugins/help/components/HelpView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -71,6 +74,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#InlineToolbarFeatureClient": InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "/plugins/help/components/HelpLink#HelpLink": HelpLink_aa6be1b264f71f31433385387bd1958e,
   "/plugins/editorial/components/ReviewPanel#ReviewPanel": ReviewPanel_812323546135d17338b9452fd3f00174,
   "/components/HeroPreviewButton#HeroPreviewButton": HeroPreviewButton_03026fad8d70bf6dd501024a562f1d95,
   "/plugins/previewShare/components/SharePanel#SharePanel": SharePanel_359f99cb419abd06b46f94296e6d8a42,
@@ -83,10 +87,12 @@ export const importMap = {
   "/components/auth/DevLogin#DevLogin": DevLogin_c5a4fbfcec91834b45506686890fddc0,
   "/plugins/stats/components/StatsNavLink#StatsNavLink": StatsNavLink_de33cb6e3be258cc59835bffe04f947a,
   "/plugins/backups/components/BackupsNavLink#BackupsNavLink": BackupsNavLink_9fb487cc8e1eb156f1048abdeed6649c,
+  "/plugins/help/components/HelpNavLink#HelpNavLink": HelpNavLink_75705163cfda9ba1cfb67cec957516ab,
   "/plugins/editorial/components/ReviewDashboard#ReviewDashboard": ReviewDashboard_eaaae8e46032f1445a954959095ac5e4,
   "/plugins/publish/components/PublishSite#PublishSite": PublishSite_a4c7146036cdb0d0c6483019f622d27e,
   "/components/admin/NavBrand#NavBrand": NavBrand_d7dd6c791c113ce8ff240c7282294e70,
   "/plugins/backups/components/BackupsView#BackupsView": BackupsView_51b8e52c7315dd6a437f9e6a7eff7074,
   "/plugins/stats/components/StatsView#StatsView": StatsView_c9a79a1bffe2972b8963b0327ae5b3e7,
+  "/plugins/help/components/HelpView#HelpView": HelpView_d420d6d6cd56e0a5b61210b6ca5eec2a,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
