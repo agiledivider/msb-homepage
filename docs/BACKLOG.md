@@ -578,10 +578,16 @@ Editors can let their own AI (Claude Desktop, claude.ai or others) work in the C
 
 **Extended:** Falk, voice note 2026-12-25 (skill, kept up to date with new features).
 
+**Extended (Falk 2026-12-25):** members get the skills together with the CMS connection, with nothing extra to install or update. **AC:** a member who has connected their AI to the CMS can use the CMS skills (writing guide, picture upload) without a separate install; a changed skill reaches them by itself; the help page and the video describe the shorter setup.
+
+**Known so far (checked 2026-12-25):** Claude can load skills from an MCP server (extension `io.modelcontextprotocol/skills`; Claude Code from 2.1.331, chats through connectors on paid plans). Our server needs MCP protocol 2026-07-28 for that, and Payload's MCP plugin still builds on the older SDK. Not clear from the docs: whether Claude Code runs a script delivered this way, so test the picture upload first. Until then `msb-cms-bilder` is copied from the help page (S5.44). Fallback: a Claude Code plugin that bundles connection and skill.
+
 ### ⏳ S5.21 — Members hand their AI a photo of any size (S)
 An AI working in the CMS can only add images from a public web address or as text-encoded file content inside the conversation. A phone photo is too large for the second way, and members don't have a public address for their own photos. Today only a developer with the code on their machine can upload such a photo. A member should be able to give their AI a photo of any normal size, and the AI then uses it for a post, event or workshop page.
 
 **AC:** a member asks their AI to use a phone photo (several MB) for an event; the AI gives them a simple way to hand over the photo, the photo ends up in the media library at web size with alt text, and the AI sets it on the event; nobody without a valid key can upload this way; works from a phone.
+
+**On hold (Falk 2026-12-25):** check again later. MCP is getting its own file uploads (extension `io.modelcontextprotocol/files`), but on 2026-12-25 it is an experimental draft and Claude offers it only for connectors in Anthropic's directory, not for servers members add themselves. Until then Claude Code users upload with the skill `msb-cms-bilder`, everyone else puts the photo into the media library and gives their AI the file name; the help page explains both.
 
 ### ⏳ S5.22 — Editors schedule content to go live at a set time (M)
 **Source:** Falk 2026-11-26.
@@ -961,6 +967,13 @@ Deleting a medium that a page, post or event still shows leaves a broken image o
 Reviewers only see that something is waiting for them when they open the CMS, and editors only learn there whether their draft was approved or rejected. Content is left waiting because nobody knows it is their turn. People should be told when there is something new for them to look at.
 
 **AC:** a reviewer is notified when content is submitted for review; an editor is notified when their submission is approved or rejected, with the reason for a rejection; notifications can arrive by email, Telegram and ntfy; each one names the content and links to it; nobody is notified about their own action; several submissions in a short time don't cause a flood; each person can turn notifications off.
+
+### ⏳ S9.11 — A shared CMS link shows a proper preview in chats (S)
+**Source:** Falk 2026-12-25 (Discord).
+
+When someone shares a link into the CMS in a chat, for example to the help page, the preview reads "Payload App", describes Payload in English and shows a broken image. Members can't tell that the link belongs to the MakerSpace or what it opens.
+
+**AC:** a CMS link shared in Discord shows the MakerSpace's name, a short German description and a MakerSpace image that loads; the help page's preview says that it is the help for the CMS; a link to a draft, a media file or any other CMS content never reveals its title or text in the preview; CMS pages still stay out of search engines.
 
 ---
 
