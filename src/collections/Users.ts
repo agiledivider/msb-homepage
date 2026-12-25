@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { adminOnly, adminOrSelf, adminOrSelfField, hideForNonAdmins, loggedIn } from '../access/admin'
+import { adminOnly, adminOnlyField, adminOrSelf, adminOrSelfField, hideForNonAdmins, loggedIn } from '../access/admin'
 import { passwordLoginEnabled } from '../lib/passwordLogin'
 import { authCookies, TOKEN_EXPIRATION_SECONDS } from '../lib/requestSecurity'
 
@@ -28,15 +28,17 @@ export const Users: CollectionConfig = {
     // the Kanidm subject stay admin-or-self via field access below.
     read: loggedIn,
     create: adminOnly,
-    update: adminOrSelf, // self may edit own name/email/password (role fields stay admin-locked)
+    update: adminOrSelf, // self may edit own name/password (email and role fields stay admin-locked)
     delete: adminOnly,
   },
   labels: { singular: 'Benutzer', plural: 'Benutzer' },
   admin: { group: 'Verwaltung', useAsTitle: 'name', defaultColumns: ['name', 'email'], hidden: hideForNonAdmins },
   fields: [
     { name: 'name', type: 'text' },
-    // Merged over Payload's built-in auth `email` field; only adds read access.
-    { name: 'email', type: 'email', access: { read: adminOrSelfField } },
+    // Merged over Payload's built-in auth `email` field; only adds access.
+    // Kanidm sign-in finds the account by email, so changing one's own could
+    // open someone else's account (S2.12).
+    { name: 'email', type: 'email', access: { read: adminOrSelfField, update: adminOnlyField } },
     // OIDC subject identifier (Kanidm). Defined here rather than left to the
     // payload-oauth2 plugin so the column exists whether or not SSO is enabled —
     // otherwise a seed run with KANIDM_* unset (OIDC off) drops it via `push` and

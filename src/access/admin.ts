@@ -8,6 +8,9 @@ import { isAdmin } from '@/plugins/editorial/access'
  */
 export const adminOnly: Access = ({ req }) => isAdmin(req.user)
 
+/** Field-level: only admins may write it. */
+export const adminOnlyField: FieldAccess = ({ req }) => isAdmin(req.user)
+
 /** Admins see all; everyone else only their own user (needed for auth / `me`). */
 export const adminOrSelf: Access = ({ req: { user } }) =>
   isAdmin(user) ? true : user ? { id: { equals: user.id } } : false
@@ -28,5 +31,6 @@ export const loggedIn: Access = ({ req: { user } }) => isCmsUser(user)
 
 /** Field-level read: admins, and the user reading their own account. Keeps
  *  email and IdP subject private now that logged-in users can read names. */
-export const adminOrSelfField: FieldAccess = ({ req: { user }, doc }) =>
-  isAdmin(user) || (Boolean(user) && doc?.id === user?.id)
+export const adminOrSelfField: FieldAccess = ({ req: { user }, id, doc }) =>
+  // the admin's forms pass only `id`, reads only `doc`
+  isAdmin(user) || (Boolean(user) && (id ?? doc?.id) === user?.id)

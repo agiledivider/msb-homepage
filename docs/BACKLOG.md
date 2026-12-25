@@ -244,11 +244,13 @@ Any CMS user can change the navigation, footer, top strip and hero settings, and
 
 **AC:** an editor's change to site settings or the hero waits for a reviewer before visitors see it; an editor cannot delete or replace an image that a live page uses; reviewers and admins work as today; tests cover the editor cases.
 
-### ⏳ S2.12 — Removing someone from the CMS ends their access right away (S)
+### ✅ S2.12 — Removing someone from the CMS ends their access right away (S) — 2026-12-25
 **Source:** security audit 2026-12-07.
 Someone deleted in the CMS, or whose email address changed, keeps working with their current login for hours, and their next request even re-creates an account for them. Users can also change their own email address, which Kanidm uses to match accounts, so an editor could take over the account of an admin who has never logged in. The "end their sessions" step in the deploy guide does nothing today.
 
 **AC:** a user deleted in the CMS is locked out on their next request and no account is re-created for them; users cannot change their own email address (admins can); the deploy guide describes a removal step that actually works.
+
+**Implementation notes:** `src/plugins/oidc/sessionStrategy.ts` replaces payload-oauth2's check on every request: only an existing account counts, and its number and email must both match (SQLite reuses the number of a deleted account). Only reproducible with `PASSWORD_LOGIN=off`, as on servers (`tests/integration/kanidm-removal.test.ts`). Email is admin-only to change; the own account page shows it again (it was empty). Removal steps: `DEPLOY.md` "Removing someone right away". Someone removed only in Kanidm keeps access until S2.15.
 
 ### ⏳ S2.13 — Reviewers approve exactly what they read (S)
 **Source:** security audit 2026-12-07.
@@ -261,6 +263,12 @@ An editor can create a draft that already shows as "approved" with a reviewer's 
 The image builds let every dependency run its install script, so the allowlist that protects local installs doesn't apply where it matters most. The publisher image downloads a tool without checking it. The dependency audit lists 1 critical and 7 high advisories in indirect dependencies, none of them exploitable in this setup.
 
 **AC:** image builds run only the install scripts on the project's allowlist; every downloaded tool is checked against a known checksum; the dependency audit shows no high or critical advisory, or each remaining one is noted as not applicable with a reason.
+### ⏳ S2.15 — Someone removed in Kanidm is out of the CMS by the next day (M)
+**Source:** Falk 2026-12-25.
+The CMS learns about a person's Kanidm groups only when they sign in. Someone taken out of the groups keeps their rights as long as they stay active in the CMS, and their AI keys, which never sign in, keep working without an end. Today an admin has to remember to delete the CMS account as well. The CMS should take over the groups from Kanidm by itself once a night.
+
+**AC:** the morning after someone was removed from all CMS groups in Kanidm, their login and their AI keys no longer work, without anyone touching the CMS; a changed group gives the matching role the same way; their account and content stay, and back in a group they can work again after signing in; if Kanidm can't be reached or reports no members at all, nobody loses access, the admins can see that the check failed, and it is tried again later; the emergency admin for password login is never locked out; the deploy guide says what has to be set up in Kanidm.
+
 ---
 
 ## E3 — Der Verein page

@@ -66,3 +66,39 @@ describe('user visibility', () => {
     await expect(payload.find({ collection: 'users', overrideAccess: false })).rejects.toThrow()
   })
 })
+
+// Kanidm sign-in finds the CMS account by its email address, so whoever can
+// change their own could move into the account of someone who hasn't signed in yet.
+describe('changing an email address (S2.12)', () => {
+  const update = (id: unknown, data: Record<string, unknown>, user: Record<string, unknown>) =>
+    payload.update({
+      collection: 'users',
+      id: id as number,
+      data: data as never,
+      user,
+      overrideAccess: false,
+    }) as Promise<unknown>
+  const stored = async (id: unknown) => payload.findByID({ collection: 'users', id: id as number })
+
+  it('is not possible for users themselves, their name still is', async () => {
+    await update(editor.id, { name: 'Erika Neu', email: 'boss@test.de' }, editor)
+    expect(await stored(editor.id)).toMatchObject({ name: 'Erika Neu', email: 'vis-editor@test.de' })
+  })
+
+  it('is possible for admins', async () => {
+    const permission = await payload.create({
+      collection: 'permissions' as never,
+      data: { name: 'editorial:admin', resource: 'editorial', action: 'admin' } as never,
+    })
+    const role = await payload.create({
+      collection: 'roles' as never,
+      data: { name: 'Administrator', permissions: [(permission as { id: number }).id] } as never,
+    })
+    const boss = await payload.create({
+      collection: 'users',
+      data: { email: 'vis-admin@test.de', password: 'local-password', roles: [(role as { id: number }).id] } as never,
+    })
+    await update(colleagueId, { email: 'karl-neu@test.de' }, await asUser(boss.id))
+    expect(await stored(colleagueId)).toMatchObject({ email: 'karl-neu@test.de' })
+  })
+})

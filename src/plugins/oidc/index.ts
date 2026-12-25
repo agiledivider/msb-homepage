@@ -1,7 +1,8 @@
-import { extractJWT, type PayloadRequest, type Plugin, parseCookies } from 'payload'
+import { type PayloadRequest, type Plugin, parseCookies } from 'payload'
 import { OAuth2Plugin } from 'payload-oauth2'
 import { parseKanidmUserInfo } from './claims'
 import { kanidmFetch, providerError } from './http'
+import { authenticateLogin } from './sessionStrategy'
 
 /**
  * Kanidm (OIDC) sign-in for the Payload admin. On servers it is the only way in:
@@ -76,9 +77,11 @@ const getToken = async (code: string, req: PayloadRequest): Promise<string> => {
   return data.access_token
 }
 
+const STRATEGY = 'kanidm'
+
 const baseKanidmOAuth = OAuth2Plugin({
   enabled: kanidmEnabled,
-  strategyName: 'kanidm',
+  strategyName: STRATEGY,
   // Match/link users by email so an existing password account and its Kanidm
   // identity are the same Payload user.
   useEmailAsIdentity: true,
@@ -138,15 +141,7 @@ const baseKanidmOAuth = OAuth2Plugin({
   },
 })
 
-/** A compact JWS: three base64url parts. Everything else can't be a session token. */
-const COMPACT_JWS = /^[\w-]+\.[\w-]+\.[\w-]*$/
-
-/**
- * payload-oauth2 (1.0.21) verifies every `Authorization: Bearer …` as a JWT and
- * logs a failure as ERROR. Claude's MCP key is sent that way and is no JWT, so
- * each MCP call logged "Invalid Compact JWS". Skip tokens that can't be a JWS;
- * real JWTs still go through the plugin unchanged.
- */
+/** The sign-in from payload-oauth2, with our own check of who is signed in (sessionStrategy.ts). */
 export const kanidmOAuth: Plugin = async (incoming) => {
   const config = await baseKanidmOAuth(incoming)
   return {
@@ -154,16 +149,7 @@ export const kanidmOAuth: Plugin = async (incoming) => {
     collections: config.collections?.map((c) => {
       if (c.slug !== 'users' || typeof c.auth !== 'object') return c
       const strategies = c.auth.strategies?.map((st) =>
-        st.name === 'kanidm'
-          ? {
-              ...st,
-              authenticate: async (args: Parameters<typeof st.authenticate>[0]) => {
-                const token = extractJWT(args)
-                if (token && !COMPACT_JWS.test(token)) return { user: null }
-                return st.authenticate(args)
-              },
-            }
-          : st,
+        st.name === STRATEGY ? { ...st, authenticate: authenticateLogin(STRATEGY) } : st,
       )
       return { ...c, auth: { ...c.auth, strategies } }
     }),

@@ -113,4 +113,5 @@ under KI-Zugänge if a device is lost.
 
 **Known gap:** roles follow Kanidm only at login. A key keeps working with the
 roles its owner had at their last login, even after Kanidm removed them. To cut
-someone off, delete their CMS account (which deletes their keys) or their keys.
+someone off, follow "Removing someone right away" in `DEPLOY.md` (deleting their CMS
+account also deletes their keys).

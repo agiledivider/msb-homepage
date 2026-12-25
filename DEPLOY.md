@@ -125,10 +125,21 @@ the claim named `cms_roles` unless you set `KANIDM_ROLES_CLAIM`.
 Roles are **overwritten at every Kanidm login**: removing someone from all role
 groups takes away their CMS rights the next time they log in. A wrong claim name
 therefore strips everyone who logs in via Kanidm; see "Password login" below for
-the way back in. To cut someone off *immediately*, remove them from
-their `dienst_<client>` group and delete their sessions in the CMS. Kanidm accounts are matched
+the way back in. Kanidm accounts are matched
 to CMS accounts by email, and only a verified email (`email_verified: true`) is
-accepted; anything else is refused at login.
+accepted; anything else is refused at login. Only admins can change an account's
+email in the CMS; the person then has to sign in again.
+
+**Removing someone right away** (both steps, in this order):
+
+1. Kanidm: take them out of every `dienst_<client>…` group
+   (`kanidm group remove-members dienst_payload <name>`, also `…_reviewer` and
+   `…_admin`). They can't sign in again.
+2. CMS: **Verwaltung → Benutzer → their account → Löschen**. This ends their
+   current login and their AI keys with the next request; their posts and events stay.
+
+Step 1 alone is not enough: the CMS asks Kanidm only at sign-in, so an open login
+and the AI keys keep working. Step 2 alone lets them sign in again with a new account.
 
 The client has two redirect URLs: `<NEXT_PUBLIC_SERVER_URL>/api/users/oauth/kanidm/callback`
 (CMS login) and `<NEXT_PUBLIC_SERVER_URL>/oauth2/callback` (CMS gate); the script adds both.

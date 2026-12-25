@@ -15,6 +15,7 @@ Last reviewed: 2026-11-12 (versions from `package.json`)
 | database | SQLite via `@payloadcms/db-sqlite` (dev `push`, prod migrations) | Postgres | one file on a volume; enough for a Verein site | 2026-07 |
 | roles / permissions | `payload-rbac-plugin` 1.1 + own `src/plugins/editorial` (review workflow) | hand-rolled role fields | RBAC CRUD gating; editorial roles were unified onto RBAC 2026-07-24 | 2026-07 |
 | login (SSO) | `payload-oauth2` 1.0 against Kanidm (`src/plugins/oidc`) | — | Kanidm is the Verein IdP (setup in `DEPLOY.md`) | 2026-07 |
+| checking login tokens | `jose` 5.10.0 (the version Payload and payload-oauth2 use) | own HMAC check | already in the tree; replaces payload-oauth2's check, which re-created deleted accounts (`src/plugins/oidc/sessionStrategy.ts`) | 2026-12-25 |
 | images | `sharp` 0.35 (Payload sizes + static WebP ladder) | `unoptimized: true` | `srcset` survives static publishing (`docs/runtime-traps.md`) | 2026-07 |
 | styling | Tailwind v4 (CSS-first `@theme`, `@tailwindcss/postcss`) | `tailwind.config.ts`, component CSS in globals | tokens in one place, utilities in components | 2026-07 |
 | icons | Font Awesome 7 SVG React components | emoji, inline SVG, FA webfont | tree-shakeable, SSR-safe, no font requests | 2026-07 |
