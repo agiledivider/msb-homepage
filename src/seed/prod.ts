@@ -7,7 +7,6 @@ import { fillLegacyAuthors } from './legacyAuthors'
 import { upsertLegalPages } from './legal'
 import { seedInitialSeries } from './series'
 import { stripMediaMetadata } from './stripMediaMetadata'
-import { convertVereinPage } from './vereinLayout'
 import { upsertWorkshops } from './workshops'
 
 /**
@@ -94,11 +93,6 @@ const run = async () => {
       payload.logger.info(`created init admin: ${email}`)
     }
   }
-
-  // Content conversions that belong to a schema change but need the Local API.
-  // They run here, after *all* migrations (a migration may only touch the tables
-  // as they are at its point in history). Idempotent: no-ops once done.
-  await convertVereinPage(payload) // retired Verein Intro → Zwei Spalten + Werte (S3.7)
 
   // Launch content — only on a fresh DB, so editor changes are never overwritten.
   if (await isFreshDb(payload)) {

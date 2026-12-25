@@ -17,9 +17,8 @@ src/
     EventFeed/            # Start "Was läuft" feed + sticky sidebar
     Workshops/            # pegboard, variant preview (3-col) | detailed (2-col)
     CtaBand/              # green "Mach mit" band
-    VereinIntro/          # retired (2026-11-22): kept for old data, not offered to editors
     Columns/              # "Zwei Spalten": two columns of Text/Zitat/Zeitleiste, split chosen by the editor
-    Timeline/  Quote/  Values/   # Zeitleiste card, pull quote, value cards (were part of VereinIntro)
+    Timeline/  Quote/  Values/   # Zeitleiste card, pull quote, value cards
     People/  Press/       # Verein page: people with contacts, press coverage
     EventsList/           # Events page list + sidebar
     JoinOptions/          # Mitmachen option cards + location/map
@@ -41,7 +40,7 @@ tailwind.config.ts        # design tokens (colours + font families)
 
 Built for the standard Payload website stack:
 `next` (App Router) · `react` 18/19 · `payload` 3 · `@payloadcms/richtext-lexical`
-· `tailwindcss`. VereinIntro uses `RichText` from `@payloadcms/richtext-lexical/react`.
+· `tailwindcss`. Prose uses `RichText` from `@payloadcms/richtext-lexical/react`.
 
 ## 2 · Tailwind
 
@@ -121,7 +120,7 @@ Use `depth: 2` so `upload` fields (Hero photos, map) come back populated.
 ## Page → block recipe (matches the original design)
 
 - **Start**: `hero` (3 faces) → `eventFeed` → `workshops` (preview) → `ctaBand`
-- **Verein**: `pageIntro` → `vereinIntro`
+- **Verein**: `pageIntro` → `columns` → `values` → `press` → `documents` → `supporters`
 - **Werkzeug**: `pageIntro` → `workshops` (detailed, with footnote)
 - **Events**: `pageIntro` → `eventsList`
 - **Mitmachen**: `pageIntro` → `joinOptions`

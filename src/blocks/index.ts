@@ -15,7 +15,6 @@ import { SectionHeadingBlock } from './SectionHeading/config'
 import { Supporters } from './Supporters/config'
 import { Timeline } from './Timeline/config'
 import { Values } from './Values/config'
-import { VereinIntro } from './VereinIntro/config'
 import { Workshops } from './Workshops/config'
 
 /**
@@ -30,7 +29,6 @@ export const msbBlocks = [
   EventFeed,
   Workshops,
   CtaBand,
-  VereinIntro,
   EventsList,
   JoinOptions,
   Prose,
@@ -45,14 +43,6 @@ export const msbBlocks = [
   Timeline,
   Values,
 ]
-
-/**
- * Still in the schema so existing pages keep their data and the conversion
- * (src/seed/vereinLayout.ts) can read it, but no longer offered to editors:
- * /verein is built from Zwei Spalten + Text + Zitat + Zeitleiste + Werte now.
- * Remove it, with a migration dropping its tables, once no page uses it.
- */
-export const RETIRED_BLOCKS = ['vereinIntro']
 
 export {
   Columns,
@@ -72,6 +62,5 @@ export {
   Supporters,
   Timeline,
   Values,
-  VereinIntro,
   Workshops,
 }

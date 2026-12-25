@@ -348,11 +348,14 @@ The Verein page was one fixed block ("Verein Intro": text, quote, history, value
 
 **Implementation notes:** blocks `columns` (split select, `left`/`right` blocks fields side by side in the editor), `timeline`, `quote`, `values` (`src/blocks/`); People cards use container queries so they fit a column. The old `vereinIntro` stays in the schema but is hidden from the block picker (`RETIRED_BLOCKS`, `filterOptions`). Migration `20261122_173633_verein_columns` creates the tables and converts /verein (`convertVereinPage`, also used by `run-verein.ts` in dev and by the seed); checked against a database built by the previous release. Text block size stays 15.5 px (Falk).
 
-### ⏳ S3.8 — The retired Verein Intro block is gone (S)
+### ✅ S3.8 — The retired Verein Intro block is gone (S) — 2026-12-25
+**Status:** ✅ done 2026-12-25 (Falk).
 **Needs:** S3.7 deployed everywhere.
 The old "Verein Intro" block is only kept so existing pages could be converted. Its tables and code are dead weight once no page uses it.
 
 **AC:** the block, its component and its database tables are removed by a migration; a database that still has a page using it is converted first, not stripped; nothing visible changes.
+
+**Implementation notes:** migration `20261225_220239_retire_verein_intro` converts every remaining use in plain SQL, live pages and version history, compares the copy with the source and only then drops the six tables, all in one transaction. It adds nothing: a restored backup from before S3.7 shows /verein with its own content, without "Was ist ein Makerspace?". A page that can't be converted stops the start and is named in the log. `src/seed/vereinLayout.ts` (S3.5, S3.7) is gone; the seed writes the final layout directly.
 
 ### ⏳ S3.6 — Visitors jump to a section of the Verein page (S)
 **Needs:** at least two of S3.1–S3.5.

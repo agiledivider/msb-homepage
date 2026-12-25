@@ -16,7 +16,6 @@ import { type SectionHeadingBlock, SectionHeadingComponent } from '../blocks/Sec
 import { type SupportersBlock, SupportersComponent } from '../blocks/Supporters/Component'
 import { type TimelineBlock, TimelineComponent } from '../blocks/Timeline/Component'
 import { type ValuesBlock, ValuesComponent } from '../blocks/Values/Component'
-import { type VereinIntroBlock, VereinIntroComponent } from '../blocks/VereinIntro/Component'
 import { type WorkshopsBlock, WorkshopsComponent } from '../blocks/Workshops/Component'
 
 export type MsbBlock =
@@ -25,7 +24,6 @@ export type MsbBlock =
   | EventFeedBlock
   | WorkshopsBlock
   | CtaBandBlock
-  | VereinIntroBlock
   | EventsListBlock
   | JoinOptionsBlock
   | ProseBlock
@@ -49,7 +47,6 @@ const REGISTRY: {
   eventFeed: EventFeedComponent,
   workshops: WorkshopsComponent,
   ctaBand: CtaBandComponent,
-  vereinIntro: VereinIntroComponent,
   eventsList: EventsListComponent,
   joinOptions: JoinOptionsComponent,
   prose: ProseComponent,

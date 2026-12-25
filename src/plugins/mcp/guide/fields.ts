@@ -309,7 +309,6 @@ export const NOT_FOR_AI: Record<string, string> = {
   'events.seriesOverrides': 'Hält das CMS selbst fest.',
   'series.skipped': 'Entsteht, wenn jemand einen Termin löscht.',
   'block:workshops.items': 'Alte Karten, die niemand mehr sieht.',
-  'block:vereinIntro': 'Alter Baustein, ersetzt durch Zwei Spalten, Zitat, Zeitleiste und Werte.',
 }
 
 /** The smallest formatted text the CMS accepts: a paragraph with a link, a heading, a list. */

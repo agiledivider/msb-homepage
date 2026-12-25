@@ -2,7 +2,7 @@ type Item = { id?: string | null; year?: string | null; text?: string | null }
 
 export type TimelineBlock = { blockType: 'timeline'; title?: string | null; items?: Item[] | null }
 
-/** The dated-entries card (formerly part of VereinIntro). */
+/** The dated-entries card. */
 export function TimelineComponent({ title, items }: TimelineBlock) {
   if (!items?.length) return null
   return (

@@ -2,22 +2,16 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import { EDITORIAL_SKIP } from '../plugins/editorial/types'
 import { VEREIN_BLOCKS } from './content'
-import { convertVereinPage } from './vereinLayout'
 
-/* Standalone runner for an existing DB: brings the published /verein page up
-   to the seeded layout without touching anything an editor wrote.
-     - converts an old "Verein Intro" into Zwei Spalten + Werte, with the
-       "Was ist ein Makerspace?" text first on the left (servers get this from
-       the migration; dev runs on `push`, so it needs this runner);
-     - appends the sections in VEREIN_BLOCKS (people S3.1, press S3.4, documents S3.3, supporters S3.2, …) that
-       the page has no block of yet.
+/* Standalone runner for an existing DB: appends the sections in VEREIN_BLOCKS
+   (people S3.1, press S3.4, documents S3.3, supporters S3.2, …) that the
+   published /verein page has no block of yet.
    Leaves every other block, and every page, alone; safe to run again.
    Stop the dev server first (SQLite lock).
 
      pnpm payload run src/seed/run-verein.ts
 */
 const payload = await getPayload({ config })
-const converted = await convertVereinPage(payload)
 
 const { docs } = await payload.find({ collection: 'pages', where: { slug: { equals: 'verein' } }, limit: 1 })
 const page = docs[0]
@@ -39,10 +33,9 @@ if (!page) {
       data: { layout: [...(page.layout ?? []), ...added] as never, _status: 'published', reviewStatus: 'approved' },
     })
   }
-  const changes = [...(converted ? ['columns + values'] : []), ...missing.map(({ type }) => type)]
   payload.logger.info(
-    changes.length
-      ? `run-verein: ${changes.join(', ')} on /verein`
+    missing.length
+      ? `run-verein: ${missing.map(({ type }) => type).join(', ')} on /verein`
       : 'run-verein: /verein is up to date, nothing changed',
   )
 }

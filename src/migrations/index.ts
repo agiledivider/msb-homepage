@@ -37,6 +37,7 @@ import * as migration_20261219_190412_series_schedule from './20261219_190412_se
 import * as migration_20261219_192410_series_date_details from './20261219_192410_series_date_details';
 import * as migration_20261225_173933_kanidm_check from './20261225_173933_kanidm_check';
 import * as migration_20261225_191425_ai_guide_tool from './20261225_191425_ai_guide_tool';
+import * as migration_20261225_220239_retire_verein_intro from './20261225_220239_retire_verein_intro';
 
 export const migrations = [
   {
@@ -232,6 +233,11 @@ export const migrations = [
   {
     up: migration_20261225_191425_ai_guide_tool.up,
     down: migration_20261225_191425_ai_guide_tool.down,
-    name: '20261225_191425_ai_guide_tool'
+    name: '20261225_191425_ai_guide_tool',
+  },
+  {
+    up: migration_20261225_220239_retire_verein_intro.up,
+    down: migration_20261225_220239_retire_verein_intro.down,
+    name: '20261225_220239_retire_verein_intro'
   },
 ];

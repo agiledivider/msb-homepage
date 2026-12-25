@@ -2,7 +2,7 @@ type Item = { id?: string | null; title: string; text?: string | null }
 
 export type ValuesBlock = { blockType: 'values'; items?: Item[] | null }
 
-/** A row of value cards (formerly part of VereinIntro): three per row from sm up. */
+/** A row of value cards: three per row from sm up. */
 export function ValuesComponent({ items }: ValuesBlock) {
   if (!items?.length) return null
   return (

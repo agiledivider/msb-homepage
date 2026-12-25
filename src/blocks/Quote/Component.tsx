@@ -2,7 +2,7 @@ import { germanQuote } from '../../lib/germanQuote'
 
 export type QuoteBlock = { blockType: 'quote'; text?: string | null }
 
-/** Pull quote (formerly part of VereinIntro): Newsreader italic, Markengrün bar, „…“. */
+/** Pull quote: Newsreader italic, Markengrün bar, „…“. */
 export function QuoteComponent({ text }: QuoteBlock) {
   if (!text) return null
   return (

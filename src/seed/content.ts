@@ -1,8 +1,8 @@
 import path from 'node:path'
 import type { Payload } from 'payload'
 import { EDITORIAL_SKIP } from '../plugins/editorial/types'
+import { a, doc, h2, p, t } from './lexical'
 import { spendenPage } from './spenden'
-import { convertLayout, vereinIntroToBlocks } from './vereinLayout'
 
 /**
  * The site's hand-authored core content: hero + site globals (menu, footer),
@@ -24,6 +24,26 @@ import { convertLayout, vereinIntroToBlocks } from './vereinLayout'
 // Seed content bypasses the editorial publish gate so `_status: 'published'`
 // stays published instead of being routed into review.
 const PUB = { context: { [EDITORIAL_SKIP]: true } } as const
+
+/** "Was ist ein Makerspace?" on /verein, for newcomers (S3.5): first text on the left. */
+const VEREIN_EXPLAINER = doc([
+  h2('Was ist ein Makerspace?'),
+  p(
+    t(
+      'Ein Makerspace ist eine offene Werkstatt, die sich viele teilen. Maschinen und Werkzeug, die sich allein kaum jemand anschafft – 3D-Drucker, CNC-Fräse, Schweißgerät, Nähmaschinen, Lötstationen –, stehen allen zur Verfügung, die etwas selbst bauen, reparieren oder ausprobieren wollen.',
+    ),
+  ),
+  p(
+    t(
+      'Wie man damit umgeht, lernst du hier: bei Einweisungen an den Maschinen, in Workshops zu Löten, CAD oder CNC und von Leuten, die gern zeigen, wie es geht.',
+    ),
+  ),
+  p(
+    t('Am einfachsten lernst du uns bei der '),
+    a('Offenen Tür', '/events'),
+    t(' kennen: vorbeikommen, umschauen, fragen.'),
+  ),
+])
 
 /** "Die kurze Geschichte" on /verein (text from Falk, 2026-11-20; one line per entry since 2026-11-22). */
 export const VEREIN_TIMELINE = [
@@ -321,8 +341,7 @@ export async function seedSiteContent(payload: Payload) {
     title: 'Der Verein',
     slug: 'verein',
     _status: 'published',
-    // convertLayout: same final shape as converted pages (Menschen in the left column).
-    layout: convertLayout([
+    layout: [
       {
         blockType: 'pageIntro',
         tag: 'DER VEREIN',
@@ -331,26 +350,38 @@ export async function seedSiteContent(payload: Payload) {
         headline: 'Eine offene Werkstatt für Bonn. Für alle.',
         lede: 'Eine offene Werkstatt, in der eine neugierige Community Neues erschafft, sich inspirieren lässt und voneinander lernt.',
       },
-      ...vereinIntroToBlocks({
-        body: rt([
-          'Bei uns findet eine Community von engagierten, neugierigen Menschen zusammen, die kreativ Neues erschaffen. Wenn wir geöffnet haben, kann jede:r kommen und am eigenen Projekt arbeiten.',
-          'Brauchst du Hilfe, unterstützen wir gern mit Rat und Denkanstößen — nach dem Motto Hilfe zur Selbsthilfe. Am meisten freuen wir uns, wenn du dein Wissen weitergibst.',
-        ]),
-        quote:
-          '„Bonn hat mit uns eine offene Werkstatt, in der Menschen kreativ und neugierig Neues erschaffen — und voneinander lernen."',
-        timelineTitle: 'DIE KURZE GESCHICHTE',
-        timeline: VEREIN_TIMELINE,
-        values: [
+      {
+        blockType: 'columns',
+        split: '3-2',
+        left: [
+          { blockType: 'prose', body: VEREIN_EXPLAINER },
+          {
+            blockType: 'prose',
+            body: rt([
+              'Bei uns findet eine Community von engagierten, neugierigen Menschen zusammen, die kreativ Neues erschaffen. Wenn wir geöffnet haben, kann jede:r kommen und am eigenen Projekt arbeiten.',
+              'Brauchst du Hilfe, unterstützen wir gern mit Rat und Denkanstößen — nach dem Motto Hilfe zur Selbsthilfe. Am meisten freuen wir uns, wenn du dein Wissen weitergibst.',
+            ]),
+          },
+          {
+            blockType: 'quote',
+            text: '„Bonn hat mit uns eine offene Werkstatt, in der Menschen kreativ und neugierig Neues erschaffen — und voneinander lernen."',
+          },
+          VEREIN_PEOPLE_BLOCK,
+        ],
+        right: [{ blockType: 'timeline', title: 'DIE KURZE GESCHICHTE', items: VEREIN_TIMELINE }],
+      },
+      {
+        blockType: 'values',
+        items: [
           { title: 'Für alle', text: 'Anfänger:innen bis Profis, jung bis alt — jede:r ist willkommen.' },
           { title: 'Hilfe zur Selbsthilfe', text: 'Wir helfen ein Stück weiter — bauen tust du selbst.' },
           { title: 'Wissen teilen', text: 'Workshops, Themenabende & gegenseitiges Lernen.' },
         ],
-      }),
-      VEREIN_PEOPLE_BLOCK,
+      },
       await vereinPressBlock(payload),
       await vereinDocumentsBlock(payload),
       await vereinSupportersBlock(payload),
-    ]).layout,
+    ],
   })
 
   await upsertBySlug(payload, 'pages', 'werkzeug', {
