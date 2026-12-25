@@ -13,4 +13,5 @@ process.env.DISABLE_PAYLOAD_HMR = 'true'
 delete process.env.KANIDM_ISSUER
 delete process.env.KANIDM_CLIENT_ID
 delete process.env.KANIDM_CLIENT_SECRET
+delete process.env.KANIDM_CHECK_TOKEN
 delete process.env.PUBLISHER_URL

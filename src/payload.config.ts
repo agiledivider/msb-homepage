@@ -31,6 +31,8 @@ import { backupsAdmin } from './plugins/backups'
 import { editorialWorkflow } from './plugins/editorial'
 import { isAdmin } from './plugins/editorial/access'
 import { editorHelp } from './plugins/help'
+import { kanidmCheck } from './plugins/kanidmCheck'
+import { startKanidmCheckTimer } from './plugins/kanidmCheck/run'
 import { claudeMcp } from './plugins/mcp'
 import { kanidmEnabled, kanidmOAuth } from './plugins/oidc'
 import { previewSharing } from './plugins/previewShare'
@@ -153,6 +155,8 @@ export default buildConfig({
     }),
     // Claude via MCP, with each editor's own rights; writes are drafts only.
     claudeMcp,
+    // Nightly check with Kanidm: its result and the notice for admins (S2.15).
+    kanidmCheck(),
     // Tutorial videos; links from the blog, event and KI-Zugang forms (S5.44).
     editorHelp(),
     // Unset access rules mean "a real CMS user", not "any authenticated
@@ -182,6 +186,8 @@ export default buildConfig({
     }
     // S5.38: series create their upcoming dates while the site runs.
     startSeriesDatesTimer(payload)
+    // S2.15: who left the CMS groups in Kanidm is out by the next day.
+    startKanidmCheckTimer(payload)
   },
   sharp,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },

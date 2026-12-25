@@ -21,6 +21,8 @@
 #   reviewer and admin are nested in dienst_payload, so each person needs one group
 #   redirect URLs: <url>/api/users/oauth/kanidm/callback (CMS login) and
 #   <url>/oauth2/callback (the CMS gate, S2.7); both admit dienst_payload only
+#   payload_svc           service account for the nightly check (S2.15); reads names,
+#   mail addresses and groups through idm_mail_servers, can't change anything
 #
 # Runs on your own machine with the kanidm CLI, logged in as --account
 # (kanidm login -D idm_admin@idm.msbid.de); the CMS server needs no kanidm.
@@ -50,7 +52,7 @@ while [ $# -gt 0 ]; do
     --issuer) need_arg "$@"; issuer=$2; shift 2 ;;
     --account) need_arg "$@"; account=$2; shift 2 ;;
     --apply) apply=true; shift ;;
-    -h | --help) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) die "unknown option $1 (see --help)" ;;
   esac
 done
@@ -73,6 +75,7 @@ export KANIDM_NAME=$account
 users="dienst_${client}"
 reviewers="dienst_${client}_reviewer"
 admins="dienst_${client}_admin"
+checker="${client}_svc"
 callback="${url}/api/users/oauth/kanidm/callback"
 # the CMS gate in front of /admin and /api (S2.7) signs in with the same client
 gate_callback="${url}/oauth2/callback"
@@ -83,14 +86,14 @@ run() {
   printf '  $'; printf ' %q' "$@"; printf '\n'
   if $apply; then "$@"; fi
 }
-# exists <group|oauth2> <name>: true if Kanidm already has that entry
+# exists <group|oauth2|service-account> <name>: true if Kanidm already has that entry
 exists() {
   local out
   if [ "$1" = oauth2 ]; then out=$(kanidm system oauth2 get "$2" 2>/dev/null || true)
-  else out=$(kanidm group get "$2" 2>/dev/null || true); fi
+  else out=$(kanidm "$1" get "$2" 2>/dev/null || true); fi
   grep -Eq "^name: $2\$" <<<"$out"
 }
-# ensure <group|oauth2> <name> <create cmd...>: create only if missing
+# ensure <group|oauth2|service-account> <name> <create cmd...>: create only if missing
 ensure() {
   local kind=$1 name=$2; shift 2
   if $apply && exists "$kind" "$name"; then
@@ -132,6 +135,11 @@ run kanidm system oauth2 update-claim-map "$client" cms_roles "$reviewers" revie
 run kanidm system oauth2 update-claim-map "$client" cms_roles "$admins" admin
 run kanidm system oauth2 update-claim-map-join "$client" cms_roles array
 
+step "service account for the nightly check ($checker)"
+ensure service-account "$checker" kanidm service-account create "$checker" "$display: nightly check" idm_admins
+# the one built-in group that may read groups, members and uuids, and nothing else
+run kanidm group add-members idm_mail_servers "$checker"
+
 # Kanidm base URL for KANIDM_ISSUER: --issuer, else the CLI's own settings.
 if [ -z "$issuer" ]; then
   issuer=${KANIDM_URL:-}
@@ -156,7 +164,13 @@ KANIDM_ISSUER=${issuer:-<your Kanidm base URL, e.g. https://idm.example.org>}
 KANIDM_CLIENT_ID=$client
 KANIDM_CLIENT_SECRET=$secret
 
+  Nightly check: make its token (read-only, valid for a year) yourself and add it
+  to the same .env as KANIDM_CHECK_TOKEN=...; a re-run of this script never makes one:
+
+  kanidm service-account api-token generate -D $account $checker cms-nightly-check $(($(date +%Y) + 1))-$(date +%m)-01T00:00:00Z
+
   Then on the server: docker compose -f docker-compose.prod.yml up -d
   People: editors to $users, reviewers to $reviewers, admins to $admins
-  (or let $managed_by do it). Changes apply at their next login.
+  (or let $managed_by do it). Changes apply at their next login,
+  or the next morning with the nightly check.
 EOF

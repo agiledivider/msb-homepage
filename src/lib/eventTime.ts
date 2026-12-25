@@ -99,6 +99,17 @@ export function startOfTodayBerlin(now: Date = new Date()): Date {
   return berlinWallClockToUTC(berlinYMD(now), { h: 0, m: 0 })
 }
 
+/** The most recent `hour`:00 on the Berlin clock, at or before `now`. */
+export function lastBerlinHour(hour: number, now: Date): Date {
+  const today = berlinYMD(now)
+  const at = berlinWallClockToUTC(today, { h: hour, m: 0 })
+  return at.getTime() <= now.getTime() ? at : berlinWallClockToUTC({ ...today, d: today.d - 1 }, { h: hour, m: 0 })
+}
+
+const berlinTimeFmt = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short', timeZone: TZ })
+/** "25.12.2026, 03:10 Uhr", for texts in the CMS. */
+export const berlinTime = (iso: string): string => `${berlinTimeFmt.format(new Date(iso))} Uhr`
+
 /**
  * UTC instants bounding a Berlin calendar month `[start, end)` for the 1-based
  * `year`/`month`. Used by the calendar query so month membership is decided in

@@ -14,9 +14,12 @@
  * permission set, so no expansion is needed here.
  */
 
+/** The RBAC role that manages users and roles. */
+export const ADMIN_ROLE = 'Administrator'
+
 /** cms_roles value → RBAC role name (must match the seeded role names). */
 const ROLE_BY_CLAIM: Record<string, string> = {
-  admin: 'Administrator',
+  admin: ADMIN_ROLE,
   reviewer: 'Reviewer',
   editor: 'Redakteur',
 }

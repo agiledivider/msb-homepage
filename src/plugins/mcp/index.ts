@@ -7,6 +7,7 @@ import {
   type Plugin,
   UnauthorizedError,
 } from 'payload'
+import { accessEnded } from '../oidc/accessEnded'
 import { type KeyLifetime, keyIsValid, keyLifetimeFields, shouldStampLastUsed } from './keyLifetime'
 import { makePreviewLinkTool } from './previewLink'
 import { makeUploadMediaTool } from './uploadMedia'
@@ -137,6 +138,15 @@ const basePlugin = mcpPlugin({
     const key = settings as unknown as KeyLifetime & { id: number | string }
     const now = new Date()
     if (!keyIsValid(key, now)) throw new UnauthorizedError()
+    const user = await req.payload.findByID({
+      collection: 'users',
+      id: settings.user.id,
+      depth: 2,
+      overrideAccess: true,
+      req,
+    })
+    // S2.15: no longer in a CMS group in Kanidm. The key works again after a new sign-in.
+    if (accessEnded(user)) throw new UnauthorizedError()
     if (shouldStampLastUsed(key, now)) {
       await req.payload.update({
         collection: 'payload-mcp-api-keys' as never,
@@ -147,13 +157,6 @@ const basePlugin = mcpPlugin({
         req,
       })
     }
-    const user = await req.payload.findByID({
-      collection: 'users',
-      id: settings.user.id,
-      depth: 2,
-      overrideAccess: true,
-      req,
-    })
     return { ...settings, user: { ...user, collection: 'users', _strategy: 'mcp-api-key' } as never }
   },
   overrideApiKeyCollection: (collection: CollectionConfig): CollectionConfig => ({

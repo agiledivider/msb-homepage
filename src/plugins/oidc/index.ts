@@ -130,7 +130,8 @@ const baseKanidmOAuth = OAuth2Plugin({
       }
     }
 
-    return { email, sub, name, roles: roleIds }
+    // Back in a CMS group: this sign-in lifts what the nightly check ended (S2.15).
+    return { email, sub, name, roles: roleIds, ...(roleIds.length > 0 ? { kanidmAccessEndedAt: null } : {}) }
   },
   successRedirect: () => '/admin',
   failureRedirect: (req: PayloadRequest, err?: unknown) => {

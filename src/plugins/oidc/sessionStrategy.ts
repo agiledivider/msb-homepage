@@ -1,6 +1,7 @@
 import { errors, jwtVerify } from 'jose'
 import { type AuthStrategy, extractJWT, type Payload } from 'payload'
 import { z } from 'zod'
+import { accessEnded } from './accessEnded'
 
 /** A compact JWS: three base64url parts. Everything else can't be a login token. */
 const COMPACT_JWS = /^[\w-]+\.[\w-]+\.[\w-]*$/
@@ -33,7 +34,8 @@ async function readToken(token: string, payload: Payload): Promise<LoginToken | 
  * email and creates the account when it is gone, so deleting someone didn't
  * keep them out. Here only an existing account counts, and both its number and
  * its email must match: SQLite gives a deleted account's number to the next
- * one, and a changed email needs a new sign-in with Kanidm.
+ * one, and a changed email needs a new sign-in with Kanidm. So does access the
+ * nightly check with Kanidm has ended (S2.15).
  */
 export const authenticateLogin =
   (strategyName: string): AuthStrategy['authenticate'] =>
@@ -48,5 +50,6 @@ export const authenticateLogin =
       pagination: false,
     })
     const user = docs[0]
-    return { user: user ? { ...user, collection: 'users', _strategy: strategyName } : null }
+    if (!user || accessEnded(user)) return { user: null }
+    return { user: { ...user, collection: 'users', _strategy: strategyName } }
   }

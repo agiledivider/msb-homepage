@@ -38,6 +38,7 @@ import { DevLogin as DevLogin_c5a4fbfcec91834b45506686890fddc0 } from '../../../
 import { StatsNavLink as StatsNavLink_de33cb6e3be258cc59835bffe04f947a } from '../../../plugins/stats/components/StatsNavLink'
 import { BackupsNavLink as BackupsNavLink_9fb487cc8e1eb156f1048abdeed6649c } from '../../../plugins/backups/components/BackupsNavLink'
 import { HelpNavLink as HelpNavLink_75705163cfda9ba1cfb67cec957516ab } from '../../../plugins/help/components/HelpNavLink'
+import { KanidmCheckNotice as KanidmCheckNotice_438ea4d214fa28d162d90c64f8d16551 } from '../../../plugins/kanidmCheck/components/KanidmCheckNotice'
 import { ReviewDashboard as ReviewDashboard_eaaae8e46032f1445a954959095ac5e4 } from '../../../plugins/editorial/components/ReviewDashboard'
 import { PublishSite as PublishSite_a4c7146036cdb0d0c6483019f622d27e } from '../../../plugins/publish/components/PublishSite'
 import { NavBrand as NavBrand_d7dd6c791c113ce8ff240c7282294e70 } from '../../../components/admin/NavBrand'
@@ -88,6 +89,7 @@ export const importMap = {
   "/plugins/stats/components/StatsNavLink#StatsNavLink": StatsNavLink_de33cb6e3be258cc59835bffe04f947a,
   "/plugins/backups/components/BackupsNavLink#BackupsNavLink": BackupsNavLink_9fb487cc8e1eb156f1048abdeed6649c,
   "/plugins/help/components/HelpNavLink#HelpNavLink": HelpNavLink_75705163cfda9ba1cfb67cec957516ab,
+  "/plugins/kanidmCheck/components/KanidmCheckNotice#KanidmCheckNotice": KanidmCheckNotice_438ea4d214fa28d162d90c64f8d16551,
   "/plugins/editorial/components/ReviewDashboard#ReviewDashboard": ReviewDashboard_eaaae8e46032f1445a954959095ac5e4,
   "/plugins/publish/components/PublishSite#PublishSite": PublishSite_a4c7146036cdb0d0c6483019f622d27e,
   "/components/admin/NavBrand#NavBrand": NavBrand_d7dd6c791c113ce8ff240c7282294e70,

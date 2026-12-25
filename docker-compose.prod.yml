@@ -40,6 +40,8 @@ services:
       KANIDM_CLIENT_ID: ${KANIDM_CLIENT_ID:-}
       KANIDM_CLIENT_SECRET: ${KANIDM_CLIENT_SECRET:-}
       KANIDM_ROLES_CLAIM: ${KANIDM_ROLES_CLAIM:-}
+      # nightly check with Kanidm (S2.15), optional; empty = off. DEPLOY.md "Nightly check".
+      KANIDM_CHECK_TOKEN: ${KANIDM_CHECK_TOKEN:-}
       # email/password login: off = Kanidm only (default); on = emergency access (DEPLOY.md)
       PASSWORD_LOGIN: ${PASSWORD_LOGIN:-off}
       # Backups view in the admin (E8): the backup service's internal API.

@@ -130,20 +130,48 @@ to CMS accounts by email, and only a verified email (`email_verified: true`) is
 accepted; anything else is refused at login. Only admins can change an account's
 email in the CMS; the person then has to sign in again.
 
-**Removing someone right away** (both steps, in this order):
+**Removing someone:** take them out of every `dienst_<client>…` group in Kanidm
+(`kanidm group remove-members dienst_payload <name>`, also `…_reviewer` and
+`…_admin`). They can't sign in again, and with the nightly check (below) their
+open login and AI keys stop by the next morning; account, posts and events stay.
 
-1. Kanidm: take them out of every `dienst_<client>…` group
-   (`kanidm group remove-members dienst_payload <name>`, also `…_reviewer` and
-   `…_admin`). They can't sign in again.
-2. CMS: **Verwaltung → Benutzer → their account → Löschen**. This ends their
-   current login and their AI keys with the next request; their posts and events stay.
-
-Step 1 alone is not enough: the CMS asks Kanidm only at sign-in, so an open login
-and the AI keys keep working. Step 2 alone lets them sign in again with a new account.
+**Right away:** after that, also delete the account in the CMS: **Verwaltung →
+Benutzer → their account → Löschen**. This ends login and AI keys with the next
+request; their posts and events stay. Deleting alone is not enough: they could
+sign in again with a new account.
 
 The client has two redirect URLs: `<NEXT_PUBLIC_SERVER_URL>/api/users/oauth/kanidm/callback`
 (CMS login) and `<NEXT_PUBLIC_SERVER_URL>/oauth2/callback` (CMS gate); the script adds both.
 Kanidm's PKCE (S256) and HTTP-Basic token auth are both handled by the app.
+
+### Nightly check
+
+Once a night, after 03:00, the CMS reads the three groups from Kanidm (S2.15).
+Roles follow the groups. Someone in none of them loses login and AI keys; once
+back in a group, a new sign-in with Kanidm brings both back. If it fails, nobody
+loses anything and it tries again every hour. It also refuses to end access for
+three or more accounts at once if that is more than half.
+
+Setup, once:
+
+1. `scripts/kanidm-setup.sh --url <site> --apply` creates the service account
+   `<client>_svc` in `idm_mail_servers`, a built-in group that can only read (names,
+   mail addresses and groups of all accounts).
+2. Make its token with the command the script prints
+   (`kanidm service-account api-token generate …`, without `--readwrite`) and put it into
+   the server's `.env` as `KANIDM_CHECK_TOKEN=`. Never paste it into a chat.
+3. `docker compose up -d`. The first check runs a minute later; the start page of
+   the CMS then shows admins no notice about it.
+
+**Renewing the token** (it expires after a year; the CMS then says so): repeat
+steps 2 and 3, then remove the old one: `kanidm service-account api-token status <client>_svc`
+shows its ID, `kanidm service-account api-token destroy <client>_svc <ID>` deletes it.
+
+**The notice** on the CMS start page, for admins only, says what failed, since
+when and what to do. Until it is gone, delete the CMS account of anyone who leaves.
+Accounts without a Kanidm sign-in are never touched. An admin account that has a
+password keeps its admin role for the emergency access below; if Kanidm no longer
+makes it an admin, only its Kanidm login and AI keys end until the next sign-in.
 
 ### Configure the app
 
@@ -153,6 +181,7 @@ Add to `.env` (the secret belongs here, never on a command line):
 KANIDM_ISSUER=https://idm.example.com        # base URL, no trailing slash
 KANIDM_CLIENT_ID=payload                      # the script's --client
 KANIDM_CLIENT_SECRET=<see the script's last step; never paste it into a chat>
+KANIDM_CHECK_TOKEN=<optional: the nightly check, see above>
 # optional — only if you named the claim something other than cms_roles:
 # KANIDM_ROLES_CLAIM=cms_roles
 ```
@@ -160,7 +189,7 @@ KANIDM_CLIENT_SECRET=<see the script's last step; never paste it into a chat>
 Users are provisioned on first login and matched to any existing account by
 email. **Roles are re-synced from the `cms_roles` claim on every SSO login** —
 so Kanidm group membership is the source of truth, and changes take effect on the
-user's next login. Roles are hierarchical: admin ⊇ reviewer ⊇ editor. Manage
+user's next login, or by the next morning with the nightly check. Roles are hierarchical: admin ⊇ reviewer ⊇ editor. Manage
 roles in Kanidm, not in `/admin`, for SSO users. Implementation: `src/plugins/oidc/`.
 
 ### Password login (off on servers)
@@ -394,6 +423,7 @@ these in the password manager, and bring them to the new server's `.env`:
 | `PAYLOAD_SECRET` | passwords still work (hashed per user with a salt), but every Claude/MCP key stops working and must be issued again (Verwaltung → KI-Zugänge): Payload finds keys by an HMAC keyed with this secret. Everyone has to log in again, and old draft preview links stop working. |
 | `BACKUP_API_TOKEN` | nothing lost: it only links `web` and `backup` on one server; a new one is fine. |
 | `KANIDM_CLIENT_SECRET` | sign-in via Kanidm fails until the new value is set; it can be re-issued in Kanidm. |
+| `KANIDM_CHECK_TOKEN` | the nightly check with Kanidm stops (admins see a notice); make a new token ("Nightly check"). |
 | backend keys (`AWS_*`, `B2_*`, `backup-ssh/`) | no access to the backup storage until they're set up again. |
 
 The app refuses to start without `PAYLOAD_SECRET`, and in production with the

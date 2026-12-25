@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { adminOnly, adminOnlyField, adminOrSelf, adminOrSelfField, hideForNonAdmins, loggedIn } from '../access/admin'
 import { passwordLoginEnabled } from '../lib/passwordLogin'
 import { authCookies, TOKEN_EXPIRATION_SECONDS } from '../lib/requestSecurity'
+import { refuseEndedAccess } from '../plugins/oidc/accessEnded'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -33,6 +34,7 @@ export const Users: CollectionConfig = {
   },
   labels: { singular: 'Benutzer', plural: 'Benutzer' },
   admin: { group: 'Verwaltung', useAsTitle: 'name', defaultColumns: ['name', 'email'], hidden: hideForNonAdmins },
+  hooks: { beforeLogin: [refuseEndedAccess], refresh: [refuseEndedAccess] },
   fields: [
     { name: 'name', type: 'text' },
     // Merged over Payload's built-in auth `email` field; only adds access.
@@ -49,6 +51,22 @@ export const Users: CollectionConfig = {
       index: true,
       admin: { readOnly: true, hidden: true },
       access: { read: adminOrSelfField, create: () => true, update: () => false },
+    },
+    // S2.15: set by the nightly check, lifted by the next Kanidm sign-in. While it
+    // is set, login and AI keys are refused (src/plugins/oidc/accessEnded.ts).
+    {
+      name: 'kanidmAccessEndedAt',
+      type: 'date',
+      label: 'Zugang beendet',
+      access: { read: adminOnlyField, create: () => false, update: () => false },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) => Boolean(data?.kanidmAccessEndedAt),
+        date: { pickerAppearance: 'dayAndTime' },
+        description:
+          'Kanidm gibt diesem Konto seine Rechte nicht mehr. Anmeldung und KI-Zugänge sind gestoppt, bis es wieder in einer CMS-Gruppe ist und sich neu mit Kanidm anmeldet.',
+      },
     },
   ],
 }

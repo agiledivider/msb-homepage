@@ -263,11 +263,13 @@ An editor can create a draft that already shows as "approved" with a reviewer's 
 The image builds let every dependency run its install script, so the allowlist that protects local installs doesn't apply where it matters most. The publisher image downloads a tool without checking it. The dependency audit lists 1 critical and 7 high advisories in indirect dependencies, none of them exploitable in this setup.
 
 **AC:** image builds run only the install scripts on the project's allowlist; every downloaded tool is checked against a known checksum; the dependency audit shows no high or critical advisory, or each remaining one is noted as not applicable with a reason.
-### ⏳ S2.15 — Someone removed in Kanidm is out of the CMS by the next day (M)
+### ✅ S2.15 — Someone removed in Kanidm is out of the CMS by the next day (M) — 2026-12-25
 **Source:** Falk 2026-12-25.
 The CMS learns about a person's Kanidm groups only when they sign in. Someone taken out of the groups keeps their rights as long as they stay active in the CMS, and their AI keys, which never sign in, keep working without an end. Today an admin has to remember to delete the CMS account as well. The CMS should take over the groups from Kanidm by itself once a night.
 
 **AC:** the morning after someone was removed from all CMS groups in Kanidm, their login and their AI keys no longer work, without anyone touching the CMS; a changed group gives the matching role the same way; their account and content stay, and back in a group they can work again after signing in; if Kanidm can't be reached or reports no members at all, nobody loses access, the admins can see that the check failed, and it is tried again later; the emergency admin for password login is never locked out; the deploy guide says what has to be set up in Kanidm.
+
+**Implementation notes:** `src/plugins/kanidmCheck/` reads the three groups once a night after 03:00 with a read-only service account and retries hourly (D-014). Whoever is in none gets `users.kanidmAccessEndedAt`, which stops login and AI keys until the next Kanidm sign-in. Nothing changes when Kanidm is unreachable, a group is missing, there are no members, or three or more accounts and over half would lose access at once. Admins see a notice on the start page. Runs on a server only once `KANIDM_CHECK_TOKEN` is set (`DEPLOY.md` "Nightly check"). An account only locked in Kanidm but still in a group keeps its access.
 
 ---
 
