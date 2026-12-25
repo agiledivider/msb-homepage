@@ -23,6 +23,13 @@ const desktopConfig = (url: string) =>
     2,
   )
 
+/** Claude Code installs the skill itself, so it works the same on every system. */
+const skillPrompt = (origin: string) =>
+  ['SKILL.md', 'upload.mjs'].reduce(
+    (text, file) => `${text}\n${origin}/skill/msb-cms-bilder/${file}`,
+    'Lade diese zwei Dateien unverändert herunter und leg sie in den Ordner ~/.claude/skills/msb-cms-bilder:',
+  )
+
 /** /admin/hilfe (S5.44): the tutorial videos, and the lines from the KI video to copy. */
 export function HelpView({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const { req, locale, permissions, visibleEntities } = initPageResult
@@ -58,6 +65,27 @@ export function HelpView({ initPageResult, params, searchParams }: AdminViewServ
             <pre>{desktopConfig(mcpUrl)}</pre>
             <h3>Claude Code</h3>
             <pre>{`claude mcp add --transport http msb-cms ${mcpUrl} --header "Authorization: Bearer DEIN-SCHLÜSSEL"`}</pre>
+          </section>
+          <section id="bilder">
+            <h2>Bilder mit deiner KI hochladen</h2>
+            <h3>Claude Code</h3>
+            <p>Einmal den Skill für Bilder installieren. Kopier dazu diesen Satz in Claude Code (braucht Node.js):</p>
+            <pre>{skillPrompt(siteOrigin(process.env))}</pre>
+            <p>
+              Starte Claude Code danach neu. Ab dann nennst du einfach die Datei: „Nimm lampe.jpg aus meinen Downloads
+              als Titelbild für den Beitrag über den Reparaturabend.“ Claude verkleinert das Bild, lädt es hoch und
+              setzt es in den Entwurf ein. Vorher fragt es, ob Personen zu erkennen sind.
+            </p>
+            <h3>Claude Desktop, Handy und andere KIs</h3>
+            <p>
+              Lade das Bild selbst <a href={`${admin}/collections/media/create`}>in die Mediathek</a> hoch und nenn
+              deiner KI den Dateinamen. Ein Bild nur in den Chat zu ziehen reicht nicht: Die KI sieht es, kann es aber
+              nicht ins CMS übernehmen.
+            </p>
+            <p>
+              Steht das Bild schon öffentlich im Netz, genügt überall die Adresse. Nimm nur Bilder, die wir verwenden
+              dürfen. Hochgeladene Bilder sind sofort öffentlich erreichbar, auch wenn der Beitrag noch ein Entwurf ist.
+            </p>
           </section>
         </div>
       </Gutter>

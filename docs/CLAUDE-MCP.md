@@ -27,6 +27,11 @@ reviewer approves it in the CMS, as with any other draft.
 3. Ask, e.g. "Leg aus diesem Flyer einen Termin an: …". Claude answers with the
    draft it created. Open it in the CMS, check it, and submit it for review.
 
+4. **Images:** Claude Code users install the skill `msb-cms-bilder` once (copy the
+   sentence under **Hilfe** in the CMS) and then just name a file on their computer.
+   Everyone else uploads the photo under **Medien → Neu erstellen** and tells the AI
+   the file name. For an image already on the web, its address is enough (up to 10 MB).
+
 The key acts as you. Treat it like a password: don't share it, and delete it
 under KI-Zugänge if a device is lost.
 
@@ -57,7 +62,9 @@ under KI-Zugänge if a device is lost.
   editor rather than guessing. Editors answer in the media sidebar ("Personen auf
   dem Bild"); older photos show "Noch nicht geklärt" until someone answers.
 - An image dropped into a chat can't be uploaded as a file: Claude sees the
-  picture, not its bytes. Give a link, or use Claude Code / Desktop on a file on disk.
+  picture, not its bytes. Use the skill or the media library (step 4). MCP's own
+  file uploads don't work for connectors members add themselves (checked
+  2026-12-25, S5.21).
 - Without a valid key the endpoint answers 401.
 - **Preview links** (`previewLink`) need no login and work for anyone who has
   the link, for 15 minutes, and show only that one post or event. They aren't
@@ -89,6 +96,11 @@ under KI-Zugänge if a device is lost.
   Code connectors on the same key variable (e.g. a
   `headersHelper` that reads `MSB_CMS_TOKEN` from `.env`), so a renewed key is
   entered once.
+- The skill `public/skill/msb-cms-bilder/` is served as plain files. Its `upload.mjs`
+  has no dependencies, reads address and key from the member's Claude Code
+  connection (`~/.claude.json`) and calls `uploadMedia`. Installed copies don't
+  update themselves: keep the tool's arguments compatible. Tests:
+  `tests/unit/skill-upload.test.ts`.
 - Deleting a user deletes their keys first (the plugin's `user_id` is NOT NULL
   with `ON DELETE set null`, which otherwise blocks the delete).
 - `previewLink` (`src/plugins/mcp/previewLink.ts`) signs a token (HMAC with a

@@ -122,7 +122,7 @@ const MEDIA_SOURCES = [
   { dir: path.join(ROOT, 'public', 'brand'), prefixes: ['/brand'] },
 ]
 /** Copied wholesale (small, and referenced by plain <img src>). */
-const PUBLIC_SKIP = new Set(['media', 'diday', 'brand', 'hilfe'])
+const PUBLIC_SKIP = new Set(['media', 'diday', 'brand', 'hilfe', 'skill'])
 
 const RASTER_RE = /\.(jpe?g|png|webp)$/i
 

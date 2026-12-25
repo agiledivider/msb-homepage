@@ -25,5 +25,7 @@ public/media
 # local cruft inside the allowed folders
 **/.DS_Store
 **/*.md
+# except the Claude Code skill members download from the help page (S5.44)
+!public/skill/**/*.md
 **/*.db
 **/*.db-*

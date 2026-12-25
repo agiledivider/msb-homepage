@@ -55,8 +55,12 @@
       "startS": 58
     },
     {
-      "title": "Prüfen und einreichen",
+      "title": "Bilder hochladen",
       "startS": 67
+    },
+    {
+      "title": "Prüfen und einreichen",
+      "startS": 97
     }
   ],
   "event": [
