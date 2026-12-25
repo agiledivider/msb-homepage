@@ -2,7 +2,7 @@ import { DefaultNav } from '@payloadcms/next/rsc'
 import { EntityType, groupNavItems } from '@payloadcms/ui/shared'
 import type { ServerProps, StaticLabel } from 'payload'
 import { formatAdminURL } from 'payload/shared'
-import { isAdmin } from '@/plugins/editorial/access'
+import { isAdmin } from '@/access/roles'
 import { NavRail } from './NavRail'
 import type { RailGroup } from './railEntries'
 

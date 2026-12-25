@@ -1,6 +1,6 @@
 import type { Field, FieldHook } from 'payload'
 import { hasPermission } from 'payload-rbac-plugin'
-import { EDITORIAL_REVIEW, isReviewer } from './access'
+import { EDITORIAL_REVIEW, isReviewer } from '@/access/roles'
 
 /**
  * Computes `canReview` from the RBAC permission system so the (client-side)

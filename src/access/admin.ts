@@ -1,8 +1,8 @@
 import type { Access, FieldAccess } from 'payload'
-import { isAdmin } from '@/plugins/editorial/access'
+import { isAdmin } from './roles'
 
 /**
- * "admin" = holds the `editorial:admin` RBAC permission (see plugins/editorial).
+ * "admin" = holds the `editorial:admin` RBAC permission (roles.ts).
  * Used to lock down the meta collections (users, roles, permissions) so the
  * permission system itself can't be edited by non-admins.
  */

@@ -1,6 +1,6 @@
 import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, Config, Plugin } from 'payload'
-import { folderPath, mediaRefs } from '../../seed/folderPlan'
 import { ensureFolder, FILED, type FiledCollection, folderOf, mediaNames, soleMediaOwners } from './file'
+import { folderPath, mediaRefs } from './folderPlan'
 
 /** Set in `req.context` to save without automatic filing (e.g. the filing runner itself). */
 export const AUTOFILE_SKIP = 'autofileSkip'

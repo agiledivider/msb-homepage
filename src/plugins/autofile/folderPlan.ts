@@ -1,7 +1,7 @@
 import type { Field } from 'payload'
 
 /* -------------------------------------------------------------------------
-   Pure planning for run-file-folders.ts: where a post or event belongs
+   Pure planning for filing (plugin.ts, seed/run-file-folders.ts): where a post or event belongs
    (Blog|Events / year / month) and which images belong to exactly one of them.
    ------------------------------------------------------------------------- */
 

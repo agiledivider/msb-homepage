@@ -1,6 +1,6 @@
 import type { CollectionSlug, Endpoint, PayloadRequest } from 'payload'
 import { isCmsUser } from '@/access/admin'
-import { isReviewer } from '../access'
+import { isReviewer } from '@/access/roles'
 import { EDITORIAL_SKIP } from '../types'
 
 type Body = { collection?: string; id?: string | number; action?: string; note?: string }

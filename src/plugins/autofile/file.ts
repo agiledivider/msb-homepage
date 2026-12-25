@@ -1,5 +1,5 @@
 import type { Field, Payload, PayloadRequest } from 'payload'
-import { mediaFieldNames, mediaRefs, soleOwners } from '../../seed/folderPlan'
+import { mediaFieldNames, mediaRefs, soleOwners } from './folderPlan'
 
 /* Payload-side helpers for filing into Blog|Events / year / month, shared by
    the save hooks (plugin.ts) and the one-off runner (src/seed/run-file-folders.ts). */

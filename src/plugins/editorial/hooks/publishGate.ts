@@ -1,6 +1,6 @@
 import type { CollectionBeforeChangeHook } from 'payload'
 import { APIError } from 'payload'
-import { isReviewer } from '../access'
+import { isReviewer } from '@/access/roles'
 import { onlyFiled } from '../filing'
 import { EDITORIAL_SKIP } from '../types'
 import { editorIntent, mayNotPublish } from './keepLive'

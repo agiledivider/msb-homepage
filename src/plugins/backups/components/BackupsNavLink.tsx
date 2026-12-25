@@ -1,5 +1,5 @@
 import type { ServerProps } from 'payload'
-import { isAdmin } from '@/plugins/editorial/access'
+import { isAdmin } from '@/access/roles'
 import { BackupsNavLinkClient } from './BackupsNavLinkClient'
 
 /** "Backups" in the admin sidebar, for admins only. The view checks rights again. */

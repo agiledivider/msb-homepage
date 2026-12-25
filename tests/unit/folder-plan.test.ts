@@ -3,7 +3,7 @@
  * only the images that belong to exactly one of them.
  */
 import { describe, expect, it } from 'vitest'
-import { folderPath, mediaFieldNames, mediaRefs, soleOwners } from '@/seed/folderPlan'
+import { folderPath, mediaFieldNames, mediaRefs, soleOwners } from '@/plugins/autofile/folderPlan'
 
 describe('folderPath', () => {
   it.each([

@@ -1,5 +1,5 @@
 import type { ServerProps } from 'payload'
-import { isAdmin } from '@/plugins/editorial/access'
+import { isAdmin } from '@/access/roles'
 import { kanidmEnabled } from '@/plugins/oidc'
 import { kanidmCheckConfig } from '../directory'
 import { checkNotice } from '../status'

@@ -1,6 +1,6 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 import { isCmsUser } from '@/access/admin'
-import { isReviewer } from '../../editorial/access'
+import { isReviewer } from '@/access/roles'
 import { publisherToken, publisherUrl } from '../types'
 
 /**

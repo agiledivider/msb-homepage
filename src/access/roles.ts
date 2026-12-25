@@ -1,7 +1,7 @@
 import { hasPermission } from 'payload-rbac-plugin'
 
 /**
- * Editorial capability checks, sourced from the RBAC permission system
+ * Who may review and who is an admin, for the whole CMS. Sourced from the RBAC permission system
  * (payload-rbac-plugin) — the single source of truth for roles. On authenticated
  * requests `req.user.roles` is populated with each role's permissions, which is
  * what `hasPermission` reads (the same mechanism the collections' `checkPermission`

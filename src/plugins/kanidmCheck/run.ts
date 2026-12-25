@@ -1,7 +1,7 @@
 import { type SQLiteAdapter, sql } from '@payloadcms/db-sqlite'
 import type { Payload } from 'payload'
+import { isAdmin } from '@/access/roles'
 import { startServerTimer } from '@/lib/serverTimer'
-import { isAdmin } from '../editorial/access'
 import { fetchCmsMembers, type KanidmCheckConfig, kanidmCheckConfig } from './directory'
 import { type Account, type Change, planChanges } from './plan'
 import { CheckFailed, type CheckStatus, isDue } from './status'

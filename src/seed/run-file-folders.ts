@@ -1,9 +1,9 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import { ensureFolder, FILED, type FiledCollection, folderOf, type Id, soleMediaOwners } from '../plugins/autofile/file'
+import { folderPath } from '../plugins/autofile/folderPlan'
 import { AUTOFILE_SKIP } from '../plugins/autofile/plugin'
 import { EDITORIAL_SKIP } from '../plugins/editorial/types'
-import { folderPath } from './folderPlan'
 
 /* Files every event under Events / <year> / <month> (by event date) and every
    blog post under Blog / <year> / <month> (by publish date), Berlin time.

@@ -1,6 +1,6 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 import { isCmsUser } from '@/access/admin'
-import { isAdmin } from '@/plugins/editorial/access'
+import { isAdmin } from '@/access/roles'
 import {
   backupApiConfig,
   checkUpload,

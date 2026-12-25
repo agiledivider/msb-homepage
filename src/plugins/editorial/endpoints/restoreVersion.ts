@@ -1,5 +1,5 @@
 import type { Endpoint } from 'payload'
-import { isReviewer } from '../access'
+import { isReviewer } from '@/access/roles'
 
 const PATH = '/versions/:id'
 

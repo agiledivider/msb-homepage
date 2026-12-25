@@ -1,5 +1,5 @@
 import type { Config, Field, Plugin } from 'payload'
-import { isReviewer } from './access'
+import { isReviewer } from '@/access/roles'
 import { restoreAsDraftEndpoint } from './endpoints/restoreVersion'
 import { makeTransitionEndpoint } from './endpoints/transition'
 import { canReviewField, reviewFields } from './fields'

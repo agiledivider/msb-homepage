@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 import { hasPermission } from 'payload-rbac-plugin'
-import { isReviewer } from '../access'
+import { isReviewer } from '@/access/roles'
 import { DashboardActions } from './DashboardActions'
 
 type Props = { payload: Payload; user?: unknown }
