@@ -30,10 +30,11 @@ const migrationSql = readdirSync(MIGRATIONS)
 
 describe('custom MCP tools (fitness)', () => {
   it('finds the custom tools', () => {
-    expect(toolNames).toEqual(expect.arrayContaining(['uploadMedia', 'previewLink']))
+    expect(toolNames).toEqual(expect.arrayContaining(['redaktionsLeitfaden', 'uploadMedia', 'previewLink']))
   })
 
-  it.each(toolNames)('%s has a migration for its key column', (name) => {
-    expect(migrationSql).toContain(`payload_mcp_tool_${snake(name)}`)
+  it.each(toolNames)('%s has a migration that switches it on for existing keys', (name) => {
+    // The default also fills the column of keys that exist already: they get the new tool.
+    expect(migrationSql).toMatch(new RegExp(`ADD .{2}payload_mcp_tool_${snake(name)}.{2} integer DEFAULT true`))
   })
 })

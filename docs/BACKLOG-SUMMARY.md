@@ -2,7 +2,7 @@
 
 Generated from [BACKLOG.md](BACKLOG.md) by `scripts/backlog-summary.sh`; don't edit by hand.
 
-**48 open · 75 done** · ✅ 75 · ⏳ 47 · ⏭️ 1
+**48 open · 76 done** · ✅ 76 · ⏳ 47 · ⏭️ 1
 
 ## Blockers (2/2 done)
 
@@ -34,40 +34,40 @@ All done.
 
 - ⏳ [S4.8 — Feed site patterns back into the styleguide (S)](BACKLOG.md#L405)
 
-## E5 — Visitor and editor features (22/44 done)
+## E5 — Visitor and editor features (23/45 done)
 
 - ⏳ [S5.3 — Editors can set every label on the homepage carousel and lists (M)](BACKLOG.md#L468)
 - ⏳ [S5.5 — People apply for membership on the website (S)](BACKLOG.md#L481)
 - ⏳ [S5.6 — Visitors plan their trip by bus and train from the footer (S)](BACKLOG.md#L487)
 - ⏳ [S5.8 — Editors jump from a page on the site straight to editing it (S)](BACKLOG.md#L501)
 - ⏳ [S5.18 — The hero preview says when an item will not appear in the hero (S)](BACKLOG.md#L582)
-- ⏳ [S5.20 — Any member's AI writes CMS content the way the Verein wants it (M)](BACKLOG.md#L596)
-- ⏳ [S5.21 — Members hand their AI a photo of any size (S)](BACKLOG.md#L607)
-- ⏳ [S5.22 — Editors schedule content to go live at a set time (M)](BACKLOG.md#L614)
-- ⏳ [S5.24 — Visitors see when the MakerSpace is usually open (M)](BACKLOG.md#L630)
-- ⏳ [S5.26 — The hero preview shows an editor's change as soon as the draft is saved (S)](BACKLOG.md#L645)
-- ⏳ [S5.27 — Editors give a photo in a text its own visible caption (S)](BACKLOG.md#L651)
-- ⏳ [S5.28 — Editors check the focal point in the shapes the site crops to (S)](BACKLOG.md#L657)
-- ⏳ [S5.29 — Event pages fit a phone screen (S)](BACKLOG.md#L663)
-- ⏳ [S5.30 — Editors' AI fills a draft from an existing text without retyping it (M)](BACKLOG.md#L669)
-- ⏳ [S5.31 — Search engines show our events as events (S)](BACKLOG.md#L675)
-- ⏳ [S5.40 — The start page shows only the next date of each series (S)](BACKLOG.md#L714)
-- ⏳ [S5.41 — A series with ticket sign-up creates its pretix dates too (M)](BACKLOG.md#L720)
-- ⏳ [S5.33 — Blog posts lead readers on and show up well in search (S)](BACKLOG.md#L748)
-- ⏳ [S5.34 — Editors cancel an event with one switch (S)](BACKLOG.md#L754)
-- ⏳ [S5.35 — Visitors and members pay a donation or the membership fee with Wero (S)](BACKLOG.md#L760)
-- ⏳ [S5.36 — Multi-day events span their days in the calendar view (S)](BACKLOG.md#L766)
-- ⏳ [S5.37 — Visitors get from the start page's event list to all events (S)](BACKLOG.md#L772)
+- ⏳ [S5.45 — Claude gets the CMS skills straight from the connection (S)](BACKLOG.md#L612)
+- ⏳ [S5.21 — Members hand their AI a photo of any size (S)](BACKLOG.md#L619)
+- ⏳ [S5.22 — Editors schedule content to go live at a set time (M)](BACKLOG.md#L626)
+- ⏳ [S5.24 — Visitors see when the MakerSpace is usually open (M)](BACKLOG.md#L642)
+- ⏳ [S5.26 — The hero preview shows an editor's change as soon as the draft is saved (S)](BACKLOG.md#L657)
+- ⏳ [S5.27 — Editors give a photo in a text its own visible caption (S)](BACKLOG.md#L663)
+- ⏳ [S5.28 — Editors check the focal point in the shapes the site crops to (S)](BACKLOG.md#L669)
+- ⏳ [S5.29 — Event pages fit a phone screen (S)](BACKLOG.md#L675)
+- ⏳ [S5.30 — Editors' AI fills a draft from an existing text without retyping it (M)](BACKLOG.md#L681)
+- ⏳ [S5.31 — Search engines show our events as events (S)](BACKLOG.md#L687)
+- ⏳ [S5.40 — The start page shows only the next date of each series (S)](BACKLOG.md#L726)
+- ⏳ [S5.41 — A series with ticket sign-up creates its pretix dates too (M)](BACKLOG.md#L732)
+- ⏳ [S5.33 — Blog posts lead readers on and show up well in search (S)](BACKLOG.md#L760)
+- ⏳ [S5.34 — Editors cancel an event with one switch (S)](BACKLOG.md#L766)
+- ⏳ [S5.35 — Visitors and members pay a donation or the membership fee with Wero (S)](BACKLOG.md#L772)
+- ⏳ [S5.36 — Multi-day events span their days in the calendar view (S)](BACKLOG.md#L778)
+- ⏳ [S5.37 — Visitors get from the start page's event list to all events (S)](BACKLOG.md#L784)
 
 ## E6 — Playbook retrofit (6/13 done)
 
-- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L814)
-- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L819)
-- ⏳ [S6.5 — One command proves "done" (S)](BACKLOG.md#L824)
-- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L829)
-- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L834)
-- ⏳ [S6.12 — Errors on the live site are recorded and noticed (M)](BACKLOG.md#L882)
-- ⏳ [S6.13 — Images get smaller again and a code change pushes less (M)](BACKLOG.md#L888)
+- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L826)
+- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L831)
+- ⏳ [S6.5 — One command proves "done" (S)](BACKLOG.md#L836)
+- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L841)
+- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L846)
+- ⏳ [S6.12 — Errors on the live site are recorded and noticed (M)](BACKLOG.md#L894)
+- ⏳ [S6.13 — Images get smaller again and a code change pushes less (M)](BACKLOG.md#L900)
 
 ## E7 — Legacy migration (1/1 done)
 
@@ -75,11 +75,11 @@ All done.
 
 ## E9 — Admin area polish (7/11 done)
 
-- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L967)
-- ⏳ [S9.8 — Editors see where a picture or document is used (S)](BACKLOG.md#L973)
-- ⏳ [S9.9 — A picture or document that is still used can't be deleted (S)](BACKLOG.md#L979)
-- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L987)
+- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L979)
+- ⏳ [S9.8 — Editors see where a picture or document is used (S)](BACKLOG.md#L985)
+- ⏳ [S9.9 — A picture or document that is still used can't be deleted (S)](BACKLOG.md#L991)
+- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L999)
 
 ## E10 — Werkstätten (4/5 done)
 
-- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1042)
+- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1054)

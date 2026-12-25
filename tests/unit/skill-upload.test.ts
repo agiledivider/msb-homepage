@@ -1,5 +1,5 @@
 /**
- * The Claude Code skill members install from the help page (public/skill): it
+ * The picture upload script the AI guide points to (public/skill, once installed as a skill): it
  * finds the CMS connection, never leaks the key and calls uploadMedia with
  * arguments the server really knows.
  */

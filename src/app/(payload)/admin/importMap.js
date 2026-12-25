@@ -47,6 +47,7 @@ import { StickyErrors as StickyErrors_1a440c7f6a51a4689259269af4c97a13 } from '.
 import { BackupsView as BackupsView_51b8e52c7315dd6a437f9e6a7eff7074 } from '../../../plugins/backups/components/BackupsView'
 import { StatsView as StatsView_c9a79a1bffe2972b8963b0327ae5b3e7 } from '../../../plugins/stats/components/StatsView'
 import { HelpView as HelpView_d420d6d6cd56e0a5b61210b6ca5eec2a } from '../../../plugins/help/components/HelpView'
+import { GuideView as GuideView_d6a5fd906b899e3bdcbde49d5de6abd8 } from '../../../plugins/help/components/GuideView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -100,5 +101,6 @@ export const importMap = {
   "/plugins/backups/components/BackupsView#BackupsView": BackupsView_51b8e52c7315dd6a437f9e6a7eff7074,
   "/plugins/stats/components/StatsView#StatsView": StatsView_c9a79a1bffe2972b8963b0327ae5b3e7,
   "/plugins/help/components/HelpView#HelpView": HelpView_d420d6d6cd56e0a5b61210b6ca5eec2a,
+  "/plugins/help/components/GuideView#GuideView": GuideView_d6a5fd906b899e3bdcbde49d5de6abd8,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

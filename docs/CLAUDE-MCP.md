@@ -27,13 +27,23 @@ reviewer approves it in the CMS, as with any other draft.
 3. Ask, e.g. "Leg aus diesem Flyer einen Termin an: …". Claude answers with the
    draft it created. Open it in the CMS, check it, and submit it for review.
 
-4. **Images:** Claude Code users install the skill `msb-cms-bilder` once (copy the
-   sentence under **Hilfe** in the CMS) and then just name a file on their computer.
-   Everyone else uploads the photo under **Medien → Neu erstellen** and tells the AI
+   Before it writes, the AI fetches the Verein's guide by itself (see "The guide").
+
+4. **Images:** Claude Code users just name a file on their computer; nothing to
+   install except Node.js. Everyone else uploads the photo under **Medien → Neu erstellen** and tells the AI
    the file name. For an image already on the web, its address is enough (up to 10 MB).
 
 The key acts as you. Treat it like a password: don't share it, and delete it
 under KI-Zugänge if a device is lost.
+
+## The guide (KI-Leitfaden)
+
+Every connected AI gets the same editorial guide from the tool
+`redaktionsLeitfaden`: fixed rules, how we write, which image fits where, dates,
+workshops, and what every field is for. People read the same text in the CMS under
+**Hilfe → KI-Leitfaden** (CMS login needed, read-only). It lives in the code
+(`src/plugins/mcp/guide/`), so a change comes with a website update; nobody has to
+change anything on their side.
 
 ## What Claude can and can't do
 
@@ -49,6 +59,9 @@ under KI-Zugänge if a device is lost.
   version; on a live page it's a new draft version next to the live one, which
   stays online unchanged.
 - "Erstellt von" shows the key's owner; review fields can't be set by Claude.
+- **Workshops:** when Claude saves a post, event or series without a workshop, the
+  answer reminds it to check them. Leaving it empty is allowed. A date of a series
+  is only reminded about when its series has workshops.
 - **Uploads are public right away** (media has no drafts) and carry the
   "Von Claude hochgeladen" marker, also as a column in the media list. The static
   site only copies a file once a published post or event uses it.
@@ -62,7 +75,7 @@ under KI-Zugänge if a device is lost.
   editor rather than guessing. Editors answer in the media sidebar ("Personen auf
   dem Bild"); older photos show "Noch nicht geklärt" until someone answers.
 - An image dropped into a chat can't be uploaded as a file: Claude sees the
-  picture, not its bytes. Use the skill or the media library (step 4). MCP's own
+  picture, not its bytes. Name the file or use the media library (step 4). MCP's own
   file uploads don't work for connectors members add themselves (checked
   2026-12-25, S5.21).
 - Without a valid key the endpoint answers 401.
@@ -74,6 +87,21 @@ under KI-Zugänge if a device is lost.
 
 - `@payloadcms/plugin-mcp` (`src/plugins/mcp/index.ts`) serves `/api/mcp`.
   Keys live in `payload-mcp-api-keys`, each bound to the user who created it.
+- The guide is text in `src/plugins/mcp/guide/`: `rules.ts` (always applies),
+  `editorial.ts` (how we write), `fields.ts` (every field an AI can write, page
+  blocks included, and `NOT_FOR_AI` with reasons). `format.ts` turns it into the
+  tool's Markdown, `src/plugins/help/components/GuideText.tsx` into the CMS page.
+  Tone and picture rules come from the public styleguide (chapters "Bildsprache"
+  and "Sprache"); when they change there, update `editorial.ts`.
+  **A new or changed field needs its line there:**
+  `tests/integration/mcp-guide-fields.test.ts` compares it with the real config and
+  names what is missing.
+- An AI learns about the guide from the server instructions (`instructions.ts`;
+  Claude Code cuts them at 4,096 characters, some clients drop them) and from the
+  description of every write tool.
+- The workshop reminder (`workshopReminder.ts`) uses the plugin's `overrideResponse`.
+  The plugin calls it after finds and errors too, so it checks the answer's first
+  words; `mcp.test.ts` notices if an update changes them.
 - `overrideAuth` reloads the key's user with roles and permissions; the plugin
   loads it without them, which would fail every RBAC check.
 - `mcpDraftOnly` (editorial plugin, `beforeOperation`) forces Payload's `draft`
@@ -96,10 +124,12 @@ under KI-Zugänge if a device is lost.
   Code connectors on the same key variable (e.g. a
   `headersHelper` that reads `MSB_CMS_TOKEN` from `.env`), so a renewed key is
   entered once.
-- The skill `public/skill/msb-cms-bilder/` is served as plain files. Its `upload.mjs`
-  has no dependencies, reads address and key from the member's Claude Code
-  connection (`~/.claude.json`) and calls `uploadMedia`. Installed copies don't
-  update themselves: keep the tool's arguments compatible. Tests:
+- `public/skill/msb-cms-bilder/` is served as plain files. The guide tells an AI
+  that can run commands to fetch `upload.mjs` fresh from the CMS each time and run
+  it; before S5.20 members installed the folder as a skill. The script has no
+  dependencies, reads address and key from the member's Claude Code
+  connection (`~/.claude.json`) and calls `uploadMedia`. Copies installed earlier
+  don't update themselves: keep the tool's arguments compatible. Tests:
   `tests/unit/skill-upload.test.ts`.
 - Deleting a user deletes their keys first (the plugin's `user_id` is NOT NULL
   with `ON DELETE set null`, which otherwise blocks the delete).

@@ -8,40 +8,15 @@ import {
   UnauthorizedError,
 } from 'payload'
 import { accessEnded } from '../oidc/accessEnded'
+import { makeGuideTool } from './guideTool'
+import { GUIDE_FIRST, INSTRUCTIONS } from './instructions'
 import { type KeyLifetime, keyIsValid, keyLifetimeFields, shouldStampLastUsed } from './keyLifetime'
 import { makePreviewLinkTool } from './previewLink'
 import { makeUploadMediaTool } from './uploadMedia'
+import { remindOfWorkshops } from './workshopReminder'
 
 /** What Claude may do per collection. No deletes; new media only via `uploadMedia`. */
 const writable = { find: true, create: true, update: true }
-
-const INSTRUCTIONS = `MakerSpace Bonn e.V. website CMS. Write content in German unless asked otherwise.
-Everything you create or change is saved as a draft and never goes live by itself:
-after you're done, tell the editor to open the draft in the CMS, check it and
-submit it for review there. You can't publish, approve or delete anything.
-Say plainly that the draft is not submitted yet and that they have to do it.
-Find existing media first if a post or event should show an image; to add a
-new one, use uploadMedia (public https URL or base64 content) and set its ID as
-the post's cover or the event's image. Uploaded files are public right away.
-Never send a local photo as base64 through the conversation (too large). If you
-can run commands, use the skill msb-cms-bilder, which shrinks and uploads it; if
-it isn't installed, point to "Hilfe" in the CMS. Otherwise ask the editor to
-upload the photo in the CMS under "Medien", "Neu erstellen", and to tell you the
-file name; then find it with findMedia (filename or alt) and use its ID.
-For an AI-made image pass aiLabel "generated" ("edited" for an AI-changed photo);
-the site draws the KI label itself, so never put a label into the file.
-For every image pass people: "none" (no recognisable person) or "consent" (the
-people shown agreed, for the website by name; parents for children). Ask the
-editor if you don't know; never guess.
-To check how a post or event looks (homepage hero and its own page), call
-previewLink and open the link in a browser; it is valid for 15 minutes.
-Keep titles short: at most 70 characters for blog posts and 60 for events
-(the start-page hero has no room for more); dates, prices and details go
-into the subtitle or the text.
-Workshops (Werkstätten) are fixed-template pages: fill their fields, don't invent
-facts. Which machines need an Einweisung, contact names, opening times and prices
-must come from the editor; leave a field empty rather than guess. Link events and
-blog posts to a workshop through their "workshops" field.`
 
 /**
  * A new key may use every capability configured above (the plugin defaults
@@ -63,6 +38,10 @@ const KEY_TEXTS: Record<string, { label: string; description?: string }> = {
   find: { label: 'Lesen' },
   create: { label: 'Anlegen' },
   update: { label: 'Ändern' },
+  redaktionsLeitfaden: {
+    label: 'KI-Leitfaden lesen',
+    description: 'Die Regeln des Vereins für Texte, Bilder und Termine. Bitte angehakt lassen.',
+  },
   uploadMedia: {
     label: 'Bilder und PDFs hochladen',
     description: 'Hochgeladene Dateien sind sofort öffentlich erreichbar.',
@@ -105,18 +84,32 @@ const germanKeyField = (field: Field): Field => {
 const basePlugin = mcpPlugin({
   userCollection: 'users',
   collections: {
-    blog: { enabled: writable, description: 'Blog posts of the MakerSpace (Blog).' },
-    events: { enabled: writable, description: 'Events: workshops, open evenings, meetups (Termine).' },
+    blog: {
+      enabled: writable,
+      description: `Blog posts of the MakerSpace (Blog). ${GUIDE_FIRST}`,
+      overrideResponse: remindOfWorkshops('blog'),
+    },
+    events: {
+      enabled: writable,
+      description: `Events: workshops, open evenings, meetups (Termine). ${GUIDE_FIRST}`,
+      overrideResponse: remindOfWorkshops('events'),
+    },
     series: {
       enabled: writable,
       description:
-        'Recurring event series (Reihen), one page each at /events/reihe/<slug>: rhythm, description, text. Each date stays an event; set its "series" field to link it.',
+        'Recurring event series (Reihen), one page each at /events/reihe/<slug>: rhythm, description, text. ' +
+        `Each date stays an event; set its "series" field to link it. ${GUIDE_FIRST}`,
+      overrideResponse: remindOfWorkshops('series'),
     },
-    pages: { enabled: writable, description: 'Content pages built from blocks, e.g. Verein, Mitmachen.' },
+    pages: {
+      enabled: writable,
+      description: `Content pages built from blocks, e.g. Verein, Mitmachen. ${GUIDE_FIRST}`,
+    },
     workshops: {
       enabled: writable,
       description:
-        'Workshops (Werkstätten), one page each at /werkzeug/<slug>: promise, quick facts, activities, machines with access, safety, material, contact.',
+        'Workshops (Werkstätten), one page each at /werkzeug/<slug>: promise, quick facts, activities, machines ' +
+        `with access, safety, material, contact. ${GUIDE_FIRST}`,
     },
     media: {
       enabled: { find: true },
@@ -124,7 +117,7 @@ const basePlugin = mcpPlugin({
     },
   },
   mcp: {
-    tools: [makeUploadMediaTool(), makePreviewLinkTool()],
+    tools: [makeGuideTool(), makeUploadMediaTool(), makePreviewLinkTool()],
     serverOptions: {
       serverInfo: { name: 'MakerSpace Bonn CMS', version: '1.0.0' },
       instructions: INSTRUCTIONS,

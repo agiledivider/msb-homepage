@@ -11,6 +11,8 @@ import type { Payload, PayloadRequest } from 'payload'
 import { createLocalReq } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { EDITORIAL_SKIP } from '@/plugins/editorial/types'
+import { guideMarkdown } from '@/plugins/mcp/guide'
+import { RICH_TEXT_EXAMPLE } from '@/plugins/mcp/guide/fields'
 
 let payload: Payload
 
@@ -192,6 +194,128 @@ describe('Claude via MCP', () => {
 
     expect(result?.isError ?? true).toBe(true)
     expect(await findBySlug('pages', slug, true)).toBeUndefined()
+  })
+})
+
+describe('the editorial guide (S5.20)', () => {
+  it('reaches the AI from three sides: instructions, tool list and tool', async () => {
+    const init = await mcp(editor.key, 'initialize', {
+      protocolVersion: '2025-03-26',
+      capabilities: {},
+      clientInfo: { name: 'test', version: '1' },
+    })
+    const instructions = String(init.body.result?.instructions)
+    expect(instructions.indexOf('redaktionsLeitfaden')).toBeGreaterThan(-1)
+    expect(instructions.indexOf('redaktionsLeitfaden')).toBeLessThan(200)
+    // Claude Code cuts them at 4,096 characters
+    expect(instructions.length).toBeLessThan(3000)
+
+    // not every client passes the instructions on
+    const list = await mcp(reviewer.key, 'tools/list')
+    const tools = (list.body.result?.tools ?? []) as { name: string; description: string }[]
+    const writing = tools.filter((t) => /^(create|update)/.test(t.name))
+    expect(writing.length).toBe(10)
+    expect(writing.filter((t) => !t.description.includes('redaktionsLeitfaden'))).toEqual([])
+    expect(tools.map((t) => t.name)).toContain('redaktionsLeitfaden')
+  })
+
+  it('comes as a whole, with the address of this CMS', async () => {
+    const result = await callTool(editor.key, 'redaktionsLeitfaden', {})
+
+    const { siteOrigin } = await import('@/lib/requestSecurity')
+    expect(result.isError).toBeFalsy()
+    expect(result.content?.[0]?.text).toBe(guideMarkdown(siteOrigin(process.env)))
+    for (const part of ['Feste Regeln', 'So schreiben wir', 'Felder im CMS', '/skill/msb-cms-bilder/upload.mjs'])
+      expect(result.content?.[0]?.text).toContain(part)
+  })
+
+  it('shows formatted text the way the CMS accepts it', async () => {
+    const slug = `leitfaden-${randomUUID()}`
+    const result = await callTool(editor.key, 'createBlog', {
+      title: 'Aus dem Leitfaden',
+      slug,
+      body: RICH_TEXT_EXAMPLE,
+    })
+
+    expect(result.content?.[0]?.text).toMatch(/created successfully/)
+    const { convertLexicalToPlaintext } = await import('@payloadcms/richtext-lexical/plaintext')
+    const body = (await findBySlug('blog', slug, true))?.body as never
+    expect(convertLexicalToPlaintext({ data: body })).toMatch(/Komm zur Offenen Tür\.\s+Mitbringen\s+Neugier/)
+  })
+})
+
+describe('saving without a workshop (S5.20)', () => {
+  const REMINDER = /no workshop \(Werkstatt\)/
+  const DATE = '2027-03-14T12:00:00.000Z'
+  let writer: Awaited<ReturnType<typeof aUserWithKey>>
+  let workshopId: number
+
+  beforeAll(async () => {
+    writer = await aUserWithKey('writer', [...REVIEWER_PERMS, 'series:create', 'series:read', 'series:update'])
+    const workshop = await payload.create({
+      collection: 'workshops',
+      data: { title: 'Holz', slug: `holz-${randomUUID()}`, _status: 'published', reviewStatus: 'approved' } as never,
+      context: { [EDITORIAL_SKIP]: true },
+    })
+    workshopId = workshop.id as number
+  })
+
+  const save = async (tool: string, args: Record<string, unknown>) => {
+    const result = await callTool(writer.key, tool, args)
+    const text = result.content?.[0]?.text ?? ''
+    expect(result.isError).toBeFalsy()
+    expect(text).toMatch(/successfully|Multiple documents updated/)
+    return { text, id: Number(text.match(/"id":(\d+)/)?.[1]) }
+  }
+  const unique = (title: string) => ({ title, slug: `${title.toLowerCase()}-${randomUUID()}` })
+
+  it.each([
+    ['createBlog', {}],
+    ['createEvents', { date: DATE }],
+    ['createSeries', {}],
+  ])('%s reminds the AI, and not once a workshop is set', async (tool, extra) => {
+    expect((await save(tool, { ...unique('Ohne'), ...extra })).text).toMatch(REMINDER)
+    expect((await save(tool, { ...unique('Mit'), ...extra, workshops: [workshopId] })).text).not.toMatch(REMINDER)
+  })
+
+  it('reminds on a change, until the workshop is there', async () => {
+    const { id } = await save('createBlog', unique('Später'))
+    expect((await save('updateBlog', { id, subtitle: 'Neu' })).text).toMatch(REMINDER)
+    expect((await save('updateBlog', { id, workshops: [workshopId] })).text).not.toMatch(REMINDER)
+    expect((await save('updateBlog', { id, subtitle: 'Neuer' })).text).not.toMatch(REMINDER)
+  })
+
+  it('knows the workshops even when the answer leaves them out', async () => {
+    const args = { ...unique('Auswahl'), workshops: [workshopId], select: { title: true } }
+    expect((await save('createBlog', args)).text).not.toMatch(REMINDER)
+  })
+
+  it('names only the entries without one when several change', async () => {
+    const without = await save('createBlog', unique('Mehrere'))
+    const having = await save('createBlog', { ...unique('Mehrere'), workshops: [workshopId] })
+    const where = JSON.stringify({ id: { in: [without.id, having.id] } })
+
+    const { text } = await save('updateBlog', { where, subtitle: 'Alle' })
+    expect(text).toMatch(new RegExp(`assigned to ID ${without.id}\\.`))
+  })
+
+  it("leaves a date alone when its series has none either, else points to the series' workshops", async () => {
+    const plain = await save('createSeries', unique('Offen'))
+    const wood = await save('createSeries', { ...unique('Holztreff'), workshops: [workshopId] })
+
+    const inPlain = await save('createEvents', { ...unique('Termin'), date: DATE, series: plain.id })
+    expect(inPlain.text).not.toMatch(REMINDER)
+    const inWood = await save('createEvents', { ...unique('Termin'), date: DATE, series: wood.id })
+    expect(inWood.text).toMatch(/has no workshop \(Werkstatt\), but its series does/)
+  })
+
+  it('stays quiet when reading, on errors, and for pages', async () => {
+    const { id } = await save('createBlog', unique('Lesen'))
+    expect((await callTool(writer.key, 'findBlog', { id })).content?.[0]?.text).not.toMatch(REMINDER)
+    const refused = await callTool(writer.key, 'updateBlog', { id: 999_999, subtitle: 'x' })
+    expect(refused.content?.[0]?.text).toMatch(/Error/)
+    expect(refused.content?.[0]?.text).not.toMatch(REMINDER)
+    expect((await save('createPages', unique('Seite'))).text).not.toMatch(REMINDER)
   })
 })
 

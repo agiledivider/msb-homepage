@@ -5,6 +5,8 @@ export type HelpVideo = { id: string; title: string; intro: string; chapters: Ch
 export type Chapter = { title: string; startS: number }
 
 export const HELP_PATH = '/hilfe'
+/** The KI-Leitfaden to read (S5.20), linked from the help page. */
+export const GUIDE_PATH = `${HELP_PATH}/ki-leitfaden`
 
 export const HELP_VIDEOS: HelpVideo[] = [
   {

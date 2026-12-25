@@ -745,6 +745,34 @@ html[data-theme] {
     font-size: 13px;
   }
 }
+.msb-help__back {
+  margin: 16px 0 0;
+}
+.msb-guide {
+  max-width: 760px;
+
+  p,
+  li {
+    line-height: 1.6;
+  }
+  p {
+    margin: 0 0 10px;
+  }
+  ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 6px;
+  }
+  code {
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: var(--fond);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+}
 .msb-help__player {
   display: grid;
   gap: 16px;
