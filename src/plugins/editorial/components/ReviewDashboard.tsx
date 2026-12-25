@@ -1,13 +1,12 @@
 import type { Payload } from 'payload'
 import { hasPermission } from 'payload-rbac-plugin'
 import { isReviewer } from '@/access/roles'
+import { loadOpenDrafts, loadReviewQueue, type OpenDraft, type QueueGroup } from '../queues'
 import { DashboardActions } from './DashboardActions'
 
 type Props = { payload: Payload; user?: unknown }
 
-type Doc = { id: string | number; title?: string }
-type Group = { slug: string; docs: Doc[] }
-type Section = { key: string; label: string; desc: string; status: string; groups: Group[]; total: number }
+type Section = { key: string; label: string; desc: string; status: string; groups: QueueGroup[]; total: number }
 
 /** Collections that opted into the workflow carry a top-level `reviewStatus`. */
 const workflowCollections = (payload: Payload): string[] =>
@@ -20,98 +19,8 @@ const loadSection = async (
   collections: string[],
   base: Omit<Section, 'groups' | 'total'>,
 ): Promise<Section> => {
-  const groups = await Promise.all(
-    collections.map(async (slug) => {
-      const res = await payload.find({
-        collection: slug as never,
-        where: { reviewStatus: { equals: base.status } } as never,
-        draft: true,
-        overrideAccess: true,
-        depth: 0,
-        limit: 25,
-      })
-      return { slug, docs: res.docs as Doc[] }
-    }),
-  )
+  const groups = await loadReviewQueue(payload, collections, base.status)
   return { ...base, groups, total: groups.reduce((n, g) => n + g.docs.length, 0) }
-}
-
-/** S9.5: a draft nobody has submitted yet, with who saved it last. */
-export type OpenDraft = {
-  collection: string
-  collectionLabel: string
-  id: string | number
-  title: string
-  updatedAt: string
-  /** null: saved without a logged-in user (seed, script) or before S9.5 */
-  editor: string | null
-  viaClaude: boolean
-}
-
-const userName = (u: unknown): string | null => {
-  if (!u || typeof u !== 'object') return null
-  const { name, email } = u as { name?: unknown; email?: unknown }
-  return typeof name === 'string' && name ? name : typeof email === 'string' && email ? email : null
-}
-
-/** Whose drafts: the ones this user created or saved last, or everybody else's. */
-export type DraftOwner = { userId: string | number; own: boolean }
-
-/** Seeds and scripts leave both fields empty; those drafts count as someone else's. */
-const ownerFilter = ({ userId, own }: DraftOwner) =>
-  own
-    ? { or: [{ createdBy: { equals: userId } }, { lastEditedBy: { equals: userId } }] }
-    : {
-        and: ['createdBy', 'lastEditedBy'].map((field) => ({
-          or: [{ [field]: { not_equals: userId } }, { [field]: { exists: false } }],
-        })),
-      }
-
-/**
- * S9.5: the latest version is a draft that hasn't been submitted (reviewStatus
- * 'draft'), across the given collections, newest first. Drafts in review or
- * sent back have their own boxes. With `owner`, only that side of the list; each
- * side has its own limit, so other people's drafts never push out your own.
- */
-export async function loadOpenDrafts(
-  payload: Payload,
-  collections: string[],
-  limit = 25,
-  owner?: DraftOwner,
-): Promise<OpenDraft[]> {
-  const perCollection = await Promise.all(
-    collections.map(async (slug) => {
-      const res = await payload.find({
-        collection: slug as never,
-        where: {
-          and: [
-            { reviewStatus: { equals: 'draft' } },
-            { _status: { equals: 'draft' } },
-            ...(owner ? [ownerFilter(owner)] : []),
-          ],
-        } as never,
-        draft: true,
-        overrideAccess: true,
-        depth: 1,
-        sort: '-updatedAt',
-        limit,
-      })
-      const label = payload.config.collections.find((c) => c.slug === slug)?.labels?.plural
-      return (res.docs as Record<string, unknown>[]).map((d) => ({
-        collection: slug,
-        collectionLabel: typeof label === 'string' ? label : slug,
-        id: d.id as string | number,
-        title: typeof d.title === 'string' && d.title ? d.title : `#${String(d.id)}`,
-        updatedAt: String(d.updatedAt),
-        editor: userName(d.lastEditedBy) ?? userName(d.createdBy),
-        viaClaude: d.lastEditedViaClaude === true,
-      }))
-    }),
-  )
-  return perCollection
-    .flat()
-    .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
-    .slice(0, limit)
 }
 
 const BERLIN = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' })
@@ -214,22 +123,36 @@ function SectionBox({ section }: { section: Section }) {
                       key={doc.id}
                       style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
                     >
-                      <a
-                        href={`/admin/collections/${g.slug}/${doc.id}`}
-                        style={{
-                          color: 'var(--theme-text)',
-                          textDecoration: 'none',
-                          fontSize: 14,
-                          minWidth: 0,
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        › {doc.title ?? `#${doc.id}`}
-                      </a>
+                      <span style={{ minWidth: 0 }}>
+                        <a
+                          href={`/admin/collections/${g.slug}/${doc.id}`}
+                          style={{
+                            display: 'block',
+                            color: 'var(--theme-text)',
+                            textDecoration: 'none',
+                            fontSize: 14,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          › {doc.title ?? `#${doc.id}`}
+                        </a>
+                        {doc.changedSinceSubmit ? (
+                          <span style={{ display: 'block', fontSize: 12, color: '#b7791f', paddingLeft: 12 }}>
+                            Nach dem Einreichen geändert
+                          </span>
+                        ) : null}
+                      </span>
                       {/* Reviewer queue: diff + approve straight from the card */}
-                      {section.status === 'in_review' ? <DashboardActions collectionSlug={g.slug} id={doc.id} /> : null}
+                      {section.status === 'in_review' ? (
+                        <DashboardActions
+                          collectionSlug={g.slug}
+                          id={doc.id}
+                          version={doc.version}
+                          openFirst={doc.changedSinceSubmit}
+                        />
+                      ) : null}
                     </li>
                   ))}
                 </ul>

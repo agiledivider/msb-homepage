@@ -1,8 +1,8 @@
 import type { CollectionBeforeChangeHook } from 'payload'
 import { APIError } from 'payload'
 import { isReviewer } from '@/access/roles'
-import { onlyFiled } from '../filing'
-import { EDITORIAL_SKIP } from '../types'
+import { onlyFiled, sameContent } from '../filing'
+import { EDITORIAL_SKIP, REVIEW_FIELDS } from '../types'
 import { editorIntent, mayNotPublish } from './keepLive'
 
 /**
@@ -13,7 +13,11 @@ import { editorIntent, mayNotPublish } from './keepLive'
  *    review instead of going live (reviewStatus = 'in_review', stays a draft).
  *  - "Entwurf speichern" on an approved page: the new draft is not approved
  *    (the live version stays online), so it is marked 'draft' again. In review
- *    and rejected drafts keep their state until resubmitted.
+ *    and rejected drafts keep their state until resubmitted, but a changed draft
+ *    in review loses its submission date: that content was never submitted, so
+ *    it can't be approved unopened (hooks/seenVersion.ts).
+ *  - Restoring an old version as a draft is such a save too: the review state
+ *    stays the document's own and doesn't come back with the old version.
  * Moving a published document into another folder passes unchanged.
  *
  * For an editor's change to a live document, hooks/keepLive.ts has already made
@@ -33,7 +37,14 @@ export const makePublishGate =
 
     const submits = intent === 'submit' || (intent === 'submitIfLive' && originalDoc?._status === 'published')
     if (data?._status !== 'published' && !submits) {
-      if (operation === 'update' && data && originalDoc?.reviewStatus === 'approved') data.reviewStatus = 'draft'
+      if (operation !== 'update' || !data) return data
+      if (context?.isRestoringVersion) {
+        for (const field of REVIEW_FIELDS) data[field] = originalDoc?.[field] ?? null
+      }
+      if (originalDoc?.reviewStatus === 'approved') data.reviewStatus = 'draft'
+      if (req.user && originalDoc?.reviewStatus === 'in_review' && !sameContent(data, originalDoc)) {
+        data.submittedAt = null
+      }
       return data
     }
     if (operation === 'update' && onlyFiled(data, originalDoc)) return data

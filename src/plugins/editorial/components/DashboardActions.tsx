@@ -1,11 +1,21 @@
 'use client'
 
+import { toast } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+type Props = {
+  collectionSlug: string
+  id: string | number
+  /** The version this card shows; the server approves no other. */
+  version: string
+  /** Changed after it was submitted: approving is only possible in the document. */
+  openFirst: boolean
+}
+
 /** Per-item reviewer actions on the dashboard: jump to the diff, or approve &
  *  publish right from the overview (no need to open the document). */
-export function DashboardActions({ collectionSlug, id }: { collectionSlug: string; id: string | number }) {
+export function DashboardActions({ collectionSlug, id, version, openFirst }: Props) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
 
@@ -33,11 +43,19 @@ export function DashboardActions({ collectionSlug, id }: { collectionSlug: strin
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ collection: collectionSlug, id, action: 'approve' }),
+        body: JSON.stringify({ collection: collectionSlug, id, action: 'approve', version }),
       })
-      if (!res.ok) throw new Error(await res.text())
-      router.refresh() // approved item drops out of the queue
+      if (!res.ok) {
+        // our own refusals say `error`, Payload's (e.g. a missing required field) `errors`
+        const body = await res.json().catch(() => null)
+        throw new Error(body?.error ?? body?.errors?.[0]?.message)
+      }
+    } catch (e) {
+      // a toast, because the refresh below may take this card away
+      const reason = e instanceof Error && e.message
+      toast.error(reason || 'Das hat nicht geklappt. Bitte versuche es noch einmal.', { duration: 10_000 })
     } finally {
+      router.refresh() // an approved item drops out of the queue, a changed one shows its new version
       setBusy(false)
     }
   }
@@ -53,15 +71,25 @@ export function DashboardActions({ collectionSlug, id }: { collectionSlug: strin
       >
         Diff
       </button>
-      <button
-        type="button"
-        onClick={publish}
-        disabled={busy}
-        className="btn btn--style-primary btn--size-small"
-        style={{ margin: 0 }}
-      >
-        Freigeben &amp; veröffentlichen
-      </button>
+      {openFirst ? (
+        <a
+          href={`/admin/collections/${collectionSlug}/${id}`}
+          className="btn btn--style-primary btn--size-small"
+          style={{ margin: 0 }}
+        >
+          Öffnen &amp; prüfen
+        </a>
+      ) : (
+        <button
+          type="button"
+          onClick={publish}
+          disabled={busy}
+          className="btn btn--style-primary btn--size-small"
+          style={{ margin: 0 }}
+        >
+          Freigeben &amp; veröffentlichen
+        </button>
+      )}
     </span>
   )
 }

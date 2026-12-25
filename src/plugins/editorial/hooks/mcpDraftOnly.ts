@@ -1,7 +1,5 @@
 import type { CollectionBeforeOperationHook } from 'payload'
-
-/** Review metadata only the review workflow writes; never taken from an MCP client. */
-const REVIEW_FIELDS = ['reviewStatus', 'reviewNote', 'reviewedBy', 'submittedAt'] as const
+import { REVIEW_FIELDS } from '../types'
 
 /**
  * Claude (via MCP) only ever writes drafts, whoever's key it uses.

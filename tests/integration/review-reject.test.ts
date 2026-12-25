@@ -48,21 +48,27 @@ const aPostInReview = async () => {
     data: { title: 'Eingereicht', slug: `reject-${randomUUID()}`, reviewStatus: 'in_review' } as never,
     draft: true,
   })
-  return post.id
+  return { id: post.id, version: post.updatedAt }
 }
 
 describe('rejecting a draft', () => {
   it('is refused without a reason and leaves the draft in review', async () => {
-    const id = await aPostInReview()
-    const res = await transition({ collection: 'blog', id, action: 'request-changes', note: '   ' })
+    const { id, version } = await aPostInReview()
+    const res = await transition({ collection: 'blog', id, version, action: 'request-changes', note: '   ' })
     expect(res.status).toBe(400)
     const doc = await payload.findByID({ collection: 'blog', id, draft: true })
     expect(doc.reviewStatus).toBe('in_review')
   })
 
   it('stores the reason for the author', async () => {
-    const id = await aPostInReview()
-    const res = await transition({ collection: 'blog', id, action: 'request-changes', note: ' Bitte Datum ergänzen ' })
+    const { id, version } = await aPostInReview()
+    const res = await transition({
+      collection: 'blog',
+      id,
+      version,
+      action: 'request-changes',
+      note: ' Bitte Datum ergänzen ',
+    })
     expect(res.status).toBe(200)
     const doc = await payload.findByID({ collection: 'blog', id, draft: true })
     expect(doc.reviewStatus).toBe('changes_requested')

@@ -55,7 +55,7 @@ Baked accounts (verified from `demo-seed/demo.sqlite`):
 
 > **Note (updated 2026-07-24):** the `editorialRoles` field was removed; roles are
 > now unified on RBAC. `isAdmin` keys off the `editorial:admin` RBAC permission
-> (`src/plugins/editorial/access.ts`), and test users are seeded by `src/seed/rbac.ts`
+> (`src/access/roles.ts`), and test users are seeded by `src/seed/rbac.ts`
 > (the old `src/seed/roles.ts` is gone). The "editorialRoles" / roles.ts columns above
 > are historical. Account #2 (falk = Administrator) is still a full admin.
 
@@ -254,11 +254,13 @@ Someone deleted in the CMS, or whose email address changed, keeps working with t
 
 **Implementation notes:** `src/plugins/oidc/sessionStrategy.ts` replaces payload-oauth2's check on every request: only an existing account counts, and its number and email must both match (SQLite reuses the number of a deleted account). Only reproducible with `PASSWORD_LOGIN=off`, as on servers (`tests/integration/kanidm-removal.test.ts`). Email is admin-only to change; the own account page shows it again (it was empty). Removal steps: `DEPLOY.md` "Removing someone right away". Someone removed only in Kanidm keeps access until S2.15.
 
-### ⏳ S2.13 — Reviewers approve exactly what they read (S)
+### ✅ S2.13 — Reviewers approve exactly what they read (S) — 2026-12-25
 **Source:** security audit 2026-12-07.
 An editor can create a draft that already shows as "approved" with a reviewer's name on it, which takes it out of the review queue (it still can't go live). And after a reviewer has opened a submitted draft, the editor can change it, and the approval then publishes content nobody reviewed.
 
 **AC:** only reviewers can set review status, reviewer and approval date, also when a document is created; a draft changed after it was submitted needs a fresh look before approve publishes it, or approve refuses with a clear message.
+
+**Implementation notes:** approve and reject on the start page and in the form name the version the reviewer saw (its `updatedAt`); `src/plugins/editorial/hooks/seenVersion.ts` compares it inside the update itself and refuses with 409 if there is a newer one. A draft changed after it was submitted loses its submission date, is marked in the queue and has to be opened first. Review status, note, reviewer and submission date can only be set by reviewers, also on create, and are never copied or restored. The same holds for a post's publication date on create and update. The form's publish button already published exactly what it shows. Known: a save during the very moment of publishing ends up only in the version list; the list's bulk publish is S2.16.
 
 ### ⏳ S2.14 — Container images only run install steps we trust (S)
 **Source:** security audit 2026-12-07.
@@ -272,6 +274,12 @@ The CMS learns about a person's Kanidm groups only when they sign in. Someone ta
 **AC:** the morning after someone was removed from all CMS groups in Kanidm, their login and their AI keys no longer work, without anyone touching the CMS; a changed group gives the matching role the same way; their account and content stay, and back in a group they can work again after signing in; if Kanidm can't be reached or reports no members at all, nobody loses access, the admins can see that the check failed, and it is tried again later; the emergency admin for password login is never locked out; the deploy guide says what has to be set up in Kanidm.
 
 **Implementation notes:** `src/plugins/kanidmCheck/` reads the three groups once a night after 03:00 with a read-only service account and retries hourly (D-014). Whoever is in none gets `users.kanidmAccessEndedAt`, which stops login and AI keys until the next Kanidm sign-in. Nothing changes when Kanidm is unreachable, a group is missing, there are no members, or three or more accounts and over half would lose access at once. Admins see a notice on the start page. Runs on a server only once `KANIDM_CHECK_TOKEN` is set (`DEPLOY.md` "Nightly check"). An account only locked in Kanidm but still in a group keeps its access.
+
+### ⏳ S2.16 — Publishing several entries at once doesn't skip the review (S)
+**Source:** found during S2.13; Falk 2026-12-25.
+A reviewer who selects entries in a list and clicks "Veröffentlichen" puts the newest version of each one online, also drafts nobody submitted and drafts that were rejected, and all of them are marked as approved by that reviewer. "Select all" covers everything the filter finds. One wrong click can put unfinished texts on the site.
+
+**AC:** publishing from a list only puts entries online that are in review and unchanged since they were submitted; the reviewer sees which ones were left out and why; publishing a single entry from its own form works as today; tests cover submitted, unsubmitted, rejected and changed drafts.
 
 ---
 

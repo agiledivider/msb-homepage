@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto'
 import type { Payload, PayloadRequest } from 'payload'
 import { createLocalReq } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { loadOpenDrafts } from '@/plugins/editorial/components/ReviewDashboard'
+import { loadOpenDrafts } from '@/plugins/editorial/queues'
 import { EDITORIAL_SKIP } from '@/plugins/editorial/types'
 
 let payload: Payload

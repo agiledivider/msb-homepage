@@ -1,9 +1,11 @@
 import type { CollectionSlug, Endpoint, PayloadRequest } from 'payload'
+import { APIError } from 'payload'
 import { isCmsUser } from '@/access/admin'
 import { isReviewer } from '@/access/roles'
+import { type Decision, seenVersion } from '../hooks/seenVersion'
 import { EDITORIAL_SKIP } from '../types'
 
-type Body = { collection?: string; id?: string | number; action?: string; note?: string }
+type Body = { collection?: string; id?: string | number; action?: string; note?: string; version?: unknown }
 
 /**
  * Does the requesting user have update access to this doc under the collection's
@@ -33,6 +35,8 @@ async function canUpdate(req: PayloadRequest, slug: CollectionSlug, id: string |
  *   submit          (any editor)  draft/changes_requested → in_review
  *   approve         (reviewer)    → published + approved
  *   request-changes (reviewer)    → changes_requested + required reason, stays draft
+ * The two decisions need `version`, the `updatedAt` of what the reviewer saw; if
+ * that isn't the newest version any more, nothing changes and the answer is 409.
  * Updates run with EDITORIAL_SKIP so the publish gate doesn't re-route them.
  */
 export const makeTransitionEndpoint = (collections: Set<string>): Endpoint => ({
@@ -44,7 +48,7 @@ export const makeTransitionEndpoint = (collections: Set<string>): Endpoint => ({
     if (!user || !isCmsUser(user)) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
     const body: Body = (await req.json?.()) ?? {}
-    const { collection, id, action, note } = body
+    const { collection, id, action, note, version } = body
 
     if (!collection || id == null || !action || !collections.has(collection)) {
       return Response.json({ error: 'Bad request' }, { status: 400 })
@@ -52,7 +56,7 @@ export const makeTransitionEndpoint = (collections: Set<string>): Endpoint => ({
 
     const slug = collection as CollectionSlug
     // review fields aren't on the generic (union) collection data type, so cast.
-    const update = (data: Record<string, unknown>, draft = false) =>
+    const update = (data: Record<string, unknown>, draft = false, context = {}) =>
       req.payload.update({
         collection: slug,
         id,
@@ -60,7 +64,7 @@ export const makeTransitionEndpoint = (collections: Set<string>): Endpoint => ({
         data: data as never,
         req,
         overrideAccess: true,
-        context: { [EDITORIAL_SKIP]: true },
+        context: { [EDITORIAL_SKIP]: true, ...context },
       })
 
     if (action === 'submit') {
@@ -75,17 +79,31 @@ export const makeTransitionEndpoint = (collections: Set<string>): Endpoint => ({
       return Response.json({ error: 'Forbidden' }, { status: 403 })
     }
 
+    const decide = async (decision: Decision, data: Record<string, unknown>) => {
+      if (typeof version !== 'string' || !version) {
+        return Response.json(
+          { error: 'Es fehlt, welche Version geprüft wurde. Bitte lade die Seite neu.' },
+          { status: 400 },
+        )
+      }
+      try {
+        await update({ ...data, reviewedBy: user.id }, decision !== 'approve', seenVersion(version, decision))
+      } catch (e) {
+        if (e instanceof APIError && e.status === 409) return Response.json({ error: e.message }, { status: 409 })
+        throw e
+      }
+      return Response.json({ ok: true, reviewStatus: data.reviewStatus })
+    }
+
     if (action === 'approve') {
-      await update({ _status: 'published', reviewStatus: 'approved', reviewNote: '', reviewedBy: user.id })
-      return Response.json({ ok: true, reviewStatus: 'approved' })
+      return decide('approve', { _status: 'published', reviewStatus: 'approved', reviewNote: '' })
     }
 
     if (action === 'request-changes') {
       // A rejection always says why: the author has to know what to change.
       const reason = note?.trim()
       if (!reason) return Response.json({ error: 'Bitte einen Grund angeben.' }, { status: 400 })
-      await update({ reviewStatus: 'changes_requested', reviewNote: reason, reviewedBy: user.id }, true)
-      return Response.json({ ok: true, reviewStatus: 'changes_requested' })
+      return decide('request-changes', { reviewStatus: 'changes_requested', reviewNote: reason })
     }
 
     return Response.json({ error: 'Unknown action' }, { status: 400 })

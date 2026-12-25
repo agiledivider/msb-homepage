@@ -43,7 +43,7 @@ function describe(doc: Record<string, unknown> | undefined, hasPublishedDoc: boo
     return {
       tone: 'review' as Tone,
       label: 'In Prüfung',
-      lines: [at ? `Eingereicht am ${at}. ${live}` : live],
+      lines: [`${at ? `Eingereicht am ${at}.` : 'Nach dem Einreichen geändert.'} ${live}`],
     }
   }
   if (status === 'changes_requested') {
@@ -129,9 +129,18 @@ export function ReviewPanel() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ collection: collectionSlug, id, action: 'request-changes', note: reason }),
+        body: JSON.stringify({
+          collection: collectionSlug,
+          id,
+          action: 'request-changes',
+          note: reason,
+          version: doc?.updatedAt, // the version in this form; the server refuses if there is a newer one
+        }),
       })
-      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || `HTTP ${res.status}`)
+      if (!res.ok) {
+        const message = (await res.json().catch(() => null))?.error || `HTTP ${res.status}`
+        throw new Error(res.status === 409 ? `${message} Lade dazu die Seite neu.` : message)
+      }
       setRejecting(false)
       setReason('')
       router.refresh()

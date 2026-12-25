@@ -93,7 +93,7 @@ export default buildConfig({
   plugins: [
     editorialWorkflow({
       collections: ['blog', 'events', 'series', 'pages', 'workshops'],
-      // fields only reviewers may edit (editors see them locked)
+      // fields only reviewers may set (editors see them locked)
       lockedFields: { blog: ['publishedAt'] },
     }),
     // Publish the static site from the admin (button + auto-publish on change).

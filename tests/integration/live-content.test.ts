@@ -7,62 +7,27 @@
  * waits as a draft. Reviewers publish, unpublish and delete as before.
  */
 import { randomUUID } from 'node:crypto'
-import configPromise from '@payload-config'
-import { handleEndpoints, type Payload } from 'payload'
+import type { Payload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { findPublic, type PublicCollection } from '@/lib/publicData'
 import { EDITORIAL_SKIP } from '@/plugins/editorial/types'
+import { aLogin, type Doc, rest } from '../helpers/cmsRest'
 
 const COLLECTIONS = ['blog', 'events', 'series', 'pages', 'workshops'] as const satisfies PublicCollection[]
 const FILED = ['blog', 'events', 'pages'] as const
 
-type Doc = Record<string, unknown> & { id: number }
-type Result = { status: number; body: Record<string, unknown> & { errors?: { message: string }[]; docs?: Doc[] } }
-
 let payload: Payload
 let editor: string
 let reviewer: string
-
-const aLogin = async (label: string, permissionNames: string[]): Promise<string> => {
-  const permissions: number[] = []
-  for (const name of permissionNames) {
-    const found = await payload.find({ collection: 'permissions' as never, where: { name: { equals: name } } })
-    const perm =
-      found.docs[0] ??
-      (await payload.create({ collection: 'permissions' as never, data: { type: 'single', name } as never })) // prettier-ignore
-    permissions.push((perm as unknown as Doc).id)
-  }
-  const role = await payload.create({ collection: 'roles' as never, data: { name: label, permissions } as never })
-  const email = `${label}@test.de`
-  await payload.create({
-    collection: 'users',
-    data: { email, password: 'local-password', roles: [(role as unknown as Doc).id] } as never,
-  })
-  const { token } = await payload.login({ collection: 'users', data: { email, password: 'local-password' } })
-  return token as string
-}
 
 beforeAll(async () => {
   const { getPayloadClient } = await import('@/lib/getPayload')
   payload = await getPayloadClient()
   // Delete rights too: the seeded Redakteur has none, but roles can be edited in the CMS.
   const all = COLLECTIONS.flatMap((c) => ['create', 'read', 'update', 'delete'].map((a) => `${c}:${a}`))
-  editor = await aLogin(`live-editor-${randomUUID()}`, all)
-  reviewer = await aLogin(`live-reviewer-${randomUUID()}`, [...all, 'editorial:review'])
+  editor = (await aLogin(payload, `live-editor-${randomUUID()}`, all)).token
+  reviewer = (await aLogin(payload, `live-reviewer-${randomUUID()}`, [...all, 'editorial:review'])).token
 })
-
-/** One request to the CMS's REST API, routed by Payload like in production. */
-const rest = async (token: string, method: string, path: string, data?: unknown): Promise<Result> => {
-  const res = await handleEndpoints({
-    config: configPromise,
-    request: new Request(`http://localhost:3000/api${path}`, {
-      method,
-      headers: { Authorization: `JWT ${token}`, ...(data ? { 'Content-Type': 'application/json' } : {}) },
-      ...(data ? { body: JSON.stringify(data) } : {}),
-    }),
-  })
-  return { status: res.status, body: (await res.json()) as Result['body'] }
-}
 
 const aDoc = async (collection: PublicCollection, overrides: Record<string, unknown> = {}): Promise<Doc> =>
   (await payload.create({
@@ -92,8 +57,10 @@ const aFolder = async () =>
     data: { name: `Ordner ${randomUUID()}` } as never,
   })) as unknown as Doc
 const only = (...docs: Doc[]) => docs.map((d, i) => `where[id][in][${i}]=${d.id}`).join('&')
-const approve = (collection: string, id: number) =>
-  rest(reviewer, 'POST', '/editorial/transition', { collection, id, action: 'approve' })
+const approve = async (collection: PublicCollection, id: number) => {
+  const { updatedAt } = await newest(collection, id)
+  return rest(reviewer, 'POST', '/editorial/transition', { collection, id, action: 'approve', version: updatedAt })
+}
 
 describe.each(COLLECTIONS)('an editor changing live content (%s)', (collection) => {
   it.each([

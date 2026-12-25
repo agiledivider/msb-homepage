@@ -45,17 +45,23 @@ export const canReviewField = (): Field => ({
 })
 
 /**
+ * Set by the review workflow only: dropped from what an editor sends, on create
+ * and update (S2.13), and never copied by "Duplizieren", whoever does it.
+ */
+const reviewerOnly = ({ req }: { req: { user?: unknown } }) => isReviewer(req.user)
+const managedByReview = { access: { create: reviewerOnly, update: reviewerOnly }, disableDuplicate: true } as const
+
+/**
  * Review metadata + the review panel, appended to each target collection.
  * The status/note/reviewedBy fields are managed by the hook + transition
  * endpoint, so they're read-only in the form (the panel drives transitions).
  *
- * `readOnly` is only a UI lock — without field-level `access.update` a Redakteur
- * could PATCH `reviewStatus: 'approved'` straight through the REST API and fake a
+ * `readOnly` is only a UI lock — without field-level `access` a Redakteur could
+ * send `reviewStatus: 'approved'` straight through the REST API and fake a
  * review. So the managed fields are also locked to reviewers at the data layer;
  * the transition endpoint writes them with `overrideAccess`, so it's unaffected.
  */
 export const reviewFields = (): Field[] => {
-  const reviewerOnly = { update: ({ req }: { req: { user?: unknown } }) => isReviewer(req.user) }
   /** Read-only metadata only earns sidebar space once it has a value. */
   const whenSet = (name: string) => (data: Record<string, unknown> | undefined) =>
     data?.[name] !== undefined && data?.[name] !== null && data?.[name] !== ''
@@ -72,14 +78,14 @@ export const reviewFields = (): Field[] => {
         { label: 'Abgelehnt', value: 'changes_requested' },
         { label: 'Freigegeben', value: 'approved' },
       ],
-      access: reviewerOnly,
+      ...managedByReview,
       admin: { position: 'sidebar', readOnly: true, hidden: true },
     },
     {
       name: 'reviewNote',
       type: 'textarea',
       label: 'Grund der Ablehnung',
-      access: reviewerOnly,
+      ...managedByReview,
       // shown inside the review panel, under the "Abgelehnt" badge
       admin: { position: 'sidebar', readOnly: true, hidden: true },
     },
@@ -87,7 +93,8 @@ export const reviewFields = (): Field[] => {
       name: 'submittedAt',
       type: 'date',
       label: 'Eingereicht am',
-      access: reviewerOnly,
+      // when this content was submitted; empty once it was changed afterwards (publishGate.ts)
+      ...managedByReview,
       admin: {
         position: 'sidebar',
         readOnly: true,
@@ -149,7 +156,7 @@ export const reviewFields = (): Field[] => {
       type: 'relationship',
       relationTo: 'users',
       label: 'Geprüft von',
-      access: reviewerOnly,
+      ...managedByReview,
       admin: { position: 'sidebar', readOnly: true, condition: whenSet('reviewedBy') },
     },
   ]

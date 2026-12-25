@@ -1,4 +1,4 @@
-import type { Config, Field, Plugin } from 'payload'
+import type { Config, Field, FieldAccess, Plugin } from 'payload'
 import { isReviewer } from '@/access/roles'
 import { restoreAsDraftEndpoint } from './endpoints/restoreVersion'
 import { makeTransitionEndpoint } from './endpoints/transition'
@@ -6,6 +6,7 @@ import { canReviewField, reviewFields } from './fields'
 import { makeFileLive, makeKeepLive, makeKeepLiveOnDelete } from './hooks/keepLive'
 import { makeMcpDraftOnly } from './hooks/mcpDraftOnly'
 import { makePublishGate } from './hooks/publishGate'
+import { makeCheckSeenVersion } from './hooks/seenVersion'
 import type { EditorialOptions } from './types'
 
 const hasField = (fields: Field[], name: string): boolean => fields.some((f) => 'name' in f && f.name === name)
@@ -43,10 +44,8 @@ export const editorialWorkflow =
       const fields = col.fields.map((f): Field => {
         if ('name' in f && typeof f.name === 'string' && locked.has(f.name)) {
           const prev = 'access' in f ? f.access : undefined
-          return {
-            ...f,
-            access: { ...prev, update: ({ req }) => isReviewer(req.user) },
-          } as Field
+          const reviewerOnly: FieldAccess = ({ req }) => isReviewer(req.user)
+          return { ...f, access: { ...prev, create: reviewerOnly, update: reviewerOnly } } as Field
         }
         return f
       })
@@ -77,7 +76,7 @@ export const editorialWorkflow =
         hooks: {
           ...col.hooks,
           beforeOperation: [...(col.hooks?.beforeOperation ?? []), makeMcpDraftOnly(), makeKeepLive()],
-          beforeChange: [...(col.hooks?.beforeChange ?? []), makePublishGate()],
+          beforeChange: [makeCheckSeenVersion(), ...(col.hooks?.beforeChange ?? []), makePublishGate()],
           afterChange: [...(col.hooks?.afterChange ?? []), makeFileLive()],
           beforeDelete: [...(col.hooks?.beforeDelete ?? []), makeKeepLiveOnDelete()],
         },
