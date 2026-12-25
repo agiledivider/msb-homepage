@@ -256,6 +256,9 @@ volumes every night at `BACKUP_AT` (default 03:30 Europe/Berlin) with
 and 12 monthly snapshots, followed by a `restic check`. The database is copied
 with SQLite's online backup, so the app keeps running. Image: `msb-backup`
 (`Dockerfile.backup`, built by CI); script: `scripts/backup/msb-backup.sh`.
+Since restic 0.19 a backup also counts as failed (and sends the alert) when the
+media folder is missing or old snapshots can't be removed; before, both passed
+silently.
 
 **Setup:** set `RESTIC_REPOSITORY` (a place *off this server*: S3-compatible
 storage, Backblaze B2, a Storage Box via `sftp:` or `rest:`) and

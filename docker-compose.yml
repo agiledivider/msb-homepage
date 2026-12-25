@@ -128,7 +128,7 @@ services:
       - payload
 
   web:
-    image: nginx:1.27-alpine
+    image: nginx:1.30-alpine
     restart: unless-stopped
     # nginx serving static files barely uses anything; a small cap is plenty.
     mem_limit: ${WEB_MEM_LIMIT:-128m}

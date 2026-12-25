@@ -1,15 +1,31 @@
-# pnpm 11 no longer reads build-script approvals from package.json's "pnpm"
-# field — they live here as an allowBuilds map (package → bool). Without it a
-# fresh install skips these build scripts and aborts (ERR_PNPM_IGNORED_BUILDS).
-# The Docker build additionally passes --config.dangerouslyAllowAllBuilds=true.
+# The one list of packages whose install scripts may run, on every machine and in
+# the image builds (S2.14). pnpm 11 aborts (ERR_PNPM_IGNORED_BUILDS) when a
+# package with such a script is missing here, so a new one is always a decision.
+# None is needed today: each of these ships prebuilt binaries for macOS and Linux
+# (x64, arm64), and its script only checks them or compiles a replacement.
 allowBuilds:
-  '@swc/core': true
-  better-sqlite3: true
-  bufferutil: true
-  esbuild: true
-  sharp: true
-  unrs-resolver: true
-  utf-8-validate: true
+  bufferutil: false
+  esbuild: false
+  sharp: false
+  utf-8-validate: false
+# Security fixes the direct dependencies don't allow yet (S2.14). Neither package
+# runs here, so the newer version can't break anything; remove an entry once
+# `pnpm why <package>` shows the fixed version without it.
+overrides:
+  # only @lexical/headless/dom loads it, which Payload doesn't import
+  '@lexical/headless>happy-dom': ^21.0.4
+  # monaco-editor never imports the package, it bundles its own copy; and the
+  # editor itself would load from a CDN that our CSP blocks (securityHeaders.mjs)
+  'monaco-editor>dompurify': ^3.5.0
+# Advisories that don't apply here, each with the reason. The weekly audit
+# (.github/workflows/audit.yml) goes red on anything else.
+auditConfig:
+  ignoreGhsas:
+    # zod < 4.6.6: a huge array fills the memory with validation errors. No fix for
+    # zod 3, which plugin-mcp needs. No public endpoint validates an array with zod
+    # (the visit counter takes three plain fields); /api/mcp checks the AI key
+    # first, so only members could send one. Checked 2026-12-25.
+    - GHSA-mrhx-c7xc-m3w5
 # The MCP plugin uses the TypeScript API at runtime without declaring it, and
 # TypeScript 7 has no such API: the AI's texts were dropped without an error
 # (docs/runtime-traps.md). So the plugin gets its own TypeScript 6.

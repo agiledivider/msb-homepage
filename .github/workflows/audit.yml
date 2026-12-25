@@ -1,6 +1,7 @@
 # Weekly dependency audit (S6.2). Goes red while production dependencies have
 # HIGH/CRITICAL advisories, so a cleared advisory shows up as a green run.
-# Known on 2026-11-20: happy-dom (2 high), blocked on Lexical allowing v21.
+# Advisories that don't apply here are listed with their reason in
+# pnpm-workspace.yaml (auditConfig), so red means something new.
 name: audit
 
 on:
@@ -19,7 +20,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: 26 # same major as the Dockerfile base image
       - name: pnpm audit (prod, high+)
         run: |
           set -o pipefail

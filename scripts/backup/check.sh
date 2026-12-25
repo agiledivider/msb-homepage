@@ -14,7 +14,7 @@
 #   BACKUP_SSH_DIR                       sftp: only, SSH key/config dir (default ~/.ssh)
 set -euo pipefail
 
-RESTIC_IMAGE=restic/restic:0.18.1
+RESTIC_IMAGE=restic/restic:0.20.0 # same version as Dockerfile.backup
 SUBSET="${BACKUP_CHECK_SUBSET:-10%}"
 MAX_AGE_H="${BACKUP_MAX_AGE_HOURS:-36}"
 restore_dir=''

@@ -262,11 +262,15 @@ An editor can create a draft that already shows as "approved" with a reviewer's 
 
 **Implementation notes:** approve and reject on the start page and in the form name the version the reviewer saw (its `updatedAt`); `src/plugins/editorial/hooks/seenVersion.ts` compares it inside the update itself and refuses with 409 if there is a newer one. A draft changed after it was submitted loses its submission date, is marked in the queue and has to be opened first. Review status, note, reviewer and submission date can only be set by reviewers, also on create, and are never copied or restored. The same holds for a post's publication date on create and update. The form's publish button already published exactly what it shows. Known: a save during the very moment of publishing ends up only in the version list; the list's bulk publish is S2.16.
 
-### ⏳ S2.14 — Container images only run install steps we trust (S)
+### ✅ S2.14 — Container images only run install steps we trust (S) — 2026-12-25
+**Status:** ✅ done 2026-12-25 (Falk).
 **Source:** security audit 2026-12-07.
 The image builds let every dependency run its install script, so the allowlist that protects local installs doesn't apply where it matters most. The publisher image downloads a tool without checking it. The dependency audit lists 1 critical and 7 high advisories in indirect dependencies, none of them exploitable in this setup.
 
 **AC:** image builds run only the install scripts on the project's allowlist; every downloaded tool is checked against a known checksum; the dependency audit shows no high or critical advisory, or each remaining one is noted as not applicable with a reason.
+
+**Implementation notes:** image builds use the same `allowBuilds` list as local installs; no package needs its install script, so all are off and the compiler toolchain is gone. pnpm (`scripts/install-pnpm.mjs`, hash in `packageManager`) and crane (`ADD --checksum`) are checked against pinned checksums. The audit is green: overrides for happy-dom and dompurify, one zod advisory ignored with its reason in `pnpm-workspace.yaml`. Together with it: Node 26 on Debian 13, nginx 1.30, restic 0.20, crane 0.22.1. Fixed on the way: restoring a given snapshot ID with restic ≥ 0.19, and the app now stops on SIGTERM. Rules are checked by `tests/fitness/image-supply-chain.test.ts`. Left: old esbuild binaries in the app image still show in the scan (S2.17).
+
 ### ✅ S2.15 — Someone removed in Kanidm is out of the CMS by the next day (M) — 2026-12-25
 **Source:** Falk 2026-12-25.
 The CMS learns about a person's Kanidm groups only when they sign in. Someone taken out of the groups keeps their rights as long as they stay active in the CMS, and their AI keys, which never sign in, keep working without an end. Today an admin has to remember to delete the CMS account as well. The CMS should take over the groups from Kanidm by itself once a night.
@@ -282,6 +286,14 @@ A reviewer who selects entries in a list and clicks "Veröffentlichen" puts the 
 **AC:** publishing from a list only puts entries online that are in review and unchanged since they were submitted; the reviewer sees which ones were left out and why; publishing a single entry from its own form works as today; tests cover submitted, unsubmitted, rejected and changed drafts.
 
 **Implementation notes:** `src/plugins/editorial/hooks/publishMany.ts` checks every entry of a reviewer's bulk publish, from the list and from the bulk edit; entries that are live without a newer draft can still be bulk-edited. `endpoints/updateMany.ts` words the answer as one message, grouped by reason. The review fields are no longer offered in the bulk edit, where a reviewer could mark entries as submitted by hand. Error messages in the CMS now stay until they are closed (`src/components/admin/StickyErrors.tsx`).
+
+### ⏳ S2.17 — We hear about needed updates by ourselves (S)
+**Source:** Falk 2026-12-25.
+Whether a base image, a bundled tool or a package needs an update only comes out when someone looks. Images are checked for known vulnerabilities right after a push and never again, so a problem that becomes known later stays unnoticed. The weekly package check was red for at least four weeks and nobody saw it. Rebuilding with "latest" is no answer: nothing should change without someone deciding it.
+
+**AC:** every base image, bundled tool, package and CI step is fixed to an exact version, and a newer one arrives as a change proposal that has run through CI (security updates for packages at once, the rest collected on Mondays); new system packages in a base image also arrive as a proposal; the images published last are checked every day for known vulnerabilities that have a fix, and a new finding opens a GitHub ticket, which GitHub mails to the maintainers; the same finding opens no second ticket, and the ticket closes when it is fixed; the weekly package check reports the same way; without findings nobody hears anything.
+
+**Needs:** Falk switches on the Renovate app for this repository.
 
 ---
 

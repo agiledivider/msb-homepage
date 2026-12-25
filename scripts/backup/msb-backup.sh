@@ -212,8 +212,14 @@ restore() {
     esac
   done
 
-  restic snapshots --host msb-homepage --tag msb "$id" >/dev/null 2>&1 || die "no snapshot '$id' (see: msb-backup snapshots)"
-  restic snapshots --host msb-homepage --tag msb "$id"
+  # The filters pick our newest snapshot for `latest`. With an explicit ID they
+  # mean nothing, and restic ≥ 0.19 fails on the combination.
+  filters='--host msb-homepage --tag msb'
+  [ "$id" = latest ] || filters=''
+  # shellcheck disable=SC2086  # $filters is a list of flags
+  restic snapshots $filters "$id" >/dev/null 2>&1 || die "no snapshot '$id' (see: msb-backup snapshots)"
+  # shellcheck disable=SC2086
+  restic snapshots $filters "$id"
 
   has_db=0 has_media=0
   [ -f "$DB_DIR/$DB_FILE" ] && has_db=1
@@ -230,7 +236,8 @@ restore() {
 
   tmp="$WORK/restore"
   rm -rf "$tmp" && mkdir -p "$tmp"
-  restic restore "$id" --host msb-homepage --tag msb --target "$tmp"
+  # shellcheck disable=SC2086
+  restic restore "$id" $filters --target "$tmp"
   restored_db="$tmp$WORK/db/$DB_FILE"
   [ -f "$restored_db" ] || die "snapshot has no database"
   check=$(sqlite3 "$restored_db" 'PRAGMA integrity_check;')

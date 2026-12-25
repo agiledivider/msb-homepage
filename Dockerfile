@@ -2,19 +2,18 @@
 # Multi-stage build for the Payload + Next.js app (SQLite). Produces a small
 # standalone runtime image. Build: docker build -t msb-homepage:latest .
 
-FROM node:22-slim AS base
-ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1
-RUN corepack enable && corepack prepare pnpm@11.0.8 --activate
+FROM node:26-slim AS base
+ENV NEXT_TELEMETRY_DISABLED=1
 
-# ---- dependencies (with native build scripts: sharp, libsql, …) ----
+# ---- dependencies ----
 FROM base AS deps
 WORKDIR /app
-# toolchain for node-gyp native addons (bufferutil, utf-8-validate)
-RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
-  && rm -rf /var/lib/apt/lists/*
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-# pnpm 11 blocks dependency build scripts (sharp, esbuild, …) and aborts; allow them
-RUN pnpm install --frozen-lockfile --config.dangerouslyAllowAllBuilds=true
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml scripts/install-pnpm.mjs ./
+# pnpm as pinned in package.json, version and checksum (Node 26 images have no corepack).
+RUN node install-pnpm.mjs package.json /opt/pnpm && ln -s /opt/pnpm/bin/pnpm.mjs /usr/local/bin/pnpm
+# Install scripts run only for packages on the allowlist (allowBuilds in
+# pnpm-workspace.yaml). Every native module comes prebuilt, so no toolchain.
+RUN pnpm install --frozen-lockfile
 
 # ---- runtime dependencies only ----
 # The runtime needs no linter, test runner or CSS toolchain (S6.8). Payload's CLI
@@ -23,7 +22,7 @@ RUN pnpm install --frozen-lockfile --config.dangerouslyAllowAllBuilds=true
 # Next's SWC compiler only compiles (`next build`); `next start` never loads it,
 # which is why Next's own standalone output leaves it out too.
 FROM deps AS prod-deps
-RUN pnpm prune --prod --config.dangerouslyAllowAllBuilds=true \
+RUN pnpm prune --prod \
   && rm -rf node_modules/.pnpm/@next+swc-*
 
 # ---- build ----
@@ -45,13 +44,12 @@ RUN pnpm run generate:types && pnpm run build \
 # ---- runtime ----
 # Regular `next start` (not standalone) — most reliable for Payload's admin/api
 # routes and the Node-runtime proxy (legacy redirects).
-# Plain Node, no package manager: the CMD runs the binaries directly, and npm /
-# corepack only add size and scan findings (S6.8).
-FROM node:22-slim AS runner
+# Plain Node, no package manager: the CMD runs the binaries directly, and npm
+# only adds size and scan findings (S6.8).
+FROM node:26-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
-     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
   && groupadd -g 1001 nodejs && useradd -u 1001 -g nodejs -m nextjs \
   # Volume mount points (named volumes inherit this ownership on first run).
   && mkdir -p /app/data /app/public/media && chown -R nextjs:nodejs /app/data /app/public
@@ -78,5 +76,7 @@ USER nextjs
 EXPOSE 3000
 # migrate (schema) → seed roles/permissions (+ optional init admin) → start.
 # All idempotent. Payload `push` is dev-only, so prod relies on migrations.
-# Binaries run directly to avoid a corepack/pnpm download at runtime.
-CMD ["sh", "-c", "node_modules/.bin/payload migrate && node_modules/.bin/payload run src/seed/prod.ts && node_modules/.bin/next start"]
+# Binaries run directly because the image has no package manager.
+# `exec` makes the server PID 1, so `docker stop` ends it at once; without it the
+# shell keeps the signal and Docker kills the server after its grace period (S2.14).
+CMD ["sh", "-c", "node_modules/.bin/payload migrate && node_modules/.bin/payload run src/seed/prod.ts && exec node_modules/.bin/next start"]
