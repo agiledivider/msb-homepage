@@ -574,7 +574,9 @@ The hero always labels the next event "kostenlos" and offers "Platz sichern", ev
 ### ⏳ S5.20 — Any member's AI writes CMS content the way the Verein wants it (M)
 Editors can let their own AI (Claude Desktop, claude.ai or others) work in the CMS through their personal key. The AI only gets a short guide (German, drafts only, title lengths, no invented facts). What we learned while filling the site lives in one person's head and one local setup: which image format each place needs, when to set the KI label and remove recognisable people, that recurring events like the Offene Tür stay out of the hero, how workshop pages are filled, how to take over dates from the old site or partner sites and check them for contradictions. Every member's AI should get this editorial guide from the CMS itself, kept in one place and updated when the Verein's rules change.
 
-**AC:** a member connects a fresh AI with their key and asks it to add an event from a flyer and a workshop photo; without further hints the AI picks a fitting image crop, sets the KI label where needed, keeps a recurring event out of the hero, leaves unknown facts empty and asks for them, and ends with "open the draft and submit it for review"; the guide is readable by the Vorstand without technical knowledge; changing it needs no change on the members' side.
+**AC:** a member connects a fresh AI with their key and asks it to add an event from a flyer and a workshop photo; without further hints the AI picks a fitting image crop, sets the KI label where needed, keeps a recurring event out of the hero, leaves unknown facts empty and asks for them, and ends with "open the draft and submit it for review"; the guide is readable by the Vorstand without technical knowledge; changing it needs no change on the members' side; Claude users also get the guide as a ready-made skill that helps fill in posts, events and workshop pages; a new or changed CMS field or feature isn't finished until guide and skill cover it, and a check reports fields they don't mention.
+
+**Extended:** Falk, voice note 2026-12-25 (skill, kept up to date with new features).
 
 ### ⏳ S5.21 — Members hand their AI a photo of any size (S)
 An AI working in the CMS can only add images from a public web address or as text-encoded file content inside the conversation. A phone photo is too large for the second way, and members don't have a public address for their own photos. Today only a developer with the code on their machine can upload such a photo. A member should be able to give their AI a photo of any normal size, and the AI then uses it for a post, event or workshop page.
@@ -744,6 +746,12 @@ An event that runs over several days shows up in the calendar view on its first 
 The event list on the start page shows only the next few dates. Visitors who want to see more or plan ahead have to find the events page through the menu.
 
 **AC:** right below the start page's event list there is a clearly visible link to all events; it leads to the events page; the list looks as today otherwise; usable at 375 px.
+
+### ⏳ S5.44 — New editors learn the CMS from a short video (M)
+**Source:** Falk, voice note 2026-12-25.
+New editors don't know what each field is for, which options they have when they add a post, or how to let their AI do the work through MCP. Today someone has to show them.
+
+**AC:** a German video with captions shows how to create a blog post, from the empty form to submitting it for review, and explains every field; it shows connecting an AI through MCP and creating a draft with it; editors find the video from within the CMS; no real keys or personal data are visible.
 
 ---
 
@@ -940,6 +948,13 @@ Deleting a medium that a page, post or event still shows leaves a broken image o
 **AC:** deleting a medium that is still used is refused with a message naming where it is used; an unused medium can be deleted as before; this also holds for deleting several media at once.
 
 **Needs:** S9.8
+
+### ⏳ S9.10 — Editors and reviewers are told when something needs their attention (M)
+**Source:** Falk, voice note 2026-12-25.
+Reviewers only see that something is waiting for them when they open the CMS, and editors only learn there whether their draft was approved or rejected. Content is left waiting because nobody knows it is their turn. People should be told when there is something new for them to look at.
+
+**AC:** a reviewer is notified when content is submitted for review; an editor is notified when their submission is approved or rejected, with the reason for a rejection; notifications can arrive by email, Telegram and ntfy; each one names the content and links to it; nobody is notified about their own action; several submissions in a short time don't cause a flood; each person can turn notifications off.
+
 ---
 
 ## E10 — Werkstätten
