@@ -78,11 +78,11 @@ All done.
 
 ## E9 — Admin area polish (6/10 done)
 
-- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L937)
-- ⏳ [S9.8 — Editors see where a picture or document is used (S)](BACKLOG.md#L943)
-- ⏳ [S9.9 — A picture or document that is still used can't be deleted (S)](BACKLOG.md#L949)
-- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L957)
+- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L939)
+- ⏳ [S9.8 — Editors see where a picture or document is used (S)](BACKLOG.md#L945)
+- ⏳ [S9.9 — A picture or document that is still used can't be deleted (S)](BACKLOG.md#L951)
+- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L959)
 
 ## E10 — Werkstätten (4/5 done)
 
-- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1003)
+- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1005)

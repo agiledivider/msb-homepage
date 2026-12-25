@@ -54,17 +54,42 @@ const userName = (u: unknown): string | null => {
   return typeof name === 'string' && name ? name : typeof email === 'string' && email ? email : null
 }
 
+/** Whose drafts: the ones this user created or saved last, or everybody else's. */
+export type DraftOwner = { userId: string | number; own: boolean }
+
+/** Seeds and scripts leave both fields empty; those drafts count as someone else's. */
+const ownerFilter = ({ userId, own }: DraftOwner) =>
+  own
+    ? { or: [{ createdBy: { equals: userId } }, { lastEditedBy: { equals: userId } }] }
+    : {
+        and: ['createdBy', 'lastEditedBy'].map((field) => ({
+          or: [{ [field]: { not_equals: userId } }, { [field]: { exists: false } }],
+        })),
+      }
+
 /**
  * S9.5: the latest version is a draft that hasn't been submitted (reviewStatus
  * 'draft'), across the given collections, newest first. Drafts in review or
- * sent back have their own boxes.
+ * sent back have their own boxes. With `owner`, only that side of the list; each
+ * side has its own limit, so other people's drafts never push out your own.
  */
-export async function loadOpenDrafts(payload: Payload, collections: string[], limit = 25): Promise<OpenDraft[]> {
+export async function loadOpenDrafts(
+  payload: Payload,
+  collections: string[],
+  limit = 25,
+  owner?: DraftOwner,
+): Promise<OpenDraft[]> {
   const perCollection = await Promise.all(
     collections.map(async (slug) => {
       const res = await payload.find({
         collection: slug as never,
-        where: { and: [{ reviewStatus: { equals: 'draft' } }, { _status: { equals: 'draft' } }] } as never,
+        where: {
+          and: [
+            { reviewStatus: { equals: 'draft' } },
+            { _status: { equals: 'draft' } },
+            ...(owner ? [ownerFilter(owner)] : []),
+          ],
+        } as never,
         draft: true,
         overrideAccess: true,
         depth: 1,
@@ -91,13 +116,11 @@ export async function loadOpenDrafts(payload: Payload, collections: string[], li
 
 const BERLIN = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' })
 
-function DraftsBox({ drafts }: { drafts: OpenDraft[] }) {
+function DraftsGroup({ title, hint, drafts }: { title: string; hint: string; drafts: OpenDraft[] }) {
   return (
-    <div style={{ border: '1px solid var(--theme-elevation-150)', borderRadius: 8, padding: '18px 20px' }}>
-      <h2 style={{ margin: '0 0 4px', fontSize: 18 }}>Offene Entwürfe</h2>
-      <p style={{ margin: '0 0 12px', color: 'var(--theme-elevation-500)', fontSize: 13 }}>
-        Gespeichert, aber noch nicht zur Prüfung eingereicht.
-      </p>
+    <section>
+      <h3 style={{ margin: '0 0 2px', fontSize: 14 }}>{title}</h3>
+      <p style={{ margin: '0 0 8px', color: 'var(--theme-elevation-500)', fontSize: 13 }}>{hint}</p>
       {drafts.length === 0 ? (
         <p style={{ margin: 0, fontSize: 14, color: 'var(--theme-elevation-450)' }}>Keine offenen Entwürfe.</p>
       ) : (
@@ -123,6 +146,8 @@ function DraftsBox({ drafts }: { drafts: OpenDraft[] }) {
                 {d.viaClaude ? (
                   <span
                     style={{
+                      display: 'inline-block',
+                      whiteSpace: 'nowrap',
                       marginLeft: 6,
                       padding: '0 6px',
                       borderRadius: 4,
@@ -138,6 +163,20 @@ function DraftsBox({ drafts }: { drafts: OpenDraft[] }) {
           ))}
         </ul>
       )}
+    </section>
+  )
+}
+
+function DraftsBox({ own, others }: { own: OpenDraft[]; others: OpenDraft[] }) {
+  return (
+    <div style={{ border: '1px solid var(--theme-elevation-150)', borderRadius: 8, padding: '18px 20px' }}>
+      <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>Offene Entwürfe</h2>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <DraftsGroup title="Meine Entwürfe" hint="Gespeichert, aber noch nicht zur Prüfung eingereicht." drafts={own} />
+        {others.length > 0 ? (
+          <DraftsGroup title="Entwürfe von anderen" hint="Noch in Arbeit, nicht eingereicht." drafts={others} />
+        ) : null}
+      </div>
     </div>
   )
 }
@@ -206,7 +245,7 @@ function SectionBox({ section }: { section: Section }) {
  * Admin dashboard (beforeDashboard). Shows one box per editorial role the user
  * holds — a reviewer sees "Zur Freigabe" (in_review), an editor sees "Zu
  * überarbeiten" (changes_requested); someone with both roles sees both. Both
- * also see "Offene Entwürfe": drafts nobody has submitted yet (S9.5).
+ * also see "Offene Entwürfe": drafts nobody has submitted yet, their own first, then those of others (S9.5).
  */
 export async function ReviewDashboard({ payload, user: sessionUser }: Props) {
   const collections = workflowCollections(payload)
@@ -244,9 +283,10 @@ export async function ReviewDashboard({ payload, user: sessionUser }: Props) {
   const draftCollections = canReview
     ? collections
     : collections.filter((slug) => hasPermission(user as never, `${slug}:update`))
-  const [sections, drafts] = await Promise.all([
+  const [sections, own, others] = await Promise.all([
     Promise.all(bases.map((b) => loadSection(payload, collections, b))),
-    loadOpenDrafts(payload, draftCollections),
+    loadOpenDrafts(payload, draftCollections, 25, { userId: id, own: true }),
+    loadOpenDrafts(payload, draftCollections, 25, { userId: id, own: false }),
   ])
 
   return (
@@ -261,7 +301,7 @@ export async function ReviewDashboard({ payload, user: sessionUser }: Props) {
       {sections.map((s) => (
         <SectionBox key={s.key} section={s} />
       ))}
-      <DraftsBox drafts={drafts} />
+      <DraftsBox own={own} others={others} />
     </div>
   )
 }

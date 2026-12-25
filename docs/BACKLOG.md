@@ -925,6 +925,8 @@ Drafts that Claude writes through the CMS connection, or that an editor saves an
 
 **Implementation notes:** workflow fields `lastEditedBy` and `lastEditedViaClaude` (set in `beforeChange` from `req.user` and `req.payloadAPI === 'MCP'`, never from the body; migration `20261124_014146_open_drafts_last_editor`). `loadOpenDrafts()` in `src/plugins/editorial/components/ReviewDashboard.tsx`: latest version `_status` draft and `reviewStatus` draft, newest first; falls back to `createdBy` for older saves. Tests: `tests/integration/open-drafts.test.ts`, flag through the real MCP path in `mcp.test.ts`. b5016ae.
 
+**Addition 2026-12-25 (Falk):** the box shows "Meine Entwürfe" (created or saved last by you) and below it "Entwürfe von anderen", because other people's drafts looked like your own. Each group has its own limit. Without a logged-in author (seeds, scripts) a draft counts as someone else's.
+
 
 ### ✅ S9.6 — Editors can log out with the admin sidebar closed (S) — 2026-11-26
 **Status:** ✅ done 2026-11-26 (Falk).

@@ -116,4 +116,48 @@ describe('open drafts on the start page (S9.5)', () => {
     })
     expect(await mine(older)).toEqual([])
   })
+
+  it('splits the list into your own drafts and those of others', async () => {
+    const other = await payload.create({
+      collection: 'users',
+      data: { email: `drafts-${randomUUID()}@test.de`, password: 'local-password', name: 'Otto Anders' } as never,
+    })
+    const otto = { ...(await payload.findByID({ collection: 'users', id: other.id, depth: 2 })), collection: 'users' }
+    const reqOtto = (await createLocalReq({ user: otto as never }, payload)) as PayloadRequest
+    const aDraft = async (kind: string, req?: PayloadRequest) => {
+      const title = `${kind} ${randomUUID()}`
+      const { id } = await payload.create({
+        collection: 'blog',
+        data: { title, slug: `b-${randomUUID()}` } as never,
+        draft: true,
+        req,
+      })
+      return { id, title }
+    }
+    const ottos = await aDraft('Ottos', reqOtto)
+    const erikas = await aDraft('Erikas', await reqAs())
+    const nobodys = await aDraft('Skript')
+    // Otto wrote it, Erika saved it last: both find it among their own.
+    const shared = await aDraft('Gemeinsam', reqOtto)
+    await payload.update({
+      collection: 'blog',
+      id: shared.id,
+      data: { subtitle: 'ergänzt' } as never,
+      draft: true,
+      req: await reqAs(),
+    })
+
+    const titles = [ottos, erikas, nobodys, shared].map((d) => d.title)
+    const seenBy = async (userId: unknown, own: boolean) =>
+      (await loadOpenDrafts(payload, COLLECTIONS, 500, { userId: userId as number, own }))
+        .map((d) => d.title)
+        .filter((t) => titles.includes(t))
+        .sort()
+    const sorted = (...docs: { title: string }[]) => docs.map((d) => d.title).sort()
+
+    expect(await seenBy(otto.id, true)).toEqual(sorted(ottos, shared))
+    expect(await seenBy(otto.id, false)).toEqual(sorted(erikas, nobodys))
+    expect(await seenBy(erika.id, true)).toEqual(sorted(erikas, shared))
+    expect(await seenBy(erika.id, false)).toEqual(sorted(ottos, nobodys))
+  })
 })
