@@ -94,7 +94,14 @@ describe('folders', () => {
     })
 
     const live = (await payload.findByID({ collection: 'pages', id: page.id, depth: 0 })) as unknown as Doc
-    expect(live.reviewStatus).toBe('in_review')
+    const draft = (await payload.findByID({
+      collection: 'pages',
+      id: page.id,
+      draft: true,
+      depth: 0,
+    })) as unknown as Doc
+    expect(live).toMatchObject({ title: 'Ordner-Edit', _status: 'published', reviewStatus: 'approved' })
+    expect(draft).toMatchObject({ title: 'Ordner-Edit, geändert', folder: folder.id, reviewStatus: 'in_review' })
   })
 
   it.each(['media', 'pages', 'blog', 'events'])('enables folders on %s', (slug) => {

@@ -29,6 +29,7 @@ import { ReviewPanel as ReviewPanel_812323546135d17338b9452fd3f00174 } from '../
 import { HeroPreviewButton as HeroPreviewButton_03026fad8d70bf6dd501024a562f1d95 } from '../../../components/HeroPreviewButton'
 import { SharePanel as SharePanel_359f99cb419abd06b46f94296e6d8a42 } from '../../../plugins/previewShare/components/SharePanel'
 import { PublishButton as PublishButton_7d02673e38ba1662132c2fde10adbd73 } from '../../../plugins/editorial/components/PublishButton'
+import { UnpublishButton as UnpublishButton_c879f3e9da2485456c16432c7939f7fa } from '../../../plugins/editorial/components/UnpublishButton'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { Nav as Nav_965175d01b56876a09418037afb35340 } from '../../../components/admin/Nav'
 import { AdminIcon as AdminIcon_80ebcb12978a9db9a1c04af0af89c7ec } from '../../../components/admin/Graphics'
@@ -80,6 +81,7 @@ export const importMap = {
   "/components/HeroPreviewButton#HeroPreviewButton": HeroPreviewButton_03026fad8d70bf6dd501024a562f1d95,
   "/plugins/previewShare/components/SharePanel#SharePanel": SharePanel_359f99cb419abd06b46f94296e6d8a42,
   "/plugins/editorial/components/PublishButton#PublishButton": PublishButton_7d02673e38ba1662132c2fde10adbd73,
+  "/plugins/editorial/components/UnpublishButton#UnpublishButton": UnpublishButton_c879f3e9da2485456c16432c7939f7fa,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
   "/components/admin/Nav#Nav": Nav_965175d01b56876a09418037afb35340,
   "/components/admin/Graphics#AdminIcon": AdminIcon_80ebcb12978a9db9a1c04af0af89c7ec,

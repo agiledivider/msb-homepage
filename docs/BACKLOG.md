@@ -232,11 +232,13 @@ Website and CMS are one application at one address, so every visitor talks to th
 
 **AC:** the public website has no CMS login, admin pages or editing interface at its address; editors reach the CMS at its own address; published changes appear on the public site as they do today (or within an agreed delay); drafts can never be fetched from the public address.
 
-### ⏳ S2.10 — Editors can't take live content offline without review (S)
+### ✅ S2.10 — Editors can't take live content offline without review (S) — 2026-12-25
 **Source:** security audit 2026-12-07.
 An editor can't publish without a reviewer, but can unpublish: one request switches every live blog post and event back to a draft, and the site loses them at once. Saving a change the "wrong" way also takes a live page offline until a reviewer approves it. Live content should only leave the site through a reviewer, or by the editor saving a new draft that leaves the live version online.
 
 **AC:** an editor cannot turn a published post, event or page into an unpublished one, alone or in bulk; an editor's edit to a live document never takes the live version offline; reviewers can still unpublish; tests cover the editor cases.
+
+**Implementation notes:** `src/plugins/editorial/hooks/keepLive.ts` saves whatever a non-reviewer sends for a live document as a draft beside the live version, single and bulk; `endpoints/restoreVersion.ts` does the same for restored versions. A pure unpublish and deleting live content are refused with a German message; the menu entry is hidden for editors, the list's bulk button is not. Filing into a folder still takes effect live. Known and unchanged: a reviewer's bulk filing hides a waiting draft from the form (it stays under "Versionen").
 
 ### ⏳ S2.11 — Changes to site settings, the hero and images go through review (M)
 **Source:** security audit 2026-12-07; Falk confirmed 2026-12-07 that editors should not change these live.

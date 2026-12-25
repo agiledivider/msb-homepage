@@ -1,23 +1,9 @@
 import type { CollectionBeforeChangeHook } from 'payload'
+import { APIError } from 'payload'
 import { isReviewer } from '../access'
+import { onlyFiled } from '../filing'
 import { EDITORIAL_SKIP } from '../types'
-
-/** Fields that change when a document is only filed elsewhere, not edited. */
-const FILING_FIELDS = new Set(['folder', 'updatedAt'])
-
-/**
- * True when an update to a published document changes nothing but its folder.
- * Filing isn't an edit, so it must not send a live page back to review. Any
- * other difference (or an unsure comparison) counts as an edit: the safe side.
- */
-const onlyFiled = (data: Record<string, unknown>, original: Record<string, unknown> | undefined): boolean => {
-  if (original?._status !== 'published') return false
-  const id = (v: unknown) => (v && typeof v === 'object' && 'id' in v ? (v as { id: unknown }).id : (v ?? null))
-  if (id(data.folder) === id(original.folder)) return false
-  return Object.keys(data).every(
-    (k) => FILING_FIELDS.has(k) || JSON.stringify(data[k] ?? null) === JSON.stringify(original[k] ?? null),
-  )
-}
+import { editorIntent, mayNotPublish } from './keepLive'
 
 /**
  * beforeChange gate, the one place that decides what the two buttons mean:
@@ -29,12 +15,24 @@ const onlyFiled = (data: Record<string, unknown>, original: Record<string, unkno
  *    (the live version stays online), so it is marked 'draft' again. In review
  *    and rejected drafts keep their state until resubmitted.
  * Moving a published document into another folder passes unchanged.
+ *
+ * For an editor's change to a live document, hooks/keepLive.ts has already made
+ * it a draft beside the live version and says in `editorIntent` what was meant.
  */
 export const makePublishGate =
   (): CollectionBeforeChangeHook =>
-  ({ data, req, context, operation, originalDoc }) => {
+  ({ data, req, context, operation, originalDoc, collection }) => {
     if (context?.[EDITORIAL_SKIP]) return data
-    if (data?._status !== 'published') {
+    const intent = editorIntent(collection)
+    if (intent === 'file') return data
+    if (intent === 'unpublish') {
+      throw new APIError('Nur Reviewer können Inhalte offline nehmen. Bitte einen Reviewer darum.', 403, null, true)
+    }
+    // An editor's restored version is a draft like any other, even if it was published once.
+    if (context?.isRestoringVersion && mayNotPublish(req, context)) data._status = 'draft'
+
+    const submits = intent === 'submit' || (intent === 'submitIfLive' && originalDoc?._status === 'published')
+    if (data?._status !== 'published' && !submits) {
       if (operation === 'update' && data && originalDoc?.reviewStatus === 'approved') data.reviewStatus = 'draft'
       return data
     }

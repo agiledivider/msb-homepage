@@ -1,7 +1,9 @@
 import type { Config, Field, Plugin } from 'payload'
 import { isReviewer } from './access'
+import { restoreAsDraftEndpoint } from './endpoints/restoreVersion'
 import { makeTransitionEndpoint } from './endpoints/transition'
 import { canReviewField, reviewFields } from './fields'
+import { makeFileLive, makeKeepLive, makeKeepLiveOnDelete } from './hooks/keepLive'
 import { makeMcpDraftOnly } from './hooks/mcpDraftOnly'
 import { makePublishGate } from './hooks/publishGate'
 import type { EditorialOptions } from './types'
@@ -49,7 +51,7 @@ export const editorialWorkflow =
         return f
       })
 
-      // 4. append review meta + panel, add the gate hook, surface the status column
+      // 4. append review meta + panel, add the gate and keep-live hooks, surface the status column
       return {
         ...col,
         versions,
@@ -63,6 +65,7 @@ export const editorialWorkflow =
             edit: {
               ...col.admin?.components?.edit,
               PublishButton: '/plugins/editorial/components/PublishButton#PublishButton',
+              UnpublishButton: '/plugins/editorial/components/UnpublishButton#UnpublishButton',
               // the review status sits in the controls bar, in reach with the live preview open
               beforeDocumentControls: [
                 '/plugins/editorial/components/ReviewPanel#ReviewPanel',
@@ -73,9 +76,13 @@ export const editorialWorkflow =
         },
         hooks: {
           ...col.hooks,
-          beforeOperation: [...(col.hooks?.beforeOperation ?? []), makeMcpDraftOnly()],
+          beforeOperation: [...(col.hooks?.beforeOperation ?? []), makeMcpDraftOnly(), makeKeepLive()],
           beforeChange: [...(col.hooks?.beforeChange ?? []), makePublishGate()],
+          afterChange: [...(col.hooks?.afterChange ?? []), makeFileLive()],
+          beforeDelete: [...(col.hooks?.beforeDelete ?? []), makeKeepLiveOnDelete()],
         },
+        // before Payload's own routes, which are appended when the config is sanitized
+        endpoints: [restoreAsDraftEndpoint, ...(col.endpoints || [])],
       }
     })
 
