@@ -2,10 +2,12 @@ import type { Config, Field, FieldAccess, Plugin } from 'payload'
 import { isReviewer } from '@/access/roles'
 import { restoreAsDraftEndpoint } from './endpoints/restoreVersion'
 import { makeTransitionEndpoint } from './endpoints/transition'
+import { updateManyEndpoint } from './endpoints/updateMany'
 import { canReviewField, reviewFields } from './fields'
 import { makeFileLive, makeKeepLive, makeKeepLiveOnDelete } from './hooks/keepLive'
 import { makeMcpDraftOnly } from './hooks/mcpDraftOnly'
 import { makePublishGate } from './hooks/publishGate'
+import { makeCheckPublishMany, makeMarkPublishMany } from './hooks/publishMany'
 import { makeCheckSeenVersion } from './hooks/seenVersion'
 import type { EditorialOptions } from './types'
 
@@ -75,13 +77,23 @@ export const editorialWorkflow =
         },
         hooks: {
           ...col.hooks,
-          beforeOperation: [...(col.hooks?.beforeOperation ?? []), makeMcpDraftOnly(), makeKeepLive()],
-          beforeChange: [makeCheckSeenVersion(), ...(col.hooks?.beforeChange ?? []), makePublishGate()],
+          beforeOperation: [
+            ...(col.hooks?.beforeOperation ?? []),
+            makeMcpDraftOnly(),
+            makeKeepLive(),
+            makeMarkPublishMany(),
+          ],
+          beforeChange: [
+            makeCheckSeenVersion(),
+            makeCheckPublishMany(),
+            ...(col.hooks?.beforeChange ?? []),
+            makePublishGate(),
+          ],
           afterChange: [...(col.hooks?.afterChange ?? []), makeFileLive()],
           beforeDelete: [...(col.hooks?.beforeDelete ?? []), makeKeepLiveOnDelete()],
         },
         // before Payload's own routes, which are appended when the config is sanitized
-        endpoints: [restoreAsDraftEndpoint, ...(col.endpoints || [])],
+        endpoints: [restoreAsDraftEndpoint, updateManyEndpoint, ...(col.endpoints || [])],
       }
     })
 

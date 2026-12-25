@@ -46,7 +46,9 @@ export const canReviewField = (): Field => ({
 
 /**
  * Set by the review workflow only: dropped from what an editor sends, on create
- * and update (S2.13), and never copied by "Duplizieren", whoever does it.
+ * and update (S2.13), and never copied by "Duplizieren", whoever does it. Not
+ * offered in the list's bulk edit either, which would be a way around the review
+ * (hooks/publishMany.ts drops them there too).
  */
 const reviewerOnly = ({ req }: { req: { user?: unknown } }) => isReviewer(req.user)
 const managedByReview = { access: { create: reviewerOnly, update: reviewerOnly }, disableDuplicate: true } as const
@@ -79,7 +81,7 @@ export const reviewFields = (): Field[] => {
         { label: 'Freigegeben', value: 'approved' },
       ],
       ...managedByReview,
-      admin: { position: 'sidebar', readOnly: true, hidden: true },
+      admin: { disableBulkEdit: true, position: 'sidebar', readOnly: true, hidden: true },
     },
     {
       name: 'reviewNote',
@@ -87,7 +89,7 @@ export const reviewFields = (): Field[] => {
       label: 'Grund der Ablehnung',
       ...managedByReview,
       // shown inside the review panel, under the "Abgelehnt" badge
-      admin: { position: 'sidebar', readOnly: true, hidden: true },
+      admin: { disableBulkEdit: true, position: 'sidebar', readOnly: true, hidden: true },
     },
     {
       name: 'submittedAt',
@@ -96,6 +98,7 @@ export const reviewFields = (): Field[] => {
       // when this content was submitted; empty once it was changed afterwards (publishGate.ts)
       ...managedByReview,
       admin: {
+        disableBulkEdit: true,
         position: 'sidebar',
         readOnly: true,
         hidden: true, // the review panel shows it with the status
@@ -157,7 +160,7 @@ export const reviewFields = (): Field[] => {
       relationTo: 'users',
       label: 'Geprüft von',
       ...managedByReview,
-      admin: { position: 'sidebar', readOnly: true, condition: whenSet('reviewedBy') },
+      admin: { disableBulkEdit: true, position: 'sidebar', readOnly: true, condition: whenSet('reviewedBy') },
     },
   ]
 }

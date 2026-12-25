@@ -43,6 +43,7 @@ import { KanidmCheckNotice as KanidmCheckNotice_438ea4d214fa28d162d90c64f8d16551
 import { ReviewDashboard as ReviewDashboard_eaaae8e46032f1445a954959095ac5e4 } from '../../../plugins/editorial/components/ReviewDashboard'
 import { PublishSite as PublishSite_a4c7146036cdb0d0c6483019f622d27e } from '../../../plugins/publish/components/PublishSite'
 import { NavBrand as NavBrand_d7dd6c791c113ce8ff240c7282294e70 } from '../../../components/admin/NavBrand'
+import { StickyErrors as StickyErrors_1a440c7f6a51a4689259269af4c97a13 } from '../../../components/admin/StickyErrors'
 import { BackupsView as BackupsView_51b8e52c7315dd6a437f9e6a7eff7074 } from '../../../plugins/backups/components/BackupsView'
 import { StatsView as StatsView_c9a79a1bffe2972b8963b0327ae5b3e7 } from '../../../plugins/stats/components/StatsView'
 import { HelpView as HelpView_d420d6d6cd56e0a5b61210b6ca5eec2a } from '../../../plugins/help/components/HelpView'
@@ -95,6 +96,7 @@ export const importMap = {
   "/plugins/editorial/components/ReviewDashboard#ReviewDashboard": ReviewDashboard_eaaae8e46032f1445a954959095ac5e4,
   "/plugins/publish/components/PublishSite#PublishSite": PublishSite_a4c7146036cdb0d0c6483019f622d27e,
   "/components/admin/NavBrand#NavBrand": NavBrand_d7dd6c791c113ce8ff240c7282294e70,
+  "/components/admin/StickyErrors#StickyErrors": StickyErrors_1a440c7f6a51a4689259269af4c97a13,
   "/plugins/backups/components/BackupsView#BackupsView": BackupsView_51b8e52c7315dd6a437f9e6a7eff7074,
   "/plugins/stats/components/StatsView#StatsView": StatsView_c9a79a1bffe2972b8963b0327ae5b3e7,
   "/plugins/help/components/HelpView#HelpView": HelpView_d420d6d6cd56e0a5b61210b6ca5eec2a,

@@ -8,7 +8,8 @@ import { editorIntent, mayNotPublish } from './keepLive'
 /**
  * beforeChange gate, the one place that decides what the two buttons mean:
  *  - "Veröffentlichen" by a reviewer/admin: goes live, marked approved, an old
- *    rejection reason is cleared.
+ *    rejection reason is cleared. From a list only what was submitted gets here
+ *    (hooks/publishMany.ts).
  *  - "Zur Prüfung einreichen" (the same button for an editor): routed into
  *    review instead of going live (reviewStatus = 'in_review', stays a draft).
  *  - "Entwurf speichern" on an approved page: the new draft is not approved

@@ -1,7 +1,6 @@
 import type { Endpoint } from 'payload'
 import { isReviewer } from '@/access/roles'
-
-const PATH = '/versions/:id'
+import { payloadsOwn } from './payloadsOwn'
 
 /**
  * POST /api/<collection>/versions/:id — "Diese Version wiederherstellen".
@@ -12,14 +11,10 @@ const PATH = '/versions/:id'
  * so unlike for updates a hook can't set it (hooks/keepLive.ts).
  */
 export const restoreAsDraftEndpoint: Endpoint = {
-  path: PATH,
+  path: '/versions/:id',
   method: 'post',
   handler: (req) => {
     if (!isReviewer(req.user)) req.query = { ...req.query, draft: 'true' }
-    const slug = String(req.routeParams?.collection)
-    const endpoints = req.payload.collections[slug as 'blog'].config.endpoints || []
-    const payloadsOwn = endpoints.filter((e) => e.path === PATH && e.method === 'post').at(-1)
-    if (!payloadsOwn || payloadsOwn === restoreAsDraftEndpoint) throw new Error(`no restore route for ${slug}`)
-    return payloadsOwn.handler(req)
+    return payloadsOwn(req, restoreAsDraftEndpoint)(req)
   },
 }

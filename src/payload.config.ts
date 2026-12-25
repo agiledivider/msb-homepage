@@ -55,6 +55,8 @@ export default buildConfig({
       beforeNavLinks: ['/components/admin/NavBrand#NavBrand'],
       // Payload's sidebar plus an icon rail while it's closed (S9.1).
       Nav: '/components/admin/Nav#Nav',
+      // Error messages stay until they are closed.
+      providers: ['/components/admin/StickyErrors#StickyErrors'],
       graphics: {
         Icon: '/components/admin/Graphics#AdminIcon',
         Logo: '/components/admin/Graphics#AdminLogo',

@@ -53,7 +53,7 @@ export function DashboardActions({ collectionSlug, id, version, openFirst }: Pro
     } catch (e) {
       // a toast, because the refresh below may take this card away
       const reason = e instanceof Error && e.message
-      toast.error(reason || 'Das hat nicht geklappt. Bitte versuche es noch einmal.', { duration: 10_000 })
+      toast.error(reason || 'Das hat nicht geklappt. Bitte versuche es noch einmal.')
     } finally {
       router.refresh() // an approved item drops out of the queue, a changed one shows its new version
       setBusy(false)

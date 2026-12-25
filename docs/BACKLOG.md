@@ -275,11 +275,13 @@ The CMS learns about a person's Kanidm groups only when they sign in. Someone ta
 
 **Implementation notes:** `src/plugins/kanidmCheck/` reads the three groups once a night after 03:00 with a read-only service account and retries hourly (D-014). Whoever is in none gets `users.kanidmAccessEndedAt`, which stops login and AI keys until the next Kanidm sign-in. Nothing changes when Kanidm is unreachable, a group is missing, there are no members, or three or more accounts and over half would lose access at once. Admins see a notice on the start page. Runs on a server only once `KANIDM_CHECK_TOKEN` is set (`DEPLOY.md` "Nightly check"). An account only locked in Kanidm but still in a group keeps its access.
 
-### ⏳ S2.16 — Publishing several entries at once doesn't skip the review (S)
+### ✅ S2.16 — Publishing several entries at once doesn't skip the review (S) — 2026-12-25
 **Source:** found during S2.13; Falk 2026-12-25.
 A reviewer who selects entries in a list and clicks "Veröffentlichen" puts the newest version of each one online, also drafts nobody submitted and drafts that were rejected, and all of them are marked as approved by that reviewer. "Select all" covers everything the filter finds. One wrong click can put unfinished texts on the site.
 
 **AC:** publishing from a list only puts entries online that are in review and unchanged since they were submitted; the reviewer sees which ones were left out and why; publishing a single entry from its own form works as today; tests cover submitted, unsubmitted, rejected and changed drafts.
+
+**Implementation notes:** `src/plugins/editorial/hooks/publishMany.ts` checks every entry of a reviewer's bulk publish, from the list and from the bulk edit; entries that are live without a newer draft can still be bulk-edited. `endpoints/updateMany.ts` words the answer as one message, grouped by reason. The review fields are no longer offered in the bulk edit, where a reviewer could mark entries as submitted by hand. Error messages in the CMS now stay until they are closed (`src/components/admin/StickyErrors.tsx`).
 
 ---
 
