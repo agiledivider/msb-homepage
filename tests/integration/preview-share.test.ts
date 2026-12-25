@@ -151,7 +151,7 @@ describe('sharing a draft preview', () => {
     for (const user of [null, editor]) {
       await expect(
         payload.find({ collection: 'preview-shares', overrideAccess: false, user: user as never }),
-      ).rejects.toThrow(/not allowed/)
+      ).rejects.toThrow(/keine Berechtigung/)
     }
   })
 })

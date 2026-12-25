@@ -48,6 +48,7 @@
     "@payloadcms/next": "3.94.1",
     "@payloadcms/plugin-mcp": "3.94.1",
     "@payloadcms/richtext-lexical": "3.94.1",
+    "@payloadcms/translations": "3.94.1",
     "@payloadcms/ui": "3.94.1",
     "graphql": "^16.9.0",
     "ical.js": "2.2.1",

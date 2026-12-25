@@ -42,6 +42,7 @@ export const Blog: CollectionConfig = {
     {
       name: 'legacyId',
       type: 'number',
+      label: 'Alte Artikel-ID',
       index: true,
       admin: {
         position: 'sidebar',
@@ -62,6 +63,7 @@ export const Blog: CollectionConfig = {
         {
           name: 'readingTime',
           type: 'text',
+          label: 'Lesezeit',
           admin: { width: '50%', description: 'z. B. "6 MIN"' },
         },
       ],
@@ -69,6 +71,7 @@ export const Blog: CollectionConfig = {
     {
       name: 'publishedAt',
       type: 'date',
+      label: 'Veröffentlicht am',
       admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
       hooks: {
         // stamp on first publish if left empty

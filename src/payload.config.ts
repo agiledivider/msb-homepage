@@ -2,6 +2,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { de } from '@payloadcms/translations/languages/de'
 import type { Field } from 'payload'
 import { buildConfig } from 'payload'
 import { rbac } from 'payload-rbac-plugin'
@@ -39,6 +40,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 export default buildConfig({
   admin: {
     user: Users.slug,
+    dateFormat: 'dd.MM.yyyy, HH:mm',
     importMap: { baseDir: path.resolve(dirname) },
     meta: {
       titleSuffix: '· MakerSpace Bonn',
@@ -62,6 +64,8 @@ export default buildConfig({
       },
     },
   },
+  // The admin speaks German only, whatever the browser asks for (S5.44).
+  i18n: { supportedLanguages: { de }, fallbackLanguage: 'de' },
   editor: lexicalEditor(),
   // Dev only: one-click logins as the test accounts (src/lib/devLogin.ts). Not registered elsewhere.
   endpoints: devLoginEnabled(process.env) ? [devLoginEndpoint] : [],

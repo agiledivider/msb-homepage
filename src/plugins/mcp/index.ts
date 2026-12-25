@@ -48,6 +48,45 @@ const allowByDefault = (field: Field): Field => {
   return field
 }
 
+/** German names for the plugin's own key form, which ships in English (S5.44). */
+const KEY_TEXTS: Record<string, { label: string; description?: string }> = {
+  user: { label: 'Konto', description: 'Der Schlüssel darf dasselbe wie dieses Konto.' },
+  label: { label: 'Name', description: 'Woran du den Schlüssel wiedererkennst, z. B. „Claude Laptop“.' },
+  description: { label: 'Notiz', description: 'Wofür du ihn benutzt (freiwillig).' },
+  find: { label: 'Lesen' },
+  create: { label: 'Anlegen' },
+  update: { label: 'Ändern' },
+  uploadMedia: {
+    label: 'Bilder und PDFs hochladen',
+    description: 'Hochgeladene Dateien sind sofort öffentlich erreichbar.',
+  },
+  previewLink: {
+    label: 'Vorschau-Link erzeugen',
+    description: 'Zeigt einen Entwurf 15 Minuten lang so, wie er live aussehen würde.',
+  },
+}
+const KEY_SECTIONS: Record<string, string> = {
+  Blog: 'Blog',
+  Events: 'Events',
+  Series: 'Reihen',
+  Pages: 'Seiten',
+  Workshops: 'Werkstätten',
+  Media: 'Medien',
+  Tools: 'Werkzeuge',
+}
+
+const germanKeyField = (field: Field): Field => {
+  if (field.type === 'collapsible') {
+    const label = typeof field.label === 'string' ? (KEY_SECTIONS[field.label] ?? field.label) : field.label
+    const admin = { ...field.admin, description: undefined }
+    return { ...field, label, admin, fields: field.fields.map(germanKeyField) } as Field
+  }
+  if (field.type === 'group') return { ...field, label: false, fields: field.fields.map(germanKeyField) } as Field
+  const text = 'name' in field ? KEY_TEXTS[field.name] : undefined
+  if (!text) return field
+  return { ...field, label: text.label, admin: { ...field.admin, description: text.description } } as Field
+}
+
 /**
  * Claude (or any MCP client) works in the CMS with an editor's own rights.
  *
@@ -113,7 +152,7 @@ const basePlugin = mcpPlugin({
   },
   overrideApiKeyCollection: (collection: CollectionConfig): CollectionConfig => ({
     ...collection,
-    fields: [...collection.fields.map(allowByDefault), ...keyLifetimeFields],
+    fields: [...collection.fields.map(allowByDefault).map(germanKeyField), ...keyLifetimeFields],
     labels: { singular: 'KI-Zugang', plural: 'KI-Zugänge' },
     admin: {
       ...collection.admin,

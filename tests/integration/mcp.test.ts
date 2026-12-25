@@ -369,14 +369,14 @@ describe('an MCP key used directly against REST', () => {
     const asKey = { user: { id: 1, collection: 'payload-mcp-api-keys' } as never, overrideAccess: false } as const
 
     await expect(payload.updateGlobal({ slug: 'siteSettings', data: {} as never, ...asKey })).rejects.toThrow(
-      /not allowed/i,
+      /keine Berechtigung/i,
     )
     await expect(
       payload.create({ collection: 'payload-folders' as never, data: { name: 'Key-Ordner' } as never, ...asKey }),
-    ).rejects.toThrow(/not allowed/i)
+    ).rejects.toThrow(/keine Berechtigung/i)
     await expect(
       payload.create({ collection: 'media', data: { alt: 'x' } as never, filePath: undefined, ...asKey }),
-    ).rejects.toThrow(/not allowed/i)
+    ).rejects.toThrow(/keine Berechtigung/i)
   })
 })
 

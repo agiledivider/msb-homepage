@@ -36,7 +36,13 @@ export const Media: CollectionConfig = {
     constructorOptions: {},
   },
   fields: [
-    { name: 'alt', type: 'text', required: true },
+    {
+      name: 'alt',
+      type: 'text',
+      label: 'Alternativtext',
+      required: true,
+      admin: { description: 'Was ist auf dem Bild zu sehen? Für Menschen, die es nicht sehen können.' },
+    },
     peopleConsentField(), // S1.10
     {
       // Styleguide "Bilder": AI images carry the KI label. The site draws it over
