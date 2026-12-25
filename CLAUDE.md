@@ -29,7 +29,7 @@ pnpm ghcr:prune [--apply] [pkg]   # delete old GHCR image versions (dry run by d
 - Lint is clean (S6.1, 2026-11-23): keep it at 0 errors and warnings. A deliberate exception gets a `biome-ignore` with a reason (config: `biome.jsonc`).
 
 ## Rules
-- **Next.js APIs:** read `AGENTS.md` first. Next 16.4 is newer than the model's training data, and the docs matching the installed version are in `node_modules/next/dist/docs/`. `next dev` regenerates the file, so commit it rather than deleting it.
+- **Next.js APIs:** read `AGENTS.md` first. Next 16.5 is newer than the model's training data, and the docs matching the installed version are in `node_modules/next/dist/docs/`. `next dev` regenerates the file, so commit it rather than deleting it.
 - **pnpm only** (playbook exception: Next + Payload). Dependency build scripts must be listed in `pnpm-workspace.yaml` → `allowBuilds`.
 - **Public reads go through `findPublic()` / `findForRequest()`** in `src/lib/publicData.ts` (published + approved, `overrideAccess: false`). A direct `payload.find` in `src/app/(frontend)` leaks drafts; `tests/fitness/frontend-reads.test.ts` enforces this.
 - **Seeds that write published content** pass `{ context: { [EDITORIAL_SKIP]: true } }` and `reviewStatus: 'approved'`, or the editorial publish gate silently turns them into drafts.

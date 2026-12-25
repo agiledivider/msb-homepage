@@ -130,8 +130,7 @@ export type BackupsResult =
       storage: StorageState
     }
 export type StatusResult =
-  | Denied
-  | { kind: 'ok'; lastRun: LastRun | null; running: Running | null; lastRestore: LastRestore | null }
+  Denied | { kind: 'ok'; lastRun: LastRun | null; running: Running | null; lastRestore: LastRestore | null }
 export type PreviewResult = Denied | { kind: 'not-found' } | { kind: 'ok'; preview: Preview }
 export type UploadResult = Denied | { kind: 'too-large' } | { kind: 'busy' } | { kind: 'ok'; uploadId: string }
 export type UploadCheckResult =

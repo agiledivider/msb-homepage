@@ -992,15 +992,14 @@ describe('uploads (S8.4)', () => {
     expect(calls).toEqual(['discard a1b2c3d4'])
   })
 
-  it.each([
-    ['/uploads/../etc'],
-    ['/uploads/A1B2C3D4/check'],
-    ['/uploads/a1b2c3d4e5/check'],
-  ])('knows no %s', async (path) => {
-    const { call, calls } = await start()
-    expect((await call('POST', path, JSON.stringify({ passphrase: PASS }))).status).toBe(404)
-    expect(calls).toEqual([])
-  })
+  it.each([['/uploads/../etc'], ['/uploads/A1B2C3D4/check'], ['/uploads/a1b2c3d4e5/check']])(
+    'knows no %s',
+    async (path) => {
+      const { call, calls } = await start()
+      expect((await call('POST', path, JSON.stringify({ passphrase: PASS }))).status).toBe(404)
+      expect(calls).toEqual([])
+    },
+  )
 
   it('refuses a wrong token', async () => {
     const { call, calls } = await start()

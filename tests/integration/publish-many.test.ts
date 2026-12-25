@@ -174,21 +174,21 @@ describe.each(COLLECTIONS)('a reviewer publishing from the list (%s)', (collecti
   })
 
   // Without the draft flag Payload would look at the live row, which knows nothing of the newer draft.
-  it.each<State>([
-    'changed',
-    'liveWithDraft',
-  ])('looks at the newest version without the draft flag (%s)', async (state) => {
-    const id = await entry[state](collection, 'Ungelesen')
-    const [before, live] = [await newest(collection, id), await online(collection, id)]
+  it.each<State>(['changed', 'liveWithDraft'])(
+    'looks at the newest version without the draft flag (%s)',
+    async (state) => {
+      const id = await entry[state](collection, 'Ungelesen')
+      const [before, live] = [await newest(collection, id), await online(collection, id)]
 
-    const res = await rest(reviewer.token, 'PATCH', `/${collection}?${selected([id], 'where')}`, {
-      _status: 'published',
-    })
+      const res = await rest(reviewer.token, 'PATCH', `/${collection}?${selected([id], 'where')}`, {
+        _status: 'published',
+      })
 
-    expect(res.status).toBe(400)
-    expect(await newest(collection, id)).toEqual(before)
-    expect(await online(collection, id)).toEqual(live)
-  })
+      expect(res.status).toBe(400)
+      expect(await newest(collection, id)).toEqual(before)
+      expect(await online(collection, id)).toEqual(live)
+    },
+  )
 
   it('publishes a single unsubmitted entry from its own form', async () => {
     const id = await entry.unsubmitted(collection, 'Neu')

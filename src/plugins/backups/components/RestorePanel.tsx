@@ -8,8 +8,7 @@ import { restoreOutcome } from '../restoreText'
 type Row = { id: string; shortId: string; time: string }
 /** What gets restored: a backup from the list (S8.3), or an uploaded, already checked file (S8.4). */
 export type RestoreSource =
-  | { kind: 'backup'; row: Row }
-  | { kind: 'upload'; uploadId: string; preview: ContentsPreview }
+  { kind: 'backup'; row: Row } | { kind: 'upload'; uploadId: string; preview: ContentsPreview }
 type State =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }

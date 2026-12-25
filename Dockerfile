@@ -18,7 +18,8 @@ RUN pnpm install --frozen-lockfile --config.dangerouslyAllowAllBuilds=true
 
 # ---- runtime dependencies only ----
 # The runtime needs no linter, test runner or CSS toolchain (S6.8). Payload's CLI
-# (migrate, run) brings its own tsx; typescript stays, plugin-mcp imports it.
+# (migrate, run) brings its own tsx; plugin-mcp keeps its own TypeScript 6, which it
+# calls at runtime (packageExtensions in pnpm-workspace.yaml).
 # Next's SWC compiler only compiles (`next build`); `next start` never loads it,
 # which is why Next's own standalone output leaves it out too.
 FROM deps AS prod-deps

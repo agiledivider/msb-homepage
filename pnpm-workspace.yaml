@@ -10,3 +10,10 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   utf-8-validate: true
+# The MCP plugin uses the TypeScript API at runtime without declaring it, and
+# TypeScript 7 has no such API: the AI's texts were dropped without an error
+# (docs/runtime-traps.md). So the plugin gets its own TypeScript 6.
+packageExtensions:
+  '@payloadcms/plugin-mcp':
+    dependencies:
+      typescript: ~6.0.3

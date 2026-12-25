@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.3/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -11,6 +11,9 @@
     "includes": [
       "**",
       "!**/*.html",
+      "!**/*.svg",
+      // prose: the formatter would realign whole tables on every edit
+      "!**/*.md",
       "!src/migrations",
       "!support.js",
       "!image-slot.js",
@@ -29,11 +32,18 @@
       "preset": "recommended"
     }
   },
+  // custom.scss is ordered by part of the admin, not by specificity, and that is intended.
+  "overrides": [
+    { "includes": ["**/*.scss"], "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } } }
+  ],
   // CSS: parse Tailwind v4 at-rules (@theme etc.) so it gets linted; no CSS formatting,
   // it would collapse the hand-aligned comment columns of the palette in globals.css.
   "css": {
     "parser": { "tailwindDirectives": true },
     "formatter": { "enabled": false }
+  },
+  "yaml": {
+    "formatter": { "quoteStyle": "single" }
   },
   "javascript": {
     "formatter": {

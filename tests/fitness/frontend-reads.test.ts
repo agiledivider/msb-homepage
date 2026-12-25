@@ -35,26 +35,28 @@ describe('frontend data boundary (fitness)', () => {
     expect(files.length).toBeGreaterThan(5)
   })
 
-  it.each(
-    files.map((f) => [path.relative(FRONTEND, f), f]),
-  )('%s reads collections only via publicData', (rel, full) => {
-    if (rel in ALLOWED) return
-    const src = readFileSync(full, 'utf8')
-    const offending = [...src.matchAll(FORBIDDEN)].map(
-      (m) => `line ${src.slice(0, m.index).split('\n').length}: ${m[0]}`,
-    )
-    expect(offending, `use findPublic/findForRequest from @/lib/publicData instead`).toEqual([])
-  })
+  it.each(files.map((f) => [path.relative(FRONTEND, f), f]))(
+    '%s reads collections only via publicData',
+    (rel, full) => {
+      if (rel in ALLOWED) return
+      const src = readFileSync(full, 'utf8')
+      const offending = [...src.matchAll(FORBIDDEN)].map(
+        (m) => `line ${src.slice(0, m.index).split('\n').length}: ${m[0]}`,
+      )
+      expect(offending, `use findPublic/findForRequest from @/lib/publicData instead`).toEqual([])
+    },
+  )
 
   // The draft-mode cookie outlives logout; only isDraftRequest() also checks the
   // CMS session. Only the routes that switch draft mode on/off may touch it.
   const DRAFT_MODE_SWITCHES = new Set(['next/preview/route.ts', 'next/exit-preview/route.ts'])
 
-  it.each(
-    files.map((f) => [path.relative(FRONTEND, f), f]),
-  )('%s asks isDraftRequest(), not draftMode()', (rel, full) => {
-    if (DRAFT_MODE_SWITCHES.has(rel)) return
-    const src = readFileSync(full, 'utf8')
-    expect(src, 'use isDraftRequest() from @/lib/publicData').not.toMatch(/\bdraftMode\s*\(/)
-  })
+  it.each(files.map((f) => [path.relative(FRONTEND, f), f]))(
+    '%s asks isDraftRequest(), not draftMode()',
+    (rel, full) => {
+      if (DRAFT_MODE_SWITCHES.has(rel)) return
+      const src = readFileSync(full, 'utf8')
+      expect(src, 'use isDraftRequest() from @/lib/publicData').not.toMatch(/\bdraftMode\s*\(/)
+    },
+  )
 })

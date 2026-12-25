@@ -1,21 +1,21 @@
 # Stack: "for X, use Y"
 
 Add a row **in the same commit** that adds the dependency. When something is replaced, update its row (don't leave both).
-Last reviewed: 2026-11-12 (versions from `package.json`)
+Last reviewed: 2026-12-25 (versions from `package.json`)
 
 | For… | Use | Not | Why | Since |
 |---|---|---|---|---|
 | package manager | pnpm 11 | bun, npm, yarn | Next + Payload tooling expects it (playbook exception); build-script approvals in `pnpm-workspace.yaml` | 2026-07 |
 | runtime | Node 22 LTS (`node:22-slim` images) | Node 26 | Next 16 targets 20/22 LTS | 2026-07 |
-| app framework | Next.js 16 (App Router), React 19.2 | TanStack Start (house default) | Payload 3 runs inside Next | 2026-07 |
-| CMS | Payload 3.93 (`@payloadcms/next`, `ui`, `richtext-lexical`, `live-preview-react`) | — | code-first config, runs in the Next app; 3.85 → 3.93 on 2026-11-20 for security advisories | 2026-11 |
-| Claude / AI access to content | `@payloadcms/plugin-mcp` 3.93 (`/api/mcp`, per-user API keys) | a chat panel in the admin on the Verein's API key | official plugin; editors use their own Claude, keys act as their CMS user, Payload access applies; writes forced to drafts (docs/CLAUDE-MCP.md) | 2026-11 |
-| German CMS admin | `@payloadcms/translations` 3.94.1 (`de` only; same version as Payload) | own translation strings | Payload's official translation; keep it on Payload's version when upgrading | 2026-12-25 |
-| schemas for MCP tool input | `zod` 3.25 (same version as plugin-mcp) | zod 4, hand-written checks | the plugin's tool API takes zod shapes; one zod copy in the tree | 2026-11 |
+| app framework | Next.js 16.5 (App Router), React 19.3 | TanStack Start (house default) | Payload 3 runs inside Next | 2026-07 |
+| CMS | Payload 3.97 (`@payloadcms/next`, `ui`, `richtext-lexical`, `live-preview-react`) | — | code-first config, runs in the Next app; 3.85 → 3.93 on 2026-11-20 and 3.94 → 3.97 on 2026-12-25 for security advisories | 2026-11 |
+| Claude / AI access to content | `@payloadcms/plugin-mcp` 3.97 (`/api/mcp`, per-user API keys) | a chat panel in the admin on the Verein's API key | official plugin; editors use their own Claude, keys act as their CMS user, Payload access applies; writes forced to drafts (docs/CLAUDE-MCP.md) | 2026-11 |
+| German CMS admin | `@payloadcms/translations` 3.97.0 (`de` only; same version as Payload) | own translation strings | Payload's official translation; keep it on Payload's version when upgrading | 2026-12-25 |
+| schemas for MCP tool input | `zod` 3.25 (same version as plugin-mcp) | zod 4, hand-written checks | the plugin's tool API takes zod 3 shapes; zod 4 fails the typecheck (tried 2026-12-25); one zod copy in the tree | 2026-11 |
 | database | SQLite via `@payloadcms/db-sqlite` (dev `push`, prod migrations) | Postgres | one file on a volume; enough for a Verein site | 2026-07 |
 | roles / permissions | `payload-rbac-plugin` 1.1 + own `src/plugins/editorial` (review workflow) | hand-rolled role fields | RBAC CRUD gating; editorial roles were unified onto RBAC 2026-07-24 | 2026-07 |
 | login (SSO) | `payload-oauth2` 1.0 against Kanidm (`src/plugins/oidc`) | — | Kanidm is the Verein IdP (setup in `DEPLOY.md`) | 2026-07 |
-| checking login tokens | `jose` 5.10.0 (the version Payload and payload-oauth2 use) | own HMAC check | already in the tree; replaces payload-oauth2's check, which re-created deleted accounts (`src/plugins/oidc/sessionStrategy.ts`) | 2026-12-25 |
+| checking login tokens | `jose` 6.3 (Payload and payload-oauth2 bring their own 5.10) | own HMAC check | replaces payload-oauth2's check, which re-created deleted accounts (`src/plugins/oidc/sessionStrategy.ts`) | 2026-12-25 |
 | images | `sharp` 0.35 (Payload sizes + static WebP ladder) | `unoptimized: true` | `srcset` survives static publishing (`docs/runtime-traps.md`) | 2026-07 |
 | styling | Tailwind v4 (CSS-first `@theme`, `@tailwindcss/postcss`) | `tailwind.config.ts`, component CSS in globals | tokens in one place, utilities in components | 2026-07 |
 | icons | Font Awesome 7 SVG React components | emoji, inline SVG, FA webfont | tree-shakeable, SSR-safe, no font requests | 2026-07 |
@@ -23,7 +23,8 @@ Last reviewed: 2026-11-12 (versions from `package.json`)
 | fonts | `next/font/google` (Archivo Black, IBM Plex Sans) | CSS `@import` | Turbopack strips remote `@import` | 2026-07 |
 | calendar feeds in (iCal parsing, RRULE expansion) | `ical.js` 2.2.1 | `node-ical` (pulls in `rrule`, `moment-timezone`), hand-written parser | no dependencies, handles VTIMEZONE, EXDATE and moved/cancelled single dates; used server-side only for the start-page opening hours (S5.12) | 2026-11-25 |
 | QR codes (donation page: bank-transfer GiroCode, PayPal link) | `uqr` 0.1.3 (unjs) | `qrcode` (pulls in yargs/pngjs), online generators | no dependencies, SVG on the server; the EPC payload is built and IBAN-checked in `src/lib/epcQr.ts`, so the code always matches the CMS (S5.14) | 2026-11-26 |
-| lint + format | Biome 2.5 | eslint, prettier | one fast tool | 2026-07 |
+| types | TypeScript 7 (dev only) | TypeScript 6 | typecheck in about a second; the MCP plugin gets its own TypeScript 6 (`packageExtensions` in `pnpm-workspace.yaml`), remove that once it stops using it | 2026-12-25 |
+| lint + format | Biome 2.6 (code, CSS, YAML; not Markdown) | eslint, prettier | one fast tool | 2026-07 |
 | tests | vitest 5 (integration on a temp SQLite per file, fitness tests) | jest | Payload boots in-process | 2026-11 |
 | script runner | `tsx` | ts-node | runs `scripts/*.ts` | 2026-07 |
 | static hosting | nginx 1.27 image or FTP webspace (`.htaccess`) | Node on the public host | public site needs no server; see `docs/STATIC.md` | 2026-07 |
