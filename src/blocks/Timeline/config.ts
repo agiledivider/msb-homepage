@@ -6,7 +6,16 @@ export const Timeline: Block = {
   interfaceName: 'TimelineBlock',
   labels: { singular: 'Zeitleiste', plural: 'Zeitleisten' },
   fields: [
-    { name: 'title', type: 'text', label: 'Titel', defaultValue: 'DIE KURZE GESCHICHTE' },
+    {
+      name: 'title',
+      type: 'text',
+      label: 'Titel',
+      defaultValue: 'Die kurze Geschichte',
+      admin: {
+        description:
+          'Normal schreiben: Auf der Karte steht der Titel von selbst in Großbuchstaben, in der Sprungleiste wie hier.',
+      },
+    },
     {
       name: 'items',
       type: 'array',

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { BTN_PRIMARY, CARD_LINK, CARD_TITLE, SectionHeading } from '../../components/ui'
 import { findForRequest } from '../../lib/publicData'
-import type { LinkValue } from '../fields'
+import type { HeadingIds, LinkValue } from '../fields'
 import { isToolIcon, type ToolIconName } from './icons'
 import { ToolIcon } from './ToolIcon'
 
@@ -16,6 +16,7 @@ type Item = {
 
 export type WorkshopsBlock = {
   blockType: 'workshops'
+  headingIds?: HeadingIds
   variant?: 'preview' | 'detailed' | null
   tagLabel?: string | null
   tagColor?: 'green' | 'orange' | null
@@ -87,7 +88,7 @@ function Card({ it, detailed }: { it: Item; detailed: boolean }) {
 }
 
 /** The published workshops as cards, each leading to its page (S10.1). */
-async function workshopCards(detailed: boolean): Promise<Item[]> {
+export async function workshopCards(detailed: boolean): Promise<Item[]> {
   const { docs } = await findForRequest({ collection: 'workshops', sort: 'order', limit: 50, depth: 0 })
   return docs.map((w) => ({
     title: w.title,
@@ -109,6 +110,7 @@ export async function WorkshopsComponent({
   tagLabel,
   tagColor,
   heading,
+  headingIds,
   allLink,
   note,
   hint,
@@ -124,6 +126,7 @@ export async function WorkshopsComponent({
           tag={tagLabel ?? undefined}
           tagColor={tagColor ?? 'orange'}
           heading={heading ?? undefined}
+          headingId={headingIds?.[0]}
           link={allLink}
           className="mb-[18px]"
         />

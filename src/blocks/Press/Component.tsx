@@ -1,6 +1,7 @@
 import { faArrowUpRightFromSquare, faEnvelope, faFilePdf } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { SectionHeading, TEXT_LINK } from '../../components/ui'
+import type { HeadingIds } from '../fields'
 
 type Doc = { url?: string | null; filename?: string | null; mimeType?: string | null }
 type Item = {
@@ -14,6 +15,7 @@ type Item = {
 
 export type PressBlock = {
   blockType: 'press'
+  headingIds?: HeadingIds
   tag?: string | null
   heading?: string | null
   intro?: string | null
@@ -36,18 +38,27 @@ function target(item: Item): { href: string; isFile: boolean; isPdf: boolean } |
   return null
 }
 
-export function PressComponent({ tag, heading, intro, items, contactEmail }: PressBlock) {
-  const shown = (items ?? [])
+/** The reports the block shows, newest first; without any it disappears. */
+export const shownPress = ({ items }: Pick<PressBlock, 'items'>) =>
+  (items ?? [])
     .flatMap((item) => {
       const to = target(item)
       return to ? [{ item, to }] : []
     })
     .sort((a, b) => Date.parse(b.item.date) - Date.parse(a.item.date))
+
+export function PressComponent({ tag, heading, headingIds, intro, items, contactEmail }: PressBlock) {
+  const shown = shownPress({ items })
   if (!shown.length) return null
 
   return (
     <section className="pt-11 first:pt-0">
-      <SectionHeading tag={tag ?? undefined} heading={heading ?? undefined} className="mb-4" />
+      <SectionHeading
+        tag={tag ?? undefined}
+        heading={heading ?? undefined}
+        headingId={headingIds?.[0]}
+        className="mb-4"
+      />
       {intro ? <p className="m-0 mb-6 max-w-[62ch] text-[16.5px] leading-[1.7] text-ink">{intro}</p> : null}
 
       <ul className="m-0 flex list-none flex-col divide-y divide-line rounded-[12px] border border-line bg-card p-0">

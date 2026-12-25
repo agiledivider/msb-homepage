@@ -357,11 +357,14 @@ The old "Verein Intro" block is only kept so existing pages could be converted. 
 
 **Implementation notes:** migration `20261225_220239_retire_verein_intro` converts every remaining use in plain SQL, live pages and version history, compares the copy with the source and only then drops the six tables, all in one transaction. It adds nothing: a restored backup from before S3.7 shows /verein with its own content, without "Was ist ein Makerspace?". A page that can't be converted stops the start and is named in the log. `src/seed/vereinLayout.ts` (S3.5, S3.7) is gone; the seed writes the final layout directly.
 
-### ⏳ S3.6 — Visitors jump to a section of the Verein page (S)
+### ✅ S3.6 — Visitors jump to a section of the Verein page (S) — 2026-12-25
+**Status:** ✅ done 2026-12-25 (Falk).
 **Needs:** at least two of S3.1–S3.5.
 As the page grows, visitors have to scroll to find what they want. A jump bar at the top links to each section.
 
 **AC:** the jump bar lists every section on the page and scrolls to it; it works at 375 px without horizontal page scroll; a section without content doesn't appear in the bar.
+
+**Implementation notes:** block "Sprungleiste" (`src/blocks/JumpBar/`), usable on every page, nothing to fill in. `src/blocks/outline.ts` reads the sections from the blocks' headings and gives each heading an id; a new block doesn't compile without an entry there. Falk's choices: doesn't stick, one swipeable row on phones, names from the headings; value cards, quotes and h3 aren't listed. The migration `20261225_221912_jump_bar` adds it to /verein once (live page and newest version) and stores the default timeline title as "Die kurze Geschichte", drawn in capitals. Not checked: Safari on an iPhone, the static bundle.
 
 ---
 

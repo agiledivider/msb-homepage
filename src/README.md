@@ -12,8 +12,10 @@ src/
   blocks/
     index.ts              # msbBlocks[] — register in your Pages collection
     fields.ts             # shared link sub-field
+    outline.ts            # headings + content of every block -> heading ids, Sprungleiste (new block: add an entry)
     Hero/                 # 3D prism carousel  (config + 'use client' Component)
     PageIntro/            # eyebrow + big headline + lede (Verein/Tools/Events/Join)
+    JumpBar/              # "Sprungleiste": one link per section, filled from outline.ts
     EventFeed/            # Start "Was läuft" feed + sticky sidebar
     Workshops/            # pegboard, variant preview (3-col) | detailed (2-col)
     CtaBand/              # green "Mach mit" band
@@ -120,7 +122,7 @@ Use `depth: 2` so `upload` fields (Hero photos, map) come back populated.
 ## Page → block recipe (matches the original design)
 
 - **Start**: `hero` (3 faces) → `eventFeed` → `workshops` (preview) → `ctaBand`
-- **Verein**: `pageIntro` → `columns` → `values` → `press` → `documents` → `supporters`
+- **Verein**: `pageIntro` → `jumpBar` → `columns` → `values` → `press` → `documents` → `supporters`
 - **Werkzeug**: `pageIntro` → `workshops` (detailed, with footnote)
 - **Events**: `pageIntro` → `eventsList`
 - **Mitmachen**: `pageIntro` → `joinOptions`

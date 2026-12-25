@@ -7,85 +7,16 @@ import { copyFileSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { drizzle } from '@payloadcms/db-sqlite/drizzle/libsql'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { migrations } from '@/migrations'
 import { doc, p, t } from '@/seed/lexical'
+import { type Block, dump, migrate, migrateUntil, open, putPage, putVersion, simplify } from '../helpers/pageRows'
 
 const NAME = '20261225_220239_retire_verein_intro'
 const index = migrations.findIndex((m) => m.name === NAME)
 const migration = migrations[index]
 const dir = mkdtempSync(path.join(tmpdir(), 'msb-intro-'))
 const template = path.join(dir, 'before.db')
-
-type Migration = (typeof migrations)[number]
-type Args = Parameters<Migration['up']>[0]
-const open = (file: string) => drizzle({ connection: { url: `file:${file}` } })
-const migrate = (m: Migration, db: unknown) => m.up({ db, payload: { logger: { info() {} } } } as unknown as Args)
-
-// ── Test data: page layouts written the way Payload stores them ─────────────
-type Row = Record<string, string | null>
-type Block = { type: string; name?: string; left?: Block[]; right?: Block[] } & Record<string, unknown>
-const snake = (s: string) => s.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
-
-let count = 0
-const insert = (db: DatabaseSync, table: string, row: Record<string, string | number | null>) =>
-  db
-    .prepare(
-      `insert into "${table}" (${Object.keys(row).map((k) => `"${k}"`)}) values (${Object.keys(row).map(() => '?')})`,
-    )
-    .run(...Object.values(row)).lastInsertRowid as number
-
-function putBlocks(db: DatabaseSync, store: 'pages' | '_pages_v', parent: number, at: string, blocks: Block[]) {
-  const key = () => {
-    count += 1
-    return count.toString(16).padStart(24, '0')
-  }
-  blocks.forEach(({ type, name, left, right, ...fields }, i) => {
-    const table = `${store}_blocks_${snake(type)}`
-    const id = key()
-    const scalars = Object.entries(fields).filter(([, v]) => !Array.isArray(v))
-    const rowid = insert(db, table, {
-      _order: i + 1,
-      _parent_id: parent,
-      _path: at,
-      [store === 'pages' ? 'id' : '_uuid']: id,
-      block_name: name ?? null,
-      ...Object.fromEntries(
-        scalars.map(([k, v]) => [snake(k), v && typeof v === 'object' ? JSON.stringify(v) : (v as string | null)]),
-      ),
-    })
-    for (const [field, rows] of Object.entries(fields).filter(([, v]) => Array.isArray(v))) {
-      ;(rows as Row[]).forEach((row, j) => {
-        insert(db, `${table}_${snake(field)}`, {
-          _order: j + 1,
-          _parent_id: store === 'pages' ? id : rowid,
-          [store === 'pages' ? 'id' : '_uuid']: key(),
-          ...row,
-        })
-      })
-    }
-    putBlocks(db, store, parent, `${at}.${i}.left`, left ?? [])
-    putBlocks(db, store, parent, `${at}.${i}.right`, right ?? [])
-  })
-}
-
-function putPage(db: DatabaseSync, id: number, slug: string, layout: Block[]) {
-  insert(db, 'pages', { id, title: `Seite ${slug}`, slug, _status: 'published', review_status: 'approved' })
-  putBlocks(db, 'pages', id, 'layout', layout)
-}
-
-function putVersion(db: DatabaseSync, id: number, page: number, slug: string, layout: Block[], latest: boolean) {
-  insert(db, '_pages_v', {
-    id,
-    parent_id: page,
-    version_title: `Seite ${slug}`,
-    version_slug: slug,
-    version__status: latest ? 'draft' : 'published',
-    latest: latest ? 1 : 0,
-  })
-  putBlocks(db, '_pages_v', id, 'version.layout', layout)
-}
 
 // ── Content ─────────────────────────────────────────────────────────────────
 const text = (s: string) => doc([p(t(s))])
@@ -167,37 +98,10 @@ const severalAfter: Block[] = [
 ]
 const untouched: Block[] = [head, columns('x'), { type: 'values', items: cards }]
 
-/** What Payload returns, reduced to the notation above. */
-function simplify(blocks: Record<string, unknown>[] | null | undefined): Block[] {
-  return (blocks ?? []).map(({ blockType, blockName, id: _id, left, right, ...fields }) => {
-    const clean = Object.fromEntries(
-      Object.entries(fields).map(([k, v]) => [
-        k,
-        Array.isArray(v) ? v.map(({ id: _rowId, ...row }: Record<string, unknown>) => row) : v,
-      ]),
-    )
-    const sides = {
-      ...((left as [])?.length ? { left: simplify(left as []) } : {}),
-      ...((right as [])?.length ? { right: simplify(right as []) } : {}),
-    }
-    return { type: blockType as string, ...(blockName ? { name: blockName as string } : {}), ...clean, ...sides }
-  })
-}
-
-/** Every row of every table. */
-function dump(file: string) {
-  const db = new DatabaseSync(file, { readOnly: true })
-  const tables = db
-    .prepare(`select name from sqlite_master where type = 'table' and name not like 'sqlite_%' order by name`)
-    .all()
-    .map((r) => String(r.name))
-  const all = Object.fromEntries(tables.map((n) => [n, db.prepare(`select * from "${n}"`).all()]))
-  db.close()
-  return all
-}
 const introTables = (d: object) => Object.keys(d).filter((n) => n.includes('verein_intro'))
 
 let file: string
+let count = 0
 const edit = (change: (db: DatabaseSync) => void) => {
   const db = new DatabaseSync(file)
   change(db)
@@ -205,11 +109,11 @@ const edit = (change: (db: DatabaseSync) => void) => {
 }
 const fill = () =>
   edit((db) => {
-    putPage(db, 1, 'verein', [head, full('v'), people, columns('v')])
+    putPage(db, 1, 'intro', [head, full('v'), people, columns('v')])
     putPage(db, 2, 'mehrere', several)
     putPage(db, 3, 'ohne', untouched)
-    putVersion(db, 11, 1, 'verein', [head, full('alt')], false)
-    putVersion(db, 12, 1, 'verein', [full('Entwurf'), head, columns('v')], true)
+    putVersion(db, 11, 1, 'intro', [head, full('alt')], false)
+    putVersion(db, 12, 1, 'intro', [full('Entwurf'), head, columns('v')], true)
     putVersion(db, 13, 2, 'mehrere', several, true)
     putVersion(db, 14, 3, 'ohne', untouched, true)
   })
@@ -233,7 +137,8 @@ describe('dropping the Verein Intro block', () => {
     await migrate(migration, open(file))
     expect(introTables(dump(file))).toEqual([])
 
-    // Read it back like the site and the CMS do.
+    // Read it back like the site and the CMS do, with the schema of today.
+    for (const m of migrations.slice(index + 1)) await migrate(m, open(file))
     vi.stubEnv('DATABASE_URI', `file:${file}`)
     vi.stubEnv('NODE_ENV', 'production') // no push: the schema must come from the migrations
     const { getPayloadClient } = await import('@/lib/getPayload')
@@ -280,30 +185,7 @@ describe('dropping the Verein Intro block', () => {
   it('changes nothing when it dies at any statement, and the next run finishes the job', async () => {
     fill()
     const before = dump(file)
-    /** Runs the migration with a database that fails at statement `failAt`; returns how many ran. */
-    const runUntil = async (failAt: number) => {
-      const db = open(file)
-      let n = 0
-      const failing = (tx: object) =>
-        new Proxy(tx, {
-          get(target, prop) {
-            const value = Reflect.get(target, prop)
-            if (prop !== 'run' && prop !== 'all') return value
-            return (...args: unknown[]) => {
-              n += 1
-              if (n === failAt) throw new Error('interrupted')
-              return value.apply(target, args)
-            }
-          },
-        })
-      const transaction = (work: (tx: object) => Promise<void>) => db.transaction((tx) => work(failing(tx)))
-      try {
-        await migrate(migration, { transaction })
-      } finally {
-        db.$client.close()
-      }
-      return n
-    }
+    const runUntil = (failAt: number) => migrateUntil(migration, file, failAt)
     const work = file
     const complete = path.join(dir, 'complete.db')
     copyFileSync(work, complete)

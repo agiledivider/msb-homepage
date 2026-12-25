@@ -350,6 +350,7 @@ export async function seedSiteContent(payload: Payload) {
         headline: 'Eine offene Werkstatt für Bonn. Für alle.',
         lede: 'Eine offene Werkstatt, in der eine neugierige Community Neues erschafft, sich inspirieren lässt und voneinander lernt.',
       },
+      { blockType: 'jumpBar' },
       {
         blockType: 'columns',
         split: '3-2',
@@ -368,7 +369,7 @@ export async function seedSiteContent(payload: Payload) {
           },
           VEREIN_PEOPLE_BLOCK,
         ],
-        right: [{ blockType: 'timeline', title: 'DIE KURZE GESCHICHTE', items: VEREIN_TIMELINE }],
+        right: [{ blockType: 'timeline', title: 'Die kurze Geschichte', items: VEREIN_TIMELINE }],
       },
       {
         blockType: 'values',

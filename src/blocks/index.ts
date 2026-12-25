@@ -6,6 +6,7 @@ import { EventFeed } from './EventFeed/config'
 import { EventsList } from './EventsList/config'
 import { Hero } from './Hero/config'
 import { JoinOptions } from './JoinOptions/config'
+import { JumpBar } from './JumpBar/config'
 import { PageIntro } from './PageIntro/config'
 import { People } from './People/config'
 import { Press } from './Press/config'
@@ -26,6 +27,7 @@ import { Workshops } from './Workshops/config'
 export const msbBlocks = [
   Hero,
   PageIntro,
+  JumpBar,
   EventFeed,
   Workshops,
   CtaBand,
@@ -53,6 +55,7 @@ export {
   EventsList,
   Hero,
   JoinOptions,
+  JumpBar,
   PageIntro,
   People,
   Press,

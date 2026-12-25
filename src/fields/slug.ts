@@ -1,6 +1,6 @@
 import type { Field } from 'payload'
 
-const slugify = (val: string): string =>
+export const slugify = (val: string): string =>
   val
     .toLowerCase()
     .replace(/ä/g, 'ae')

@@ -79,7 +79,13 @@ export default async function FrontendLayout({ children }: { children: React.Rea
 
   return (
     // suppressHydrationWarning: the head script may set data-theme before React hydrates
-    <html lang="de" className={fontVars} suppressHydrationWarning>
+    // A page with a Sprungleiste scrolls smoothly to its sections (S3.6). data-scroll-behavior: Next still changes pages without it.
+    <html
+      lang="de"
+      className={`${fontVars} motion-safe:has-[[data-jump-bar]]:scroll-smooth`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own constant (lib/theme.ts), applies the stored light/dark pick before first paint */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

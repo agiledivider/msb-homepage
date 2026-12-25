@@ -8,9 +8,11 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { BTN_PRIMARY, SectionHeading } from '../../components/ui'
 import { epcPayload, formatIban, qrSvg } from '../../lib/epcQr'
+import type { HeadingIds } from '../fields'
 
 export type DonateBlock = {
   blockType: 'donate'
+  headingIds?: HeadingIds
   tag?: string | null
   heading?: string | null
   intro?: string | null
@@ -54,7 +56,16 @@ function Row({ k, v }: { k: string; v?: string | null }) {
   )
 }
 
-export function DonateComponent({ tag, heading, intro, bank, paypalUrl, betterplaceUrl, receipt }: DonateBlock) {
+export function DonateComponent({
+  tag,
+  heading,
+  headingIds,
+  intro,
+  bank,
+  paypalUrl,
+  betterplaceUrl,
+  receipt,
+}: DonateBlock) {
   const giro =
     bank?.holder && bank.iban
       ? epcPayload({ name: bank.holder, iban: bank.iban, bic: bank.bic, reference: bank.reference })
@@ -64,7 +75,12 @@ export function DonateComponent({ tag, heading, intro, bank, paypalUrl, betterpl
 
   return (
     <section className="pt-11 first:pt-0">
-      <SectionHeading tag={tag ?? undefined} heading={heading ?? undefined} className="mb-4" />
+      <SectionHeading
+        tag={tag ?? undefined}
+        heading={heading ?? undefined}
+        headingId={headingIds?.[0]}
+        className="mb-4"
+      />
       {intro ? <p className="m-0 mb-6 max-w-[62ch] text-[16.5px] leading-[1.7] text-ink">{intro}</p> : null}
 
       <div className="grid gap-5 md:grid-cols-2">

@@ -7,6 +7,8 @@ import { type EventFeedBlock, EventFeedComponent } from '../blocks/EventFeed/Com
 import { type EventsListBlock, EventsListComponent } from '../blocks/EventsList/Component'
 import { type HeroBlock, HeroComponent } from '../blocks/Hero/Component'
 import { type JoinOptionsBlock, JoinOptionsComponent } from '../blocks/JoinOptions/Component'
+import { type JumpBarBlock, JumpBarComponent } from '../blocks/JumpBar/Component'
+import { withHeadingIds } from '../blocks/outline'
 import { type PageIntroBlock, PageIntroComponent } from '../blocks/PageIntro/Component'
 import { type PeopleBlock, PeopleComponent } from '../blocks/People/Component'
 import { type PressBlock, PressComponent } from '../blocks/Press/Component'
@@ -21,6 +23,7 @@ import { type WorkshopsBlock, WorkshopsComponent } from '../blocks/Workshops/Com
 export type MsbBlock =
   | HeroBlock
   | PageIntroBlock
+  | JumpBarBlock
   | EventFeedBlock
   | WorkshopsBlock
   | CtaBandBlock
@@ -44,6 +47,7 @@ const REGISTRY: {
 } = {
   hero: HeroComponent,
   pageIntro: PageIntroComponent,
+  jumpBar: JumpBarComponent,
   eventFeed: EventFeedComponent,
   workshops: WorkshopsComponent,
   ctaBand: CtaBandComponent,
@@ -67,12 +71,13 @@ const REGISTRY: {
  * max-width shell; blocks that break out (Hero prism, CTA band) manage their
  * own spacing.
  */
-export function RenderBlocks({ blocks }: { blocks?: MsbBlock[] | null }) {
+export async function RenderBlocks({ blocks }: { blocks?: MsbBlock[] | null }) {
   if (!blocks?.length) return null
+  const placed = await withHeadingIds(blocks)
   return (
     <main className="mx-auto max-w-shell px-4 pb-[72px] md:px-8">
       <div className="animate-msbfade">
-        {blocks.map((block, i) => {
+        {placed.map((block, i) => {
           // Indexing the mapped type by a union loses the K link; the entry for
           // block.blockType does take this block.
           const Component = REGISTRY[block.blockType] as

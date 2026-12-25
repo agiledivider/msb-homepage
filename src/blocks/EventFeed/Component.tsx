@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { CARD_TITLE, eventTagClasses, SectionHeading } from '../../components/ui'
-import type { LinkValue } from '../fields'
+import type { HeadingIds, LinkValue } from '../fields'
 import { EventFeedSidebar } from './Sidebar'
 
 type Event = {
@@ -16,6 +16,7 @@ type HourRow = { day?: string | null; note?: string | null; time?: string | null
 
 export type EventFeedBlock = {
   blockType: 'eventFeed'
+  headingIds?: HeadingIds
   tagLabel?: string | null
   heading?: string | null
   allLink?: LinkValue | null
@@ -31,7 +32,7 @@ export type EventFeedBlock = {
   } | null
 }
 
-export function EventFeedComponent({ tagLabel, heading, allLink, events, sidebar }: EventFeedBlock) {
+export function EventFeedComponent({ tagLabel, heading, headingIds, allLink, events, sidebar }: EventFeedBlock) {
   return (
     <div className="grid grid-cols-1 items-start gap-10 pt-2 lg:grid-cols-[1fr_340px]">
       {/* feed */}
@@ -39,6 +40,7 @@ export function EventFeedComponent({ tagLabel, heading, allLink, events, sidebar
         <SectionHeading
           tag={tagLabel ?? undefined}
           heading={heading ?? undefined}
+          headingId={headingIds?.[0]}
           link={allLink}
           className="mb-1.5 border-b-2 border-ink pb-3"
         />

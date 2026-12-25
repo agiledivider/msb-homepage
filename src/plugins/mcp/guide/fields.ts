@@ -138,6 +138,12 @@ export const BLOCK_FIELDS: Record<string, Described> = {
       meta: 'Kleine Zeile neben dem Etikett.',
     },
   },
+  jumpBar: {
+    title: 'Sprungleiste',
+    intro:
+      'Zeigt für jeden Abschnitt der Seite einen Link dorthin, höchstens einmal je Seite und am besten direkt unter dem Seitenkopf. Sie hat keine Felder: Die Namen sind die Überschriften der anderen Bausteine und im Text die der Ebene `h2`.',
+    fields: {},
+  },
   sectionHeading: {
     title: 'Abschnitt-Überschrift',
     fields: { heading: `${HEADING} Pflicht.`, tag: TAG, tagColor: '`green` oder `orange`.' },
@@ -155,7 +161,10 @@ export const BLOCK_FIELDS: Record<string, Described> = {
   quote: { title: 'Zitat', fields: { text: 'Das Zitat ohne Anführungszeichen, die setzt die Website. Pflicht.' } },
   timeline: {
     title: 'Zeitleiste',
-    fields: { title: 'Titel in Großbuchstaben.', items: 'Einträge mit `year` (auch „Heute“) und `text`.' },
+    fields: {
+      title: 'Titel, normal geschrieben; die Website zeigt ihn in Großbuchstaben.',
+      items: 'Einträge mit `year` (auch „Heute“) und `text`.',
+    },
   },
   values: { title: 'Werte', fields: { items: 'Bis zu 6 Karten mit `title` und `text`.' } },
   people: {
@@ -354,7 +363,7 @@ const fieldList = (fields: FieldTexts) => ({
 })
 const described = ({ title, intro, fields }: Described): GuideSection => ({
   title,
-  parts: [...(intro ? [intro] : []), fieldList(fields)],
+  parts: [...(intro ? [intro] : []), ...(Object.keys(fields).length ? [fieldList(fields)] : [])],
 })
 
 /** For the AI above all: which field is for what, and how values have to look. */

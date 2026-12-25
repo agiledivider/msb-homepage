@@ -1,6 +1,7 @@
 import { faFile, faFilePdf } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { SectionHeading, TEXT_LINK } from '../../components/ui'
+import type { HeadingIds } from '../fields'
 
 type Doc = { url?: string | null; filename?: string | null; mimeType?: string | null }
 type Item = {
@@ -12,6 +13,7 @@ type Item = {
 
 export type DocumentsBlock = {
   blockType: 'documents'
+  headingIds?: HeadingIds
   tag?: string | null
   heading?: string | null
   intro?: string | null
@@ -24,16 +26,25 @@ function fileOf(item: Item): { href: string; isPdf: boolean } | null {
   return doc?.url ? { href: doc.url, isPdf: doc.mimeType === 'application/pdf' } : null
 }
 
-export function DocumentsComponent({ tag, heading, intro, items }: DocumentsBlock) {
-  const shown = (items ?? []).flatMap((item) => {
+/** The documents the block shows; without any it disappears. */
+export const shownDocuments = ({ items }: Pick<DocumentsBlock, 'items'>) =>
+  (items ?? []).flatMap((item) => {
     const file = fileOf(item)
     return file ? [{ item, file }] : []
   })
+
+export function DocumentsComponent({ tag, heading, headingIds, intro, items }: DocumentsBlock) {
+  const shown = shownDocuments({ items })
   if (!shown.length) return null
 
   return (
     <section className="pt-11 first:pt-0">
-      <SectionHeading tag={tag ?? undefined} heading={heading ?? undefined} className="mb-4" />
+      <SectionHeading
+        tag={tag ?? undefined}
+        heading={heading ?? undefined}
+        headingId={headingIds?.[0]}
+        className="mb-4"
+      />
       {intro ? <p className="m-0 mb-6 max-w-[62ch] text-[16.5px] leading-[1.7] text-ink">{intro}</p> : null}
 
       {/* One card, documents side by side (3 today, a 4th still fits) with lines between; stacked on phones. */}

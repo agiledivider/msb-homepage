@@ -40,6 +40,9 @@ export const BTN_ON_DARK_HOVER = 'no-underline transition-colors hover:bg-brand 
 export const BTN_ON_DARK_SECONDARY =
   'border-[1.5px] border-kreide text-kreide no-underline transition-colors hover:bg-kreide hover:text-green-deep'
 
+/** On everything with an id to jump to: stops below the sticky header, with some air. */
+export const JUMP_TARGET = 'scroll-mt-24'
+
 /** Slightly-rotated "label tape" tag used at the top of most sections. */
 export function TapeTag({ children, color = 'green' }: { children: React.ReactNode; color?: 'green' | 'orange' }) {
   // 'orange' = Maker-Orange, green = Markengrün; both carry an ink label (never white).
@@ -70,7 +73,7 @@ export function SectionHeading({
   meta?: string
   link?: LinkValue | null
   className?: string
-  /** id on the <h2>, for a section's aria-labelledby */
+  /** id on the <h2>: jump target, or a section's aria-labelledby */
   headingId?: string
 }) {
   return (
@@ -78,7 +81,7 @@ export function SectionHeading({
       <div className="flex items-center gap-x-3.5 gap-y-2 max-[349px]:flex-wrap">
         {tag ? <TapeTag color={tagColor}>{tag}</TapeTag> : null}
         {heading ? (
-          <h2 id={headingId} className="m-0 font-display text-[26px] font-extrabold">
+          <h2 id={headingId} className={`m-0 font-display text-[26px] font-extrabold ${JUMP_TARGET}`}>
             {heading}
           </h2>
         ) : null}

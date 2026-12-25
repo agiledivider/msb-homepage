@@ -27,4 +27,7 @@ export const linkField = (name: string, label: string, opts?: { required?: boole
   ],
 })
 
+/** Ids of a block's section headings, in reading order; not stored, blocks/outline.ts hands them out. */
+export type HeadingIds = string[]
+
 export type LinkValue = { label?: string | null; url?: string | null }

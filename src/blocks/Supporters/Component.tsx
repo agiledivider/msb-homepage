@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { SectionHeading } from '../../components/ui'
+import type { HeadingIds } from '../fields'
 
 type Logo = { url?: string | null; alt?: string | null }
 type Supporter = {
@@ -14,6 +15,7 @@ type Supporter = {
 
 export type SupportersBlock = {
   blockType: 'supporters'
+  headingIds?: HeadingIds
   tag?: string | null
   heading?: string | null
   intro?: string | null
@@ -161,15 +163,23 @@ function Group({ items, size }: { items: Supporter[]; size: 'lg' | 'sm' }) {
   )
 }
 
-export function SupportersComponent({ tag, heading, intro, formerHeading, supporters }: SupportersBlock) {
-  const all = supporters ?? []
+/** The supporters the block shows; without any it disappears. */
+export const shownSupporters = ({ supporters }: Pick<SupportersBlock, 'supporters'>) => supporters ?? []
+
+export function SupportersComponent({ tag, heading, headingIds, intro, formerHeading, supporters }: SupportersBlock) {
+  const all = shownSupporters({ supporters })
   const current = all.filter((s) => s.current !== false)
   const former = all.filter((s) => s.current === false)
   if (!all.length) return null
 
   return (
     <section className="pt-11 first:pt-0">
-      <SectionHeading tag={tag ?? undefined} heading={heading ?? undefined} className="mb-4" />
+      <SectionHeading
+        tag={tag ?? undefined}
+        heading={heading ?? undefined}
+        headingId={headingIds?.[0]}
+        className="mb-4"
+      />
       {intro ? <p className="m-0 mb-6 max-w-[62ch] text-[16.5px] leading-[1.7] text-ink">{intro}</p> : null}
       {current.length ? <Group items={current} size="lg" /> : null}
       {former.length ? (
