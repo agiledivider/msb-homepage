@@ -1,4 +1,5 @@
 import type { Config, Plugin } from 'payload'
+import { viewMeta } from '@/lib/adminMeta'
 import { StatPages, StatSources } from './collections'
 import { statsHitEndpoint } from './endpoint'
 
@@ -22,7 +23,11 @@ export const siteStats =
         ],
         views: {
           ...config.admin?.components?.views,
-          statistik: { Component: '/plugins/stats/components/StatsView#StatsView', path: '/statistik' },
+          statistik: {
+            Component: '/plugins/stats/components/StatsView#StatsView',
+            path: '/statistik',
+            meta: viewMeta('Statistik', 'Besuchszahlen der Website.'),
+          },
         },
       },
     },

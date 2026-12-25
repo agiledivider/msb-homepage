@@ -20,6 +20,7 @@ import { Workshops } from './collections/Workshops'
 import { devLoginEndpoint } from './endpoints/devLogin'
 import { HeroSettings } from './globals/HeroSettings'
 import { SiteSettings } from './globals/SiteSettings'
+import { adminMeta } from './lib/adminMeta'
 import { devLoginEnabled } from './lib/devLogin'
 import { passwordLoginEnabled } from './lib/passwordLogin'
 import { payloadSecret } from './lib/payloadSecret'
@@ -43,14 +44,7 @@ export default buildConfig({
     user: Users.slug,
     dateFormat: 'dd.MM.yyyy, HH:mm',
     importMap: { baseDir: path.resolve(dirname) },
-    meta: {
-      titleSuffix: '· MakerSpace Bonn',
-      // S1.7: the signet on a dark tile, so the CMS tab differs from the site's (pnpm icons)
-      icons: [
-        { rel: 'icon', type: 'image/svg+xml', url: '/icons/admin-icon.svg' },
-        { rel: 'icon', type: 'image/png', sizes: '32x32', url: '/icons/admin-icon-32.png' },
-      ],
-    },
+    meta: adminMeta,
     // "Sign in with Kanidm" button under the password form (renders nothing
     // when Kanidm SSO isn't configured — see src/plugins/oidc).
     components: {

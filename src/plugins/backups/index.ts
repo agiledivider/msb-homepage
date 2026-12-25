@@ -1,4 +1,5 @@
 import type { Config, Plugin } from 'payload'
+import { viewMeta } from '@/lib/adminMeta'
 import { backupEndpoints } from './endpoints'
 
 /**
@@ -20,7 +21,11 @@ export const backupsAdmin =
         ],
         views: {
           ...config.admin?.components?.views,
-          backups: { Component: '/plugins/backups/components/BackupsView#BackupsView', path: '/backups' },
+          backups: {
+            Component: '/plugins/backups/components/BackupsView#BackupsView',
+            path: '/backups',
+            meta: viewMeta('Backups', 'Sicherungen der Website.'),
+          },
         },
       },
     },

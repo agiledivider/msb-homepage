@@ -968,12 +968,14 @@ Reviewers only see that something is waiting for them when they open the CMS, an
 
 **AC:** a reviewer is notified when content is submitted for review; an editor is notified when their submission is approved or rejected, with the reason for a rejection; notifications can arrive by email, Telegram and ntfy; each one names the content and links to it; nobody is notified about their own action; several submissions in a short time don't cause a flood; each person can turn notifications off.
 
-### ⏳ S9.11 — A shared CMS link shows a proper preview in chats (S)
+### ✅ S9.11 — A shared CMS link shows a proper preview in chats (S) — 2026-12-25
 **Source:** Falk 2026-12-25 (Discord).
 
 When someone shares a link into the CMS in a chat, for example to the help page, the preview reads "Payload App", describes Payload in English and shows a broken image. Members can't tell that the link belongs to the MakerSpace or what it opens.
 
-**AC:** a CMS link shared in Discord shows the MakerSpace's name, a short German description and a MakerSpace image that loads; the help page's preview says that it is the help for the CMS; a link to a draft, a media file or any other CMS content never reveals its title or text in the preview; CMS pages still stay out of search engines.
+**AC:** a CMS link shared in Discord shows the MakerSpace's name and a short German description, without a picture (Falk 2026-12-25: a logo picture adds no information); the help page's preview says that it is the help for the CMS; a link to a draft, a media file or any other CMS content never reveals its title or text in the preview; CMS pages still stay out of search engines.
+
+**Implementation notes:** `src/lib/adminMeta.ts` holds the one card for all CMS pages; the help, statistics and backups views name themselves (their browser tab said "Payload" before). Payload's generated picture and its public `/api/og` are off. `tests/integration/admin-link-preview.test.ts` checks every kind of page. CMS addresses that don't exist still show Payload's own text (fixed in Payload). Once the Kanidm gate is on (S2.7), chats can't read these pages any more unless the gate lets the preview through.
 
 ---
 

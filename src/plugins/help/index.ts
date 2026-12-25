@@ -1,4 +1,5 @@
 import type { Config, Plugin } from 'payload'
+import { viewMeta } from '@/lib/adminMeta'
 import { HELP_PATH } from './videos'
 
 const HELP_LINK = '/plugins/help/components/HelpLink#HelpLink'
@@ -44,7 +45,14 @@ export const editorHelp =
         ],
         views: {
           ...config.admin?.components?.views,
-          hilfe: { Component: '/plugins/help/components/HelpView#HelpView', path: HELP_PATH },
+          hilfe: {
+            Component: '/plugins/help/components/HelpView#HelpView',
+            path: HELP_PATH,
+            meta: viewMeta(
+              'Hilfe zum CMS',
+              'Kurze Videos und Anleitungen: Beiträge und Events anlegen, KI verbinden, Bilder hochladen.',
+            ),
+          },
         },
       },
     },

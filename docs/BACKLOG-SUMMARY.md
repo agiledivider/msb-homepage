@@ -2,7 +2,7 @@
 
 Generated from [BACKLOG.md](BACKLOG.md) by `scripts/backlog-summary.sh`; don't edit by hand.
 
-**52 open · 69 done** · ✅ 69 · ⏳ 51 · ⏭️ 1
+**51 open · 70 done** · ✅ 70 · ⏳ 50 · ⏭️ 1
 
 ## Blockers (2/2 done)
 
@@ -76,14 +76,13 @@ All done.
 
 All done.
 
-## E9 — Admin area polish (6/11 done)
+## E9 — Admin area polish (7/11 done)
 
 - ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L945)
 - ⏳ [S9.8 — Editors see where a picture or document is used (S)](BACKLOG.md#L951)
 - ⏳ [S9.9 — A picture or document that is still used can't be deleted (S)](BACKLOG.md#L957)
 - ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L965)
-- ⏳ [S9.11 — A shared CMS link shows a proper preview in chats (S)](BACKLOG.md#L971)
 
 ## E10 — Werkstätten (4/5 done)
 
-- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1018)
+- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1020)
