@@ -1,8 +1,8 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1.29.0@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # Multi-stage build for the Payload + Next.js app (SQLite). Produces a small
 # standalone runtime image. Build: docker build -t msb-homepage:latest .
 
-FROM node:26-slim AS base
+FROM node:26.15.1-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS base
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # ---- dependencies ----
@@ -46,7 +46,7 @@ RUN pnpm run generate:types && pnpm run build \
 # routes and the Node-runtime proxy (legacy redirects).
 # Plain Node, no package manager: the CMD runs the binaries directly, and npm
 # only adds size and scan findings (S6.8).
-FROM node:26-slim AS runner
+FROM node:26.15.1-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS runner
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \

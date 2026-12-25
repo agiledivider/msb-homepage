@@ -31,6 +31,7 @@ pnpm ghcr:prune [--apply] [pkg]   # delete old GHCR image versions (dry run by d
 ## Rules
 - **Next.js APIs:** read `AGENTS.md` first. Next 16.5 is newer than the model's training data, and the docs matching the installed version are in `node_modules/next/dist/docs/`. `next dev` regenerates the file, so commit it rather than deleting it.
 - **pnpm only** (playbook exception: Next + Payload). Dependency build scripts must be listed in `pnpm-workspace.yaml` → `allowBuilds`.
+- **Exact versions only** (images with digest, npm, CI steps; `tests/fitness/image-supply-chain.test.ts`): newer ones come as Renovate pull requests (`docs/UPDATES.md`).
 - **Public reads go through `findPublic()` / `findForRequest()`** in `src/lib/publicData.ts` (published + approved, `overrideAccess: false`). A direct `payload.find` in `src/app/(frontend)` leaks drafts; `tests/fitness/frontend-reads.test.ts` enforces this.
 - **Seeds that write published content** pass `{ context: { [EDITORIAL_SKIP]: true } }` and `reviewStatus: 'approved'`, or the editorial publish gate silently turns them into drafts.
 - **Schema:** every database is built by migrations, dev included (`push` only for test DBs, D-010). Every schema change ships with a migration in `src/migrations/`; `pnpm test` fails without it. Migrations never use the Local API; content conversions go into `src/seed/prod.ts`.
@@ -51,6 +52,7 @@ src/plugins/          editorial (review workflow + publish gate), oidc (Kanidm),
 src/lib/              publicData (public read boundary), mappers, legacyRedirects, staticImageLoader
 src/seed/             pnpm seed + idempotent runners (run-legal.ts, run-legacy.ts)
 src/proxy.ts          Next 16 proxy: legacy Joomla 301s only
+tools/                Go modules pinning crane + restic, compiled in the image builds
 scripts/              dev-server.sh, publish-static.ts, publisher-server.ts, release-*.sh
 tests/                integration/ (boots Payload on a temp DB), fitness/ (grep-style rules)
 ```
@@ -64,6 +66,7 @@ tests/                integration/ (boots Payload on a temp DB), fitness/ (grep-
 | Library choices | `docs/stack.md` |
 | Decisions | `docs/DECISIONS.md` |
 | Docker deploy, OIDC | `DEPLOY.md` |
+| Updates, Renovate, security tickets | `docs/UPDATES.md` |
 | Claude in the CMS (MCP) | `docs/CLAUDE-MCP.md` |
 | Tutorial videos in the CMS | `docs/HILFE-VIDEOS.md` |
 | Static publishing / publish worker | `docs/STATIC.md`, `docs/PUBLISHING.md` |

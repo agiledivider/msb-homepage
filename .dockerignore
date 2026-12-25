@@ -17,6 +17,7 @@
 !public
 !uploads
 !scripts
+!tools
 
 # generated in-image (generate:types): never ship a stale local copy
 src/payload-types.ts

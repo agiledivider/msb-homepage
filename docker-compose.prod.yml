@@ -56,7 +56,7 @@ services:
   # browser to the Kanidm sign-in. Uses the CMS's own Kanidm client (its scope map
   # admits only dienst_<client>) with the extra redirect URL <site>/oauth2/callback.
   gate:
-    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
     restart: unless-stopped
     environment:
       OAUTH2_PROXY_PROVIDER: oidc

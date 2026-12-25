@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1.29.0@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # Publisher: builds the static snapshot and pushes the nginx image to the registry.
 #
 # Runs alongside the Payload container (docker-compose.local.yml). It is a
@@ -9,19 +9,17 @@
 # image directly, so a container that a web button can invoke never holds
 # root-equivalent access to the host.
 
-# crane, one stage per architecture; the runtime stage takes the one it needs.
-# BuildKit checks each download against the pinned sha256 (from the release's
-# checksums.txt) and fails the build on a mismatch (S2.14). A new version needs
-# both checksums.
-FROM scratch AS crane-amd64
-ADD --checksum=sha256:0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0 \
-  https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz /crane.tar.gz
-FROM scratch AS crane-arm64
-ADD --checksum=sha256:898c0cff975f898a33e8c4580bdafb0e7c02c7faa33374e946762f97c4ab7110 \
-  https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_arm64.tar.gz /crane.tar.gz
-FROM crane-${TARGETARCH} AS crane
+# crane, built from source: its own releases are rebuilt rarely, so their Go
+# parts carry known vulnerabilities for months (S2.17). go.sum pins the checksum
+# of every module; Go refuses anything else.
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS crane
+ARG TARGETOS TARGETARCH
+WORKDIR /src
+COPY tools/crane/ ./
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+  go build -trimpath -ldflags='-s -w' -o /crane github.com/google/go-containerregistry/cmd/crane
 
-FROM node:26-slim AS base
+FROM node:26.15.1-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS base
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # ---- dependencies ----
@@ -43,26 +41,26 @@ RUN pnpm install --frozen-lockfile \
 # ---- runtime ----
 # Plain Node, no package manager: everything runs through node_modules/.bin,
 # and npm only adds size and scan findings (S6.8).
-FROM node:26-slim AS runner
+FROM node:26.15.1-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS runner
 WORKDIR /app
 ENV NODE_ENV=production TZ=Europe/Berlin NEXT_TELEMETRY_DISABLED=1
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 # openssh-client: the post-push deploy step SSHes to the web host to roll out
 # the new static image (see scripts/publisher-server.ts / DEPLOY.md).
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates openssh-client \
-  && rm -rf /var/lib/apt/lists/*
+COPY scripts/install-apt.sh /tmp/
+RUN sh /tmp/install-apt.sh ca-certificates openssh-client && rm /tmp/install-apt.sh
 
-# crane: daemonless image assembly + push (static Go binary, ~20 MB).
-RUN --mount=from=crane,target=/tmp/crane \
-  tar -xzf /tmp/crane/crane.tar.gz -C /usr/local/bin crane && crane version
+# crane: daemonless image assembly + push (static Go binary, ~12 MB).
+COPY --from=crane /crane /usr/local/bin/crane
+RUN crane version
 
 # The publisher needs the whole app: it runs a real `next build` + crawl.
 COPY --from=deps /app/node_modules ./node_modules
 # Rarely changed assets first, then the code (S6.10), so a code change doesn't
 # re-ship them. uploads/ only feeds the app's seeds; the publisher never seeds.
 COPY public ./public
-COPY --exclude=uploads --exclude=public . .
+COPY --exclude=uploads --exclude=public --exclude=tools . .
 
 # src/payload-types.ts is git-ignored (and excluded from the build context), so
 # generate it into the image — the runtime `next build` type-checks against it.

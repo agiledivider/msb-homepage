@@ -6,7 +6,7 @@ Last reviewed: 2026-12-25 (versions from `package.json`)
 | For… | Use | Not | Why | Since |
 |---|---|---|---|---|
 | package manager | pnpm 11 | bun, npm, yarn | Next + Payload tooling expects it (playbook exception); build-script approvals, security overrides and ignored advisories in `pnpm-workspace.yaml`; version and checksum in `packageManager` | 2026-07 |
-| runtime | Node 26 LTS (`node:26-slim` images, CI) | Node 22 | Payload 3.97 and Next 16.5 support it; same major as the dev machine. One major everywhere, checked by `tests/fitness/image-supply-chain.test.ts` | 2026-12-25 |
+| runtime | Node 26 LTS (Debian `slim` images, CI) | Node 22 | Payload 3.97 and Next 16.5 support it; same major as the dev machine. One major everywhere, checked by `tests/fitness/image-supply-chain.test.ts` | 2026-12-25 |
 | app framework | Next.js 16.5 (App Router), React 19.3 | TanStack Start (house default) | Payload 3 runs inside Next | 2026-07 |
 | CMS | Payload 3.97 (`@payloadcms/next`, `ui`, `richtext-lexical`, `live-preview-react`) | — | code-first config, runs in the Next app; 3.85 → 3.93 on 2026-11-20 and 3.94 → 3.97 on 2026-12-25 for security advisories | 2026-11 |
 | Claude / AI access to content | `@payloadcms/plugin-mcp` 3.97 (`/api/mcp`, per-user API keys) | a chat panel in the admin on the Verein's API key | official plugin; editors use their own Claude, keys act as their CMS user, Payload access applies; writes forced to drafts (docs/CLAUDE-MCP.md) | 2026-11 |
@@ -28,7 +28,10 @@ Last reviewed: 2026-12-25 (versions from `package.json`)
 | tests | vitest 5 (integration on a temp SQLite per file, fitness tests) | jest | Payload boots in-process | 2026-11 |
 | script runner | `tsx` | ts-node | runs `scripts/*.ts` | 2026-07 |
 | static hosting | nginx 1.30 image or FTP webspace (`.htaccess`) | Node on the public host | public site needs no server; see `docs/STATIC.md` | 2026-07 |
-| backups | restic 0.20 sidecar (`Dockerfile.backup`): SQLite online `.backup` + media, nightly | host-level volume snapshots, cron in the app image | encrypted, deduplicated, any off-site backend; retention + `check` built in | 2026-11 |
+| backups | restic 0.20 sidecar (`Dockerfile.backup`, built from source with current Go): SQLite online `.backup` + media, nightly | host-level volume snapshots, cron in the app image | encrypted, deduplicated, any off-site backend; retention + `check` built in | 2026-11 |
+| hearing about updates | Renovate (Mend-hosted app, `renovate.json`) | Dependabot | also covers image digests, versions in scripts, Go modules and the pnpm checksum, and collects them on Mondays (docs/UPDATES.md) | 2026-12-25 |
+| known vulnerabilities in the published images | Trivy 0.77 daily, tickets by `scripts/vulnerability-tickets/` | GitHub code scanning alerts (nobody gets a mail), a red run (nobody looked for four weeks) | one ticket per thing to update, closes by itself | 2026-12-25 |
+| system packages in images | `scripts/install-apt.sh` (Debian snapshot of the base image's day) | plain `apt-get install`, Alpine packages | the pinned base image decides their versions; Alpine deletes old ones, so a pin there breaks the build | 2026-12-25 |
 | CI / registry | GitHub Actions → GHCR | Docker Hub | playbook D3 | 2026-07 |
 
 ## Deliberately not used

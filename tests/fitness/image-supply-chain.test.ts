@@ -1,9 +1,13 @@
 /**
- * Fitness: the images and CI run only code we decided to trust (S2.14).
+ * Fitness: the images and CI run only code we decided to trust (S2.14), in
+ * exactly the version we decided on (S2.17, docs/UPDATES.md).
  *
  * - Install scripts run only for the packages in `allowBuilds`.
  * - Every tool an image build downloads is checked against a pinned checksum.
- * - One Node major everywhere, and one version of each tool named in two places.
+ * - Images, packages and CI steps name an exact version, so nothing changes
+ *   without a commit, and Renovate can propose each newer one.
+ * - One Node major everywhere, and one version of each image named in two places.
+ * - Every ignored vulnerability has a reason and an end date.
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -18,6 +22,7 @@ const list = (dir: string, name: RegExp) =>
 
 const dockerfiles = list('.', /^Dockerfile(\.\w+)?$/)
 const workflows = list('.github/workflows', /\.ya?ml$/)
+const composeFiles = list('.', /^docker-compose(\.\w+)?\.yml$/)
 const shellScripts = [...list('scripts', /\.sh$/), ...list('scripts/backup', /\.sh$/)]
 
 /** One line per instruction: comments dropped, continuation lines joined. */
@@ -30,6 +35,10 @@ const instructions = (dockerfile: string) =>
 const uncheckedDownloads = (dockerfile: string) =>
   instructions(dockerfile).filter((line) => {
     if (/^ADD\b.*\b(https?|git):\/\//.test(line)) return !/--checksum=sha256:[0-9a-f]{64}\s/.test(line)
+    // `go build` checks modules against go.sum; `go install`/`go get` with a version don't.
+    if (/\bgo (install|get|run)\b|\bapk add\b/.test(line)) return true
+    // Debian packages: scripts/install-apt.sh takes them from a fixed day
+    if (/\bapt(-get)? (-\S+ )*install\b/.test(line)) return true
     return /\b(curl|wget)\b[^|&;]*https?:\/\/(?!localhost)|\bcorepack\b|\bnpx\b(?!\s*\/|\s*$)|\bnpm (i|install|exec)\b/.test(
       line.replace(/\/usr\/local\/bin\/\w+/g, ''),
     )
@@ -38,6 +47,27 @@ const uncheckedDownloads = (dockerfile: string) =>
 /** The version behind `image:` in a file, e.g. every nginx tag it names. */
 const tags = (file: string, image: string) =>
   [...read(file).matchAll(new RegExp(`\\b${image}:([\\w.-]+)`, 'g'))].map((m) => m[1])
+
+/** Every image a file starts from: Dockerfile FROM and syntax lines, compose services. */
+const imageRefs = (file: string) => {
+  const text = read(file)
+  const stages = [...text.matchAll(/^FROM .* AS (\S+)$/gm)].map((m) => m[1])
+  return [...text.matchAll(/^(?:FROM (?:--platform=\S+ )?|# syntax=|\s+image: )(\S+)/gm)]
+    .map((m) => m[1] ?? '')
+    .filter((ref) => !stages.includes(ref))
+}
+/** Our own images are meant to float: CI moves `latest` once the gate is green. */
+const isOurs = (ref: string) => /^(\$\{\w+:-)?(ghcr\.io\/agiledivider\/)?msb-/.test(ref)
+const EXACT_IMAGE = /^[\w./-]+:v?\d+\.\d+\.\d+[\w.-]*@sha256:[0-9a-f]{64}$/
+const EXACT_VERSION = /^\d+\.\d+\.\d+$/
+
+const imagesInScripts = ['scripts/publisher-server.ts', 'scripts/backup/check.sh'].map(
+  (f) => /(?:nginx|restic\/restic):[^\s']+/.exec(read(f))?.[0] ?? `none in ${f}`,
+)
+const allImages = [...dockerfiles, ...composeFiles]
+  .flatMap(imageRefs)
+  .filter((ref) => !isOurs(ref))
+  .concat(imagesInScripts)
 
 describe('image supply chain (fitness)', () => {
   it('finds the files', () => {
@@ -62,6 +92,10 @@ describe('image supply chain (fitness)', () => {
     expect(uncheckedDownloads('RUN apt-get update \\\n  && curl -sSL "https://x.org/t.tgz" | tar -xz')).toHaveLength(1)
     expect(uncheckedDownloads('ADD https://x.org/t.tgz /t.tgz')).toHaveLength(1)
     expect(uncheckedDownloads('RUN npm install -g pnpm')).toHaveLength(1)
+    expect(uncheckedDownloads('RUN go install example.org/tool@v1.0.0')).toHaveLength(1)
+    expect(uncheckedDownloads('RUN apt-get update && apt-get install -y curl')).toHaveLength(1)
+    expect(uncheckedDownloads('RUN apk add --no-cache curl')).toHaveLength(1)
+    expect(uncheckedDownloads('RUN CGO_ENABLED=0 go build -o /crane example.org/crane')).toEqual([])
     expect(uncheckedDownloads(`ADD --checksum=sha256:${hash} \\\n  https://x.org/t.tgz /t.tgz`)).toEqual([])
     expect(uncheckedDownloads('HEALTHCHECK CMD wget -q -O /dev/null http://localhost/ || exit 1')).toEqual([])
   })
@@ -85,13 +119,66 @@ describe('image supply chain (fitness)', () => {
     expect(new Set(found.map((f) => f.split(': ')[1])), found.join('\n')).toHaveLength(1)
   })
 
-  it('names one nginx and one restic version', () => {
-    const nginx = ['Dockerfile.static', 'docker-compose.yml', 'scripts/publisher-server.ts'].map(
-      (f) => tags(f, 'nginx')[0],
-    )
-    const restic = ['Dockerfile.backup', 'scripts/backup/check.sh'].map((f) => tags(f, 'restic/restic')[0])
-    expect(new Set(nginx), nginx.join(', ')).toHaveLength(1)
-    expect(new Set(restic), restic.join(', ')).toHaveLength(1)
+  it('names every image by exact version and digest', () => {
+    expect(allImages.length).toBeGreaterThan(10)
+    expect(
+      allImages.filter((ref) => !EXACT_IMAGE.test(ref)),
+      'write name:1.2.3@sha256:… (docs/UPDATES.md)',
+    ).toEqual([])
+  })
+
+  it('names each image in one version only', () => {
+    const refs = [...new Set(allImages)]
+    const names = refs.map((ref) => ref.split(':')[0])
+    expect(names, refs.join('\n')).toEqual([...new Set(names)])
+  })
+
+  it('checks backups with the restic version that wrote them', () => {
+    const built = /github\.com\/restic\/restic v(\S+)/.exec(read('tools/restic/go.mod'))?.[1]
+    expect(tags('scripts/backup/check.sh', 'restic/restic')).toEqual([built])
+  })
+
+  it('names exact npm versions, overrides included', () => {
+    const { dependencies, devDependencies } = JSON.parse(read('package.json'))
+    const overrides = /^overrides:\n((?: .*\n)+)/m.exec(read('pnpm-workspace.yaml'))?.[1] ?? ''
+    const versions = [
+      ...Object.entries<string>({ ...dependencies, ...devDependencies }),
+      ...[...overrides.matchAll(/^ {2}'?([^#\s'][^']*)'?: (\S+)$/gm)].map((m) => [m[1], m[2]] as const),
+    ]
+    expect(versions.length).toBeGreaterThan(35)
+    expect(versions.filter(([, version]) => !EXACT_VERSION.test(version ?? ''))).toEqual([])
+  })
+
+  it.each(workflows)('%s names exact versions of its actions, runner and tools', (file) => {
+    const text = read(file)
+    const values = (key: string) => [...text.matchAll(new RegExp(`\\b${key}: *(\\S+)`, 'g'))].map((m) => m[1] ?? '')
+    expect(values('uses').filter((v) => !/^[\w./-]+@[0-9a-f]{40}$/.test(v))).toEqual([])
+    expect(values('runs-on').filter((v) => !/^ubuntu-\d+\.\d+$/.test(v))).toEqual([])
+    expect(values('(?:node-)?version').filter((v) => !/^v?\d+\.\d+\.\d+$/.test(v))).toEqual([])
+  })
+
+  it('lets Renovate find the images named in scripts', () => {
+    const [manager] = JSON.parse(read('renovate.json')).customManagers
+    const files = ['scripts/publisher-server.ts', 'scripts/backup/check.sh']
+    const patterns = manager.managerFilePatterns.map((p: string) => new RegExp(p.slice(1, -1)))
+    for (const file of files) {
+      expect(patterns.some((p: RegExp) => p.test(file))).toBe(true)
+      expect(read(file)).toMatch(new RegExp(manager.matchStrings[0]))
+    }
+  })
+
+  it('gives a reason and an end date for everything the image scan ignores', () => {
+    const entries = read('.trivyignore.yaml')
+      .split(/^ {2}- id: /m)
+      .slice(1)
+    for (const entry of entries) {
+      expect(entry).toMatch(/^ {4}statement: *\S/m)
+      expect(entry).toMatch(/^ {4}expired_at: \d{4}-\d{2}-\d{2}$/m)
+    }
+    // Only this list has end dates, so whatever the package check ignores is in it too.
+    const ids = entries.map((entry) => entry.split('\n')[0])
+    const inPackageCheck = [...read('pnpm-workspace.yaml').matchAll(/^\s*- (GHSA-[\w-]+)/gm)].map((m) => m[1])
+    expect(ids).toEqual(expect.arrayContaining(inPackageCheck))
   })
 
   it('gives a reason for every ignored advisory', () => {

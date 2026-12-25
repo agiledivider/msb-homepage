@@ -1,3 +1,5 @@
 *
 !scripts/backup/msb-backup.sh
 !scripts/backup/backup-api.mjs
+!scripts/install-apt.sh
+!tools/restic

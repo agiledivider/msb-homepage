@@ -8,17 +8,24 @@ allowBuilds:
   esbuild: false
   sharp: false
   utf-8-validate: false
-# Security fixes the direct dependencies don't allow yet (S2.14). Neither package
-# runs here, so the newer version can't break anything; remove an entry once
-# `pnpm why <package>` shows the fixed version without it.
+# Security fixes the direct dependencies don't allow yet (S2.14, S2.17). None of
+# these packages runs here, so the newer version can't break anything; remove an
+# entry once `pnpm why <package>` shows the fixed version without it.
 overrides:
   # only @lexical/headless/dom loads it, which Payload doesn't import
-  '@lexical/headless>happy-dom': ^21.0.4
+  '@lexical/headless>happy-dom': 21.0.4
   # monaco-editor never imports the package, it bundles its own copy; and the
   # editor itself would load from a CDN that our CSP blocks (securityHeaders.mjs)
-  'monaco-editor>dompurify': ^3.5.0
-# Advisories that don't apply here, each with the reason. The weekly audit
-# (.github/workflows/audit.yml) goes red on anything else.
+  'monaco-editor>dompurify': 3.5.2
+  # Payload only calls drizzle-kit's API to compare schemas, never its command
+  # line, the one part that uses esbuild. The old versions are Go programs built
+  # with an outdated Go: 65 known vulnerabilities in each image. Same version as
+  # tsx uses, so the images carry a single copy.
+  'drizzle-kit>esbuild': 0.28.1
+  '@esbuild-kit/core-utils>esbuild': 0.28.1
+# Advisories that don't apply here, each with the reason. The daily check
+# (.github/workflows/audit.yml) opens a ticket for anything else. List them in
+# .trivyignore.yaml as well, with an end date: that covers the image scan.
 auditConfig:
   ignoreGhsas:
     # zod < 4.6.6: a huge array fills the memory with validation errors. No fix for

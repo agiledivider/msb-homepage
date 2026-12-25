@@ -52,6 +52,6 @@ describe('CMS gate (fitness)', () => {
   })
 
   it('pins the gate image', () => {
-    expect(compose).toMatch(/image: quay\.io\/oauth2-proxy\/oauth2-proxy:v\d+\.\d+\.\d+\n/)
+    expect(compose).toMatch(/image: quay\.io\/oauth2-proxy\/oauth2-proxy:v\d+\.\d+\.\d+@sha256:[0-9a-f]{64}\n/)
   })
 })

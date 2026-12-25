@@ -100,7 +100,9 @@ const snapshotDb = async (): Promise<void> => {
 const IMAGE = process.env.STATIC_IMAGE || 'ghcr.io/agiledivider/msb-demo'
 const TAG = process.env.TAG || 'latest'
 const PLATFORM = process.env.PLATFORM || 'linux/amd64'
-const BASE_IMAGE = process.env.BASE_IMAGE || 'nginx:1.30-alpine'
+const BASE_IMAGE =
+  process.env.BASE_IMAGE ||
+  'nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce'
 /** Push to the registry. Off for local end-to-end runs so a test can't ship. */
 const PUSH_IMAGE = process.env.PUSH_IMAGE !== 'false'
 

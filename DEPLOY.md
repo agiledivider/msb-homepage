@@ -86,6 +86,13 @@ screen starts as a plain editor with no permissions — and since there's no
 existing admin to grant them a role yet, you'd be locked out. Once you have one
 admin, you can drop the `INIT_ADMIN_*` vars.
 
+## Updates
+
+Images, packages and tools are fixed to exact versions. Renovate proposes newer
+ones, and a daily check opens a ticket for known vulnerabilities:
+[docs/UPDATES.md](docs/UPDATES.md). After merging, wait for CI, then in the
+site's folder on the server: `docker compose pull && docker compose up -d`.
+
 ## Single sign-on (Kanidm / OIDC)
 
 Required on servers: the CMS gate (below) and the CMS login both use it, and

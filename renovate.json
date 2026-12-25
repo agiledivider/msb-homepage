@@ -1,20 +1,104 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigests", ":semanticCommits"],
+  "extends": ["config:recommended", "docker:pinDigests", "helpers:pinGitHubActionDigests", ":semanticCommits"],
   "timezone": "Europe/Berlin",
   "schedule": ["before 6am on monday"],
   "labels": ["dependencies"],
+  "automerge": false,
+  "rangeStrategy": "pin",
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": { "labels": ["dependencies", "security"] },
+  "postUpdateOptions": ["gomodTidy"],
+  "customManagers": [
+    {
+      "description": "Images named in scripts: the website's nginx (publisher) and restic (backup:check)",
+      "customType": "regex",
+      "managerFilePatterns": ["/^scripts/publisher-server\\.ts$/", "/^scripts/backup/check\\.sh$/"],
+      "matchStrings": [
+        "(?<depName>nginx|restic/restic):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    }
+  ],
   "packageRules": [
+    {
+      "description": "Open proposals without waiting for a tick on the dashboard. The Renovate app asks for approval through a package rule of its own, which only a later package rule can undo",
+      "matchPackageNames": ["*"],
+      "dependencyDashboardApproval": false
+    },
+    {
+      "description": "Our own images: `latest` is moved by CI, not by Renovate",
+      "matchPackageNames": ["ghcr.io/agiledivider/**", "msb-homepage"],
+      "enabled": false
+    },
+    {
+      "description": "Wait three days before proposing an npm version, so a hijacked release is found first. Security updates don't wait",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "3 days"
+    },
     {
       "description": "One PR for all non-major npm updates",
       "matchManagers": ["npm"],
-      "matchUpdateTypes": ["minor", "patch"],
+      "matchUpdateTypes": ["minor", "patch", "pin"],
       "groupName": "npm non-major"
+    },
+    {
+      "description": "pnpm on its own: it also builds the images, and a failing pnpm update must not block the packages",
+      "matchManagers": ["npm"],
+      "matchDepNames": ["pnpm"],
+      "groupName": "pnpm"
+    },
+    {
+      "description": "Payload's MCP plugin only works with zod 3. Switched off rather than limited with allowedVersions, which security updates ignore",
+      "matchManagers": ["npm"],
+      "matchDepNames": ["zod"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Payload only works with GraphQL 16",
+      "matchManagers": ["npm"],
+      "matchDepNames": ["graphql"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Node's types follow the Node version we run; raise them by hand together with it",
+      "matchManagers": ["npm"],
+      "matchDepNames": ["@types/node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "The oldest Node that works, not the one we run",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["engines"],
+      "enabled": false
+    },
+    {
+      "description": "Node in the images and in CI together",
+      "matchDepNames": ["node"],
+      "matchManagers": ["dockerfile", "github-actions"],
+      "groupName": "node"
     },
     {
       "description": "One PR for all GitHub Actions updates",
       "matchManagers": ["github-actions"],
+      "matchDepNames": ["!node"],
       "groupName": "github actions"
+    },
+    {
+      "description": "nginx: only the stable line, which has an even second number (1.30, 1.32)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["nginx"],
+      "groupName": "nginx",
+      "allowedVersions": "/^\\d+\\.\\d*[02468]\\./"
+    },
+    {
+      "description": "restic in the backup image (built from source) and in backup:check",
+      "matchPackageNames": ["restic/restic", "github.com/restic/restic"],
+      "groupName": "restic"
     }
   ]
 }

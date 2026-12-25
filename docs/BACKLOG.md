@@ -287,13 +287,16 @@ A reviewer who selects entries in a list and clicks "Veröffentlichen" puts the 
 
 **Implementation notes:** `src/plugins/editorial/hooks/publishMany.ts` checks every entry of a reviewer's bulk publish, from the list and from the bulk edit; entries that are live without a newer draft can still be bulk-edited. `endpoints/updateMany.ts` words the answer as one message, grouped by reason. The review fields are no longer offered in the bulk edit, where a reviewer could mark entries as submitted by hand. Error messages in the CMS now stay until they are closed (`src/components/admin/StickyErrors.tsx`).
 
-### ⏳ S2.17 — We hear about needed updates by ourselves (S)
+### ✅ S2.17 — We hear about needed updates by ourselves (S) — 2026-12-25
+**Status:** ✅ done 2026-12-25 (Falk).
 **Source:** Falk 2026-12-25.
 Whether a base image, a bundled tool or a package needs an update only comes out when someone looks. Images are checked for known vulnerabilities right after a push and never again, so a problem that becomes known later stays unnoticed. The weekly package check was red for at least four weeks and nobody saw it. Rebuilding with "latest" is no answer: nothing should change without someone deciding it.
 
 **AC:** every base image, bundled tool, package and CI step is fixed to an exact version, and a newer one arrives as a change proposal that has run through CI (security updates for packages at once, the rest collected on Mondays); new system packages in a base image also arrive as a proposal; the images published last are checked every day for known vulnerabilities that have a fix, and a new finding opens a GitHub ticket, which GitHub mails to the maintainers; the same finding opens no second ticket, and the ticket closes when it is fixed; the weekly package check reports the same way; without findings nobody hears anything.
 
 **Needs:** Falk switches on the Renovate app for this repository.
+
+**Implementation notes:** guide for maintainers in `docs/UPDATES.md`. Renovate proposes everything (`renovate.json`), pull requests build and try all four images, `audit.yml` checks images and packages daily, `scripts/vulnerability-tickets/` turns findings into tickets. Differs from the AC: one ticket per thing to update, so a further finding in it becomes a comment there; the package check runs daily, not weekly. crane and restic are compiled from source (D-015), old esbuild binaries are overridden: fixable HIGH/CRITICAL findings went from 158 to 0. One zod advisory is ignored until 2027-03-31 (`.trivyignore.yaml`). Not scanned daily: the nginx and oauth2-proxy images.
 
 ---
 

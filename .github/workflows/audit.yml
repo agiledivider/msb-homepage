@@ -1,31 +1,66 @@
-# Weekly dependency audit (S6.2). Goes red while production dependencies have
-# HIGH/CRITICAL advisories, so a cleared advisory shows up as a green run.
-# Advisories that don't apply here are listed with their reason in
-# pnpm-workspace.yaml (auditConfig), so red means something new.
+# Daily security check (S2.17; until then a weekly package audit, S6.2).
+#
+# Looks for known HIGH/CRITICAL vulnerabilities in the three images published
+# last (`latest`) and in the npm packages. Findings become GitHub tickets, one
+# per thing to update; a ticket closes when its findings are gone. Nothing found,
+# nothing happens. A scan that fails makes the run red and closes no ticket.
+# What to do with a ticket, and how to ignore a finding: docs/UPDATES.md.
+#
+# Try it locally without writing anything: docs/UPDATES.md "Trying the check".
 name: audit
 
 on:
   schedule:
-    - cron: '17 5 * * 1' # Mondays 05:17 UTC
+    - cron: '17 5 * * *' # daily 05:17 UTC
   workflow_dispatch:
+
+# Two runs at once could open the same ticket twice.
+concurrency:
+  group: audit
 
 permissions:
   contents: read
 
 jobs:
   audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 26 # same major as the Dockerfile base image
-      - name: pnpm audit (prod, high+)
+          node-version: 26.15.1
+      - run: pnpm install --frozen-lockfile
+      - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: v0.77.0
+
+      # A failed scan leaves no report (or a broken one); the last step notices.
+      - name: Scan the published images
+        env:
+          TRIVY_IGNOREFILE: .trivyignore.yaml
+        run: |
+          mkdir reports
+          for image in msb-homepage msb-publisher msb-backup; do
+            trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --list-all-pkgs \
+              --format json --output "reports/$image.json" "ghcr.io/agiledivider/$image:latest" ||
+              rm -f "reports/$image.json"
+          done
+      # Exits 1 for findings as well as for errors, so only the report counts.
+      - name: Check the packages
+        run: pnpm audit --prod --audit-level high --json > reports/pnpm-audit.json || true
+
+      - name: Open, update and close tickets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # GitHub mails a new ticket to whoever it is assigned to.
+          TICKET_ASSIGNEE: ${{ github.repository_owner }}
         run: |
           set -o pipefail
-          { echo '## pnpm audit --prod (high and above)'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          status=0
-          pnpm audit --prod --audit-level high 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          exit $status
+          pnpm tsx scripts/vulnerability-tickets/main.ts reports --apply | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,12 @@
+# Vulnerabilities the image scans leave out on purpose (daily check and CI, S2.17).
+# Each entry needs a reason (`statement`) and an end date (`expired_at`): from that
+# day on it is reported again, so somebody looks at it once more. Only list what
+# does not affect us or cannot be fixed. Guide: docs/UPDATES.md "Ignoring a finding".
+vulnerabilities:
+  # Also in pnpm-workspace.yaml (auditConfig) for the package check.
+  - id: GHSA-mrhx-c7xc-m3w5
+    statement: >-
+      zod 3 can fill the memory when it validates a huge array. No fix for zod 3,
+      which Payload's MCP plugin needs. No public endpoint validates an array with
+      zod; /api/mcp checks the AI key first.
+    expired_at: 2027-03-31
