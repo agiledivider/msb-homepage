@@ -41,8 +41,8 @@ case "$SRC" in
     [ -n "${BACKUP_PASSPHRASE:-}" ] && PASS_ARG=(-pass env:BACKUP_PASSPHRASE)
     openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 "${PASS_ARG[@]}" \
       -in "$SRC" -out "$TMP/b.tar.gz" || die "could not decrypt (wrong passphrase?)"
-    tar -xzf "$TMP/b.tar.gz" -C "$TMP" volumes/db/msb.db || die "no volumes/db/msb.db in the backup"
-    mv "$TMP/volumes/db/msb.db" "$DB"
+    tar -xzf "$TMP/b.tar.gz" -C "$TMP" work/db/msb.db || die "no work/db/msb.db in the backup"
+    mv "$TMP/work/db/msb.db" "$DB"
     ;;
   *)
     step "Copying $SRC"
