@@ -14,14 +14,13 @@
  * Render every size first and look at them yourself before showing Falk.
  * WebKit flattens the prism, so this uses Chrome (CLAUDE.md, Browser checks).
  */
-import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import sharp, { type OverlayOptions } from 'sharp'
 import { PHONES } from '../src/lib/phoneSizes'
+import { type Cdp, launch, sleep } from './chrome'
 
-const CHROME = process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const FLIP_SETTLE_MS = 1600 // prism flip incl. anticipation + overshoot
 const LOAD_TIMEOUT_MS = 30_000
 
@@ -38,95 +37,12 @@ const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
 const outDir = opt('--out') ?? path.join(tmpdir(), 'msb-hero-shots', stamp)
 const target = new URL(args[0] ?? '/', base).toString()
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-
-/** Minimal CDP client over the browser websocket, one flattened page session. */
-async function launch() {
-  const profile = mkdtempSync(path.join(tmpdir(), 'msb-hero-chrome-'))
-  const proc = spawn(
-    CHROME,
-    ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--hide-scrollbars', 'about:blank'],
-    { stdio: ['ignore', 'ignore', 'pipe'] },
-  )
-  const wsUrl = await new Promise<string>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error('Chrome did not start (set CHROME_BIN?)')), 15_000)
-    proc.stderr.on('data', (d: Buffer) => {
-      const m = /DevTools listening on (ws:\/\/\S+)/.exec(d.toString())
-      if (m) {
-        clearTimeout(t)
-        resolve(m[1])
-      }
-    })
-    proc.on('error', reject)
-  })
-  const ws = new WebSocket(wsUrl)
-  await new Promise((r, j) => {
-    ws.onopen = r
-    ws.onerror = j
-  })
-  let id = 0
-  const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>()
-  const listeners: Array<(method: string) => void> = []
-  ws.onmessage = (ev) => {
-    const msg = JSON.parse(String(ev.data)) as {
-      id?: number
-      result?: unknown
-      error?: { message: string }
-      method?: string
-    }
-    if (msg.id !== undefined) {
-      const p = pending.get(msg.id)
-      pending.delete(msg.id)
-      if (msg.error) p?.reject(new Error(msg.error.message))
-      else p?.resolve(msg.result)
-    } else if (msg.method) for (const l of listeners) l(msg.method)
-  }
-  let sessionId: string | undefined
-  const send = <T = Record<string, unknown>>(method: string, params: object = {}) =>
-    new Promise<T>((resolve, reject) => {
-      const n = ++id
-      pending.set(n, { resolve: resolve as (v: unknown) => void, reject })
-      ws.send(JSON.stringify({ id: n, method, params, ...(sessionId ? { sessionId } : {}) }))
-    })
-  const waitFor = (method: string, ms: number) =>
-    new Promise<void>((resolve, reject) => {
-      const t = setTimeout(() => reject(new Error(`timeout waiting for ${method}`)), ms)
-      listeners.push((m) => {
-        if (m === method) {
-          clearTimeout(t)
-          resolve()
-        }
-      })
-    })
-
-  const { targetId } = await send<{ targetId: string }>('Target.createTarget', { url: 'about:blank' })
-  sessionId = (await send<{ sessionId: string }>('Target.attachToTarget', { targetId, flatten: true })).sessionId
-  await send('Page.enable')
-  const evaluate = async <T>(expression: string) =>
-    (
-      await send<{ result: { value: T } }>('Runtime.evaluate', {
-        expression,
-        awaitPromise: true,
-        returnByValue: true,
-      })
-    ).result.value
-  const close = async () => {
-    ws.close()
-    const exited = new Promise((r) => proc.once('exit', r))
-    proc.kill()
-    await exited
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
-  }
-  return { send, waitFor, evaluate, close }
-}
 
 // The hero's slide pills and its pause button (src/blocks/Hero/Component.tsx).
 const PILL = 'button[aria-current]'
 const PAUSE = 'button[aria-pressed][aria-label^="Automatisches Wechseln"]'
 const SHOW_TIMEOUT_MS = 20_000
-
-type Cdp = Awaited<ReturnType<typeof launch>>
 
 const isCurrent = (cdp: Cdp, face: number) =>
   cdp.evaluate<boolean>(`document.querySelectorAll('${PILL}')[${face}]?.getAttribute('aria-current') === 'true'`)

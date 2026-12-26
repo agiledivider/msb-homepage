@@ -11,6 +11,8 @@ pnpm dev:start               # dev server on :3000, detached (dev:stop / dev:sta
 pnpm seed                    # demo content into msb.db (stop the dev server first: SQLite lock)
 pnpm dev:users               # test accounts editor@test.de / reviewer@test.de (password: DEV_USER_PASSWORD in .env)
 pnpm test                    # vitest: integration (temp SQLite per file) + fitness tests
+pnpm gate                    # the full gate in one run (see Gate); fine while the dev server runs
+pnpm shots <path…> [--as editor|reviewer] [--width 375,1280] [--theme light,dark]   # full-page pictures of any page; fails on HTTP errors and sideways scroll
 pnpm backlog:summary         # after any docs/BACKLOG.md edit (pnpm test fails on a stale summary)
 pnpm generate:types          # after any collection/field change
 pnpm payload migrate:create <name>   # after any schema change, then dev:restart (runs payload migrate)
@@ -24,8 +26,8 @@ pnpm ghcr:prune [--apply] [pkg]   # delete old GHCR image versions (dry run by d
 
 ## Gate
 - Fast check (after every change): `pnpm lint` (Biome; `pnpm lint:fix` applies safe fixes)
-- Full gate (before "done" / commit): `pnpm lint && pnpm typecheck && pnpm test && pnpm build`
-- Evidence: vitest summary line (`Tests N passed`), `tsc` exit 0, `next build` route table.
+- Full gate (before "done" / commit): `pnpm gate` (types, then lint + typecheck + build next to the tests). Budget 5 min, usually under 1 min.
+- Evidence: `gate ok` with one `ok` line per step and `Tests N passed`; full logs (e.g. the `next build` route table) are in the folder it prints.
 - Lint is clean (S6.1, 2026-11-23): keep it at 0 errors and warnings. A deliberate exception gets a `biome-ignore` with a reason (config: `biome.jsonc`).
 
 ## Rules
