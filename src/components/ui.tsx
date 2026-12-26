@@ -29,6 +29,8 @@ export const CARD_LINK =
 /** Title inside a CARD_LINK / row link: green + underlined while the card is hovered. */
 export const CARD_TITLE = 'decoration-2 underline-offset-2 group-hover:text-brand-text group-hover:underline'
 
+/** Size and shape of a page button (44px tall); pair with BTN_PRIMARY or BTN_SECONDARY. */
+export const BTN_SHAPE = 'inline-flex min-h-11 items-center justify-center rounded-[8px] px-4 text-[14px] font-bold'
 /** Primary button: Grün 600 → Grün 800 (light), Grün 500 → Grün 300 with ink text (dark). */
 export const BTN_PRIMARY = 'bg-button text-button-text no-underline transition-colors hover:bg-button-hover'
 /** Secondary button on light: line border → green border on Grüner Fond. */

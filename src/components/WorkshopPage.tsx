@@ -10,7 +10,7 @@ import type { Blog, Event, Workshop } from '@/payload-types'
 import { Media } from './Media'
 import { Polaroid } from './Polaroid'
 import { TitleText } from './TitleText'
-import { BTN_PRIMARY, BTN_SECONDARY, CARD_LINK, CARD_TITLE, MONO_LINK, TapeTag } from './ui'
+import { BTN_PRIMARY, BTN_SECONDARY, BTN_SHAPE, CARD_LINK, CARD_TITLE, MONO_LINK, TapeTag } from './ui'
 
 /**
  * One workshop's page, after the UX mockup "D1" (2026-11-23): head with promise
@@ -53,7 +53,6 @@ const FACT_COLS: Record<number, string> = {
   4: 'sm:grid-cols-2 lg:grid-cols-4',
 }
 const CHIP = 'inline-flex items-center rounded-[5px] px-2 py-1 font-mono text-[14px]'
-const BTN = 'inline-flex min-h-11 items-center justify-center rounded-[8px] px-4 text-[14px] font-bold'
 
 const postDate = (p: Blog) =>
   p.publishedAt ? new Date(p.publishedAt).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }) : null
@@ -133,15 +132,15 @@ export function WorkshopPage({
               </div>
               <div className="mt-5 flex flex-wrap gap-3">
                 {next?.link?.url ? (
-                  <Link href={next.link.url} className={`${BTN} ${BTN_PRIMARY}`}>
+                  <Link href={next.link.url} className={`${BTN_SHAPE} ${BTN_PRIMARY}`}>
                     Nächster Termin: {next.day}. {next.sub?.split(' · ')[0]} →
                   </Link>
                 ) : null}
-                <Link href="/events" className={`${BTN} ${next ? BTN_SECONDARY : BTN_PRIMARY}`}>
+                <Link href="/events" className={`${BTN_SHAPE} ${next ? BTN_SECONDARY : BTN_PRIMARY}`}>
                   Offene Tür besuchen{next ? '' : ' →'}
                 </Link>
                 {next ? null : (
-                  <Link href="/mitmachen" className={`${BTN} ${BTN_SECONDARY}`}>
+                  <Link href="/mitmachen" className={`${BTN_SHAPE} ${BTN_SECONDARY}`}>
                     Mitglied werden
                   </Link>
                 )}
@@ -281,7 +280,7 @@ export function WorkshopPage({
                     </span>
                   </div>
                   {contact.linkUrl ? (
-                    <Link href={contact.linkUrl} className={`mt-3 w-full ${BTN} ${BTN_SECONDARY}`}>
+                    <Link href={contact.linkUrl} className={`mt-3 w-full ${BTN_SHAPE} ${BTN_SECONDARY}`}>
                       {contact.linkLabel || 'Nachricht schreiben'}
                     </Link>
                   ) : null}

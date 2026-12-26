@@ -12,7 +12,7 @@ import { rhythmText, scheduleFrom } from '@/lib/seriesSchedule'
 import type { Event, Series, Workshop } from '@/payload-types'
 import { Polaroid } from './Polaroid'
 import { TitleText } from './TitleText'
-import { BTN_PRIMARY, BTN_SECONDARY, CARD_TITLE, MONO_LINK, TapeTag } from './ui'
+import { BTN_PRIMARY, BTN_SECONDARY, BTN_SHAPE, CARD_TITLE, MONO_LINK, TapeTag } from './ui'
 
 /**
  * One recurring series' page (S5.32): what it is, when it happens, the next
@@ -23,7 +23,6 @@ import { BTN_PRIMARY, BTN_SECONDARY, CARD_TITLE, MONO_LINK, TapeTag } from './ui
 const H2 = 'm-0 mb-4 font-display text-[24px] font-extrabold md:text-[26px]'
 const BOX = 'rounded-[12px] border border-line bg-card p-4'
 const BOX_LABEL = 'mb-3 font-mono text-[14px] tracking-[.06em] text-muted'
-const BTN = 'inline-flex min-h-11 items-center justify-center rounded-[8px] px-4 text-[14px] font-bold'
 
 const pastDate = (d: string) =>
   new Intl.DateTimeFormat('de-DE', {
@@ -83,11 +82,11 @@ export function SeriesPage({
             {facts ? <p className="m-0 mt-3 font-mono text-[14px] text-muted">{facts}</p> : null}
             <div className="mt-5 flex flex-wrap gap-3">
               {next?.link?.url ? (
-                <Link href={next.link.url} className={`${BTN} ${BTN_PRIMARY}`}>
+                <Link href={next.link.url} className={`${BTN_SHAPE} ${BTN_PRIMARY}`}>
                   Nächster Termin: {next.day}. {next.sub?.split(' · ')[0]} →
                 </Link>
               ) : null}
-              <Link href="/events" className={`${BTN} ${next ? BTN_SECONDARY : BTN_PRIMARY}`}>
+              <Link href="/events" className={`${BTN_SHAPE} ${next ? BTN_SECONDARY : BTN_PRIMARY}`}>
                 Alle Termine{next ? '' : ' →'}
               </Link>
             </div>
