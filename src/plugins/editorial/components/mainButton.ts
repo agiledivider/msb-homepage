@@ -3,7 +3,7 @@
 import { useAuth, useDocumentInfo, useFormFields } from '@payloadcms/ui'
 import { isAhead } from '../publicationDate'
 
-/** What the form's main button does for this user with the date the form shows (hooks/publishGate.ts decides the same). */
+/** What the form's main button does for this user with the date the form shows (saveRules.ts decides the same). */
 export function useMainButton(): { label: string; isReviewer: boolean; plannedFor: string | null } {
   const { user } = useAuth()
   const { data } = useDocumentInfo()

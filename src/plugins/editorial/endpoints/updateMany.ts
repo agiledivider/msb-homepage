@@ -1,5 +1,5 @@
 import type { Endpoint } from 'payload'
-import { heldManyOf } from '../hooks/holdUntilDate'
+import { heldManyOf } from '../hooks/keepLive'
 import { LEFT_OUT_REASONS, type LeftOut, leftOutOf } from '../hooks/publishMany'
 import { payloadsOwn } from './payloadsOwn'
 
@@ -31,7 +31,7 @@ const withHeld = (answer: BulkAnswer, held: ReturnType<typeof heldManyOf>): Bulk
  * publish left entries out (hooks/publishMany.ts): one text grouped by reason
  * instead of one error per entry. The list shows `errors` as one toast each when
  * nothing was published and otherwise below `message`; the bulk edit form shows
- * `message` alone. Entries planned for later (hooks/holdUntilDate.ts) were saved
+ * `message` alone. Entries planned for later (hooks/keepLive.ts) were saved
  * by an update of their own and are added to the answer.
  */
 export const updateManyEndpoint: Endpoint = {

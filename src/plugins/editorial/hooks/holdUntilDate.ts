@@ -2,14 +2,10 @@ import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
   CollectionBeforeChangeHook,
-  CollectionBeforeOperationHook,
-  CollectionSlug,
   PayloadRequest,
-  RequestContext,
 } from 'payload'
-import { isReviewer } from '@/access/roles'
 import { onlyFiled } from '../filing'
-import { isAhead, publicationDate } from '../publicationDate'
+import { publicationDate } from '../publicationDate'
 import {
   APPROVED_DRAFT,
   findSchedule,
@@ -19,75 +15,18 @@ import {
   saveSchedule,
 } from '../schedule'
 import { EDITORIAL_SKIP } from '../types'
-import { asDraft, editorIntent, findCurrent, type UpdateArgs } from './keepLive'
+import { findCurrent, intentOf } from './keepLive'
 
 /**
  * S5.22: the publication date decides when an approved version goes online.
  *
- * A reviewer's publish with a date ahead is saved as an approved draft beside
- * whatever is live, and planned for that date (schedule.ts). Whoever publishes
- * without a review (EDITORIAL_SKIP: seeds, a series' own dates) publishes at once.
+ * A reviewer's publish with a date ahead has been saved as an approved draft
+ * beside whatever is live (keepLive.ts); here it is planned for that date
+ * (schedule.ts). Whoever publishes without a review (EDITORIAL_SKIP: seeds, a
+ * series' own dates) publishes at once.
  */
 
-type Clock = () => Date
 type Data = Record<string, unknown>
-type HeldMany = { docs: unknown[]; errors: { id: number | string; message: string; isPublic: boolean }[] }
-
-const HELD_MANY = 'editorialHeldMany'
-
-/** What a bulk publish planned instead of putting it online, for its answer (endpoints/updateMany.ts). */
-export const heldManyOf = (context: RequestContext): HeldMany | undefined => context[HELD_MANY] as HeldMany | undefined
-
-/**
- * Whether something goes online now or later has to be known before Payload
- * starts saving, like in keepLive.ts. A bulk publish can hold both kinds: then
- * the later ones are saved first, by an update of their own.
- */
-async function holdBack(args: UpdateArgs, isCreate: boolean, req: PayloadRequest, now: Date): Promise<UpdateArgs> {
-  const { data = {}, id, sort, limit = 0, overrideAccess, overrideLock } = args
-  if (isCreate || data.publishedAt !== undefined) {
-    return isAhead(data.publishedAt, now) ? asDraft(args, 'schedule') : args
-  }
-
-  const collection = args.collection.config.slug as CollectionSlug
-  const where = id === undefined ? args.where : { id: { equals: id } }
-  const targets = await req.payload.find({
-    collection,
-    where,
-    sort,
-    limit,
-    draft: true,
-    pagination: false,
-    depth: 0,
-    overrideAccess,
-    req,
-  })
-  const later = targets.docs.filter((d) => isAhead((d as { publishedAt?: unknown }).publishedAt, now)).map((d) => d.id)
-  if (later.length === 0) return args
-  if (later.length === targets.docs.length) return asDraft(args, 'schedule')
-
-  const held = await req.payload.update({
-    collection,
-    where: { id: { in: later } },
-    data: { ...data } as never,
-    depth: 0,
-    overrideAccess,
-    overrideLock,
-    req,
-  })
-  req.context[HELD_MANY] = held satisfies HeldMany
-  const rest = targets.docs.map((d) => d.id).filter((d) => !later.includes(d))
-  return { ...args, where: { id: { in: rest } } }
-}
-
-export const makeHoldUntilDate =
-  (clock: Clock = () => new Date()): CollectionBeforeOperationHook =>
-  async ({ args, operation, req, context }) => {
-    if (operation !== 'create' && operation !== 'update') return args
-    const save = args as unknown as UpdateArgs
-    if (save.data?._status !== 'published' || context?.[EDITORIAL_SKIP] || !isReviewer(req.user)) return args
-    return (await holdBack(save, operation === 'create', req, clock())) as unknown as typeof args
-  }
 
 /**
  * What is online keeps its date. A date that was still ahead when somebody saved
@@ -125,7 +64,7 @@ export const makeTrackSchedule =
     if (context?.[EDITORIAL_SKIP]) return doc
     const { payload } = req
     const target = { collection: collection.slug, id: doc.id } as ScheduleTarget
-    const planned = editorIntent(collection) === 'schedule'
+    const planned = intentOf(collection) === 'schedule'
     const schedule = await findSchedule(payload, target)
     if (!planned && !schedule) return doc
 

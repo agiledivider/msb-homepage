@@ -39,14 +39,14 @@ const reasonToLeaveOut = (newest: Record<string, unknown>): Reason | undefined =
   if (newest.reviewStatus === 'changes_requested') return 'Abgelehnt'
   if (newest.reviewStatus === 'approved') return 'Schon eingeplant'
   if (newest.reviewStatus !== 'in_review') return 'Noch nicht eingereicht'
-  // publishGate.ts empties the date when a submitted draft is changed
+  // saveRules.ts empties the date when a submitted draft is changed
   return newest.submittedAt ? undefined : 'Nach dem Einreichen geändert'
 }
 
 /**
  * Marks a reviewer's bulk publish for the check below. Only here can a hook tell
  * bulk from single; the mark travels on this operation's copy of the config, like
- * the editor's intent in keepLive.ts. With the draft flag Payload loads the newest
+ * the intent in keepLive.ts. With the draft flag Payload loads the newest
  * versions, not the live rows; `_status: 'published'` still puts them online.
  * Review fields are dropped from every bulk change, so entries can't be marked as
  * submitted first and published after.

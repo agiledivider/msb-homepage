@@ -39,7 +39,7 @@ export const makeCheckSeenVersion =
     if (originalDoc.updatedAt !== seen.version) {
       throw conflict('Der Entwurf wurde inzwischen geändert. Bitte sieh ihn dir noch einmal an.')
     }
-    // changed since it was submitted (publishGate.ts): the form shows it, one click in a list doesn't
+    // changed since it was submitted (saveRules.ts): the form shows it, one click in a list doesn't
     if (seen.decision === 'approve' && !originalDoc.submittedAt) {
       throw conflict('Der Entwurf wurde nach dem Einreichen geändert. Bitte öffne ihn und gib ihn dort frei.')
     }

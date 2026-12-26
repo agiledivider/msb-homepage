@@ -10,84 +10,71 @@ import type {
 } from 'payload'
 import { APIError } from 'payload'
 import { isReviewer } from '@/access/roles'
-import { onlyFiled } from '../filing'
+import { editorsIntent, goesOnlineLater, type Intent, isFolderOnly, type SaveRequest } from '../saveRules'
 import { EDITORIAL_SKIP } from '../types'
 
 /**
- * S2.10: live content only leaves the site through a reviewer.
+ * What may not go online now is saved beside the live version, never over it:
+ *  - an editor's change to live content, which only a reviewer publishes (S2.10)
+ *  - a reviewer's publish with a date ahead, planned for that date (S5.22)
  *
- * Whatever a non-reviewer sends for a live document is saved with Payload's own
- * `draft` flag, as a new version beside the live one. That flag is read before
- * any per-document hook runs, so it has to be set in `beforeOperation`; the
- * publish gate (publishGate.ts) then decides what the draft's review status is.
+ * Carries out step 1 of saveRules.ts. Payload's own `draft` flag does the work.
+ * It is read before any per-document hook runs, so it has to be set in
+ * `beforeOperation`; the publish gate (publishGate.ts) then sets the review status.
  */
-
-/**
- * What an editor's update of live content means, for the hooks that run per
- * document:
- *  - submit          "Zur Prüfung einreichen"
- *  - submitIfLive    a plain API write without a status: submits, unless an
- *                    unsubmitted draft is already waiting
- *  - draft           keep the change as a draft
- *  - unpublish       refused
- *  - file            only moved to another folder: takes effect live
- *  - fileBeside      the same with a newer draft waiting: both versions move
- * And one a reviewer's save can mean, for new content too:
- *  - schedule        approved, goes online at its date (holdUntilDate.ts)
- */
-export type EditorIntent = 'submit' | 'submitIfLive' | 'draft' | 'unpublish' | 'file' | 'fileBeside' | 'schedule'
 
 type Data = Record<string, unknown>
 /** The arguments of Payload's update operations this hook reads and changes. */
-export type UpdateArgs = {
+type UpdateArgs = SaveRequest & {
   id?: number | string
   where?: Where
   sort?: string | string[]
   limit?: number
-  data?: Data
-  draft?: boolean
   overrideAccess?: boolean
   overrideLock?: boolean
-  unpublishAllLocales?: boolean
   collection: { config: SanitizedCollectionConfig }
 }
 
-const INTENT = 'editorIntent'
+type HeldMany = { docs: unknown[]; errors: { id: number | string; message: string; isPublic: boolean }[] }
 
-/** Set for an editor's update of live content and for a planned publication, undefined for every other write. */
-export const editorIntent = (collection: Pick<SanitizedCollectionConfig, 'custom'>): EditorIntent | undefined =>
+const INTENT = 'editorialIntent'
+const HELD_MANY = 'editorialHeldMany'
+
+/** What step 1 decided about this operation, for the hooks that run per document. */
+export const intentOf = (collection: Pick<SanitizedCollectionConfig, 'custom'>): Intent | undefined =>
   collection.custom?.[INTENT]
 
+/** What a bulk publish planned instead of putting it online, for its answer (endpoints/updateMany.ts). */
+export const heldManyOf = (context: RequestContext): HeldMany | undefined => context[HELD_MANY] as HeldMany | undefined
+
 /**
- * The intent travels on a copy of the collection config that only this one
- * operation uses. `req.context` would be shared with every nested write of the
- * same request. The copy also validates a submitted or planned draft like a publish.
+ * Only filing goes over the live version, everything else beside it. The intent
+ * travels on a copy of the collection config that only this one operation uses:
+ * `req.context` would be shared with every nested write of the same request. The
+ * copy also validates a submitted or planned draft like a publish.
  */
-const withIntent = (args: UpdateArgs, intent: EditorIntent): UpdateArgs => {
+const withIntent = (args: UpdateArgs, intent: Intent): UpdateArgs => {
   const { config } = args.collection
-  const submits = intent === 'submit' || intent === 'submitIfLive' || intent === 'schedule'
+  const validates = intent === 'submit' || intent === 'submitIfLive' || intent === 'schedule'
   return {
     ...args,
+    ...(intent !== 'file' && {
+      draft: true,
+      data: { ...args.data, _status: 'draft' },
+      ...{ publishAllLocales: undefined, unpublishAllLocales: undefined, publishSpecificLocale: undefined },
+    }),
     collection: {
       ...args.collection,
       config: {
         ...config,
         custom: { ...config.custom, [INTENT]: intent },
-        ...(submits && {
+        ...(validates && {
           versions: { ...config.versions, drafts: { ...config.versions?.drafts, validate: true } },
         }),
       } as SanitizedCollectionConfig,
     },
   }
 }
-
-/** Save beside the live version, never over it. */
-export const asDraft = (args: UpdateArgs, intent: EditorIntent): UpdateArgs => ({
-  ...withIntent(args, intent),
-  draft: true,
-  data: { ...args.data, _status: 'draft' },
-  ...{ publishAllLocales: undefined, unpublishAllLocales: undefined, publishSpecificLocale: undefined },
-})
 
 /** A logged-in person who may not decide what is on the site. */
 export const mayNotPublish = (req: PayloadRequest, context: RequestContext): boolean =>
@@ -104,16 +91,7 @@ export const findCurrent = (req: PayloadRequest, collection: string, id: number 
 const isLive = async (req: PayloadRequest, collection: string, id: number | string): Promise<boolean> =>
   (await findCurrent(req, collection, id))?._status === 'published'
 
-const isFolderOnly = ({ data, draft }: UpdateArgs): boolean =>
-  !draft && data !== undefined && Object.keys(data).length === 1 && 'folder' in data
-
-const intentOf = ({ data = {}, draft, unpublishAllLocales }: UpdateArgs): EditorIntent => {
-  if (data._status === 'published') return 'submit'
-  if ((!draft || unpublishAllLocales) && data._status === 'draft' && Object.keys(data).length === 1) return 'unpublish'
-  return draft || data._status === 'draft' ? 'draft' : 'submitIfLive'
-}
-
-async function updateOne(args: UpdateArgs, id: number | string, req: PayloadRequest): Promise<UpdateArgs> {
+async function editorsUpdate(args: UpdateArgs, id: number | string, req: PayloadRequest): Promise<UpdateArgs> {
   const { slug } = args.collection.config
   // Never on the site: nothing to protect, submitting works through the gate alone.
   if (!(await isLive(req, slug, id))) return args
@@ -127,15 +105,12 @@ async function updateOne(args: UpdateArgs, id: number | string, req: PayloadRequ
     overrideAccess: true,
     req,
   })) as unknown as Data
-  if (!args.draft && args.data && onlyFiled(args.data, newest)) {
-    return withIntent({ ...args, data: { folder: args.data.folder } }, 'file')
-  }
-  if (isFolderOnly(args)) return asDraft(args, 'fileBeside')
-  return asDraft(args, intentOf(args))
+  const intent = editorsIntent(args, newest)
+  return withIntent(intent === 'file' ? { ...args, data: { folder: args.data?.folder } } : args, intent)
 }
 
-async function updateMany(args: UpdateArgs, req: PayloadRequest): Promise<UpdateArgs> {
-  if (!isFolderOnly(args)) return asDraft(args, intentOf(args))
+async function editorsBulkUpdate(args: UpdateArgs, req: PayloadRequest): Promise<UpdateArgs> {
+  if (!isFolderOnly(args)) return withIntent(args, editorsIntent(args))
 
   // Payload writes the live documents of a bulk update, which would push a newer
   // draft out of sight. Those are filed one by one, the rest in bulk as usual.
@@ -160,19 +135,64 @@ async function updateMany(args: UpdateArgs, req: PayloadRequest): Promise<Update
   return withIntent({ ...args, where: { id: { in: rest } } }, 'file')
 }
 
+/** A bulk publish can hold entries for now and for later: then the later ones are saved first, by an update of their own. */
+async function reviewersPublish(args: UpdateArgs, isCreate: boolean, req: PayloadRequest): Promise<UpdateArgs> {
+  const now = new Date()
+  const { data = {}, id, sort, limit = 0, overrideAccess, overrideLock } = args
+  if (isCreate || data.publishedAt !== undefined) {
+    return goesOnlineLater(data, undefined, now) ? withIntent(args, 'schedule') : args
+  }
+
+  const collection = args.collection.config.slug as CollectionSlug
+  const where = id === undefined ? args.where : { id: { equals: id } }
+  const targets = await req.payload.find({
+    collection,
+    where,
+    sort,
+    limit,
+    draft: true,
+    pagination: false,
+    depth: 0,
+    overrideAccess,
+    req,
+  })
+  const later = targets.docs.filter((d) => goesOnlineLater(data, d as unknown as Data, now)).map((d) => d.id)
+  if (later.length === 0) return args
+  if (later.length === targets.docs.length) return withIntent(args, 'schedule')
+
+  const held = await req.payload.update({
+    collection,
+    where: { id: { in: later } },
+    data: { ...data } as never,
+    depth: 0,
+    overrideAccess,
+    overrideLock,
+    req,
+  })
+  req.context[HELD_MANY] = held satisfies HeldMany
+  const rest = targets.docs.map((d) => d.id).filter((d) => !later.includes(d))
+  return { ...args, where: { id: { in: rest } } }
+}
+
+/** `canSchedule`: the collection has a publication date. Runs after publishMany.ts has marked a bulk publish. */
 export const makeKeepLive =
-  (): CollectionBeforeOperationHook =>
+  (canSchedule: boolean): CollectionBeforeOperationHook =>
   async ({ args, operation, req, context }) => {
-    if (!mayNotPublish(req, context)) return args
+    if (context?.[EDITORIAL_SKIP] || !req.user) return args
+    const save = args as unknown as UpdateArgs
+    const carryOut = async (changed: Promise<UpdateArgs>) => (await changed) as unknown as typeof args
+
+    if (isReviewer(req.user)) {
+      const publishes = (operation === 'create' || operation === 'update') && save.data?._status === 'published'
+      return canSchedule && publishes ? carryOut(reviewersPublish(save, operation === 'create', req)) : args
+    }
     // Too late to set the flag here: Payload has read it already. REST requests
     // get it from the restore endpoint (endpoints/restoreVersion.ts).
-    if (operation === 'restoreVersion' && !(args as { draft?: boolean }).draft) {
+    if (operation === 'restoreVersion' && !save.draft) {
       throw new APIError('Nur Reviewer können eine alte Version direkt online stellen.', 403, null, true)
     }
     if (operation !== 'update') return args
-    const update = args as unknown as UpdateArgs
-    const changed = update.id === undefined ? updateMany(update, req) : updateOne(update, update.id, req)
-    return (await changed) as unknown as typeof args
+    return carryOut(save.id === undefined ? editorsBulkUpdate(save, req) : editorsUpdate(save, save.id, req))
   }
 
 /** Deleting takes content off the site too. */
@@ -187,7 +207,7 @@ export const makeKeepLiveOnDelete =
 export const makeFileLive =
   (): CollectionAfterChangeHook =>
   async ({ doc, collection, req }) => {
-    if (editorIntent(collection) !== 'fileBeside') return doc
+    if (intentOf(collection) !== 'fileBeside') return doc
     const folder = doc.folder && typeof doc.folder === 'object' ? doc.folder.id : doc.folder
     await req.payload.db.updateOne({
       collection: collection.slug as CollectionSlug,

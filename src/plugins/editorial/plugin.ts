@@ -3,7 +3,7 @@ import { restoreAsDraftEndpoint } from './endpoints/restoreVersion'
 import { makeTransitionEndpoint } from './endpoints/transition'
 import { updateManyEndpoint } from './endpoints/updateMany'
 import { canReviewField, reviewFields } from './fields'
-import { makeForgetSchedule, makeHoldUntilDate, makeKeepOriginalDate, makeTrackSchedule } from './hooks/holdUntilDate'
+import { makeForgetSchedule, makeKeepOriginalDate, makeTrackSchedule } from './hooks/holdUntilDate'
 import { makeFileLive, makeKeepLive, makeKeepLiveOnDelete } from './hooks/keepLive'
 import { makeMcpDraftOnly } from './hooks/mcpDraftOnly'
 import { makePublishGate } from './hooks/publishGate'
@@ -76,9 +76,8 @@ export const editorialWorkflow =
           beforeOperation: [
             ...(col.hooks?.beforeOperation ?? []),
             makeMcpDraftOnly(),
-            makeKeepLive(),
             makeMarkPublishMany(),
-            ...(canSchedule(col) ? [makeHoldUntilDate()] : []),
+            makeKeepLive(canSchedule(col)),
           ],
           beforeChange: [
             makeCheckSeenVersion(),

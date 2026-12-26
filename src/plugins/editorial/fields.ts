@@ -95,7 +95,7 @@ export const reviewFields = (): Field[] => {
       name: 'submittedAt',
       type: 'date',
       label: 'Eingereicht am',
-      // when this content was submitted; empty once it was changed afterwards (publishGate.ts)
+      // when this content was submitted; empty once it was changed afterwards (saveRules.ts)
       ...managedByReview,
       admin: {
         disableBulkEdit: true,

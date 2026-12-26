@@ -147,7 +147,7 @@ function usePublishedComparison(slug: string | undefined, id: string | number | 
  * live version, and — for reviewers — rejecting with a required reason and
  * taking back a planned publication.
  * Submitting and publishing happen only through the main button (it saves the
- * form; the publish gate decides what it means, see hooks/publishGate.ts).
+ * form; the publish gate decides what it means, see saveRules.ts).
  */
 export function ReviewPanel() {
   const { id, collectionSlug, data, hasPublishedDoc, unpublishedVersionCount } = useDocumentInfo()
