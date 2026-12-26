@@ -827,11 +827,14 @@ An event that runs over several days shows up in the calendar view on its first 
 
 **AC:** in the calendar view on the events page, an event lasting several days covers every one of its days, also across a week or month boundary, and it is clear that it is one event, not several; one-day events look as today; readable at 375 px.
 
-### ⏳ S5.37 — Visitors get from the start page's event list to all events (S)
+### ✅ S5.37 — Visitors get from the start page's event list to all events (S) — 2026-12-26
+**Status:** ✅ done 2026-12-26 (Falk).
 **Source:** IDEAS.md, 2026-12-18.
 The event list on the start page shows only the next few dates. Visitors who want to see more or plan ahead have to find the events page through the menu.
 
 **AC:** right below the start page's event list there is a clearly visible link to all events; it leads to the events page; the list looks as today otherwise; usable at 375 px.
+
+**Implementation notes:** outlined button "Alle Events ansehen →" below the list (full width on phones), also when nothing is planned; the small link next to the heading stays (Falk).
 
 ### ✅ S5.44 — New editors learn the CMS from a short video (M) — 2026-12-25
 **Status:** ✅ done 2026-12-25 (Falk).

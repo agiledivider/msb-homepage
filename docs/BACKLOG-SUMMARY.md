@@ -2,7 +2,7 @@
 
 Generated from [BACKLOG.md](BACKLOG.md) by `scripts/backlog-summary.sh`; don't edit by hand.
 
-**40 open · 85 done** · ✅ 85 · ⏳ 39 · ⏭️ 1
+**39 open · 86 done** · ✅ 86 · ⏳ 38 · ⏭️ 1
 
 ## Blockers (2/2 done)
 
@@ -32,7 +32,7 @@ All done.
 
 All done.
 
-## E5 — Visitor and editor features (25/45 done)
+## E5 — Visitor and editor features (26/45 done)
 
 - ⏳ [S5.3 — Editors can set every label on the homepage carousel and lists (M)](BACKLOG.md#L504)
 - ⏳ [S5.5 — People apply for membership on the website (S)](BACKLOG.md#L517)
@@ -53,17 +53,16 @@ All done.
 - ⏳ [S5.33 — Blog posts lead readers on and show up well in search (S)](BACKLOG.md#L801)
 - ⏳ [S5.35 — Visitors and members pay a donation or the membership fee with Wero (S)](BACKLOG.md#L818)
 - ⏳ [S5.36 — Multi-day events span their days in the calendar view (S)](BACKLOG.md#L824)
-- ⏳ [S5.37 — Visitors get from the start page's event list to all events (S)](BACKLOG.md#L830)
 
 ## E6 — Playbook retrofit (6/13 done)
 
-- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L872)
-- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L877)
-- ⏳ [S6.5 — One command proves "done" (S)](BACKLOG.md#L882)
-- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L887)
-- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L892)
-- ⏳ [S6.12 — Errors on the live site are recorded and noticed (M)](BACKLOG.md#L940)
-- ⏳ [S6.13 — Images get smaller again and a code change pushes less (M)](BACKLOG.md#L946)
+- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L875)
+- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L880)
+- ⏳ [S6.5 — One command proves "done" (S)](BACKLOG.md#L885)
+- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L890)
+- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L895)
+- ⏳ [S6.12 — Errors on the live site are recorded and noticed (M)](BACKLOG.md#L943)
+- ⏳ [S6.13 — Images get smaller again and a code change pushes less (M)](BACKLOG.md#L949)
 
 ## E7 — Legacy migration (1/1 done)
 
@@ -71,9 +70,9 @@ All done.
 
 ## E9 — Admin area polish (9/11 done)
 
-- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1025)
-- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1051)
+- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1028)
+- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1054)
 
 ## E10 — Werkstätten (4/5 done)
 
-- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1106)
+- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1109)
