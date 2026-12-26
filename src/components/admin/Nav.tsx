@@ -15,8 +15,8 @@ type NavProps = ServerProps & { visibleEntities?: { collections: string[]; globa
  * closed sidebar `inert`, so the rail is a separate element, not a narrow
  * version of the sidebar. Its entries mirror the sidebar: "Start" from
  * NavBrand, "Browse by Folder", the collection/global groups Payload shows this user, and
- * "Statistik" (src/plugins/stats) and "Backups" for admins (src/plugins/backups). Icons come from the same
- * `nav-*` ids (scripts/nav-icons.ts). At the bottom: "Abmelden" (S9.6).
+ * "Statistik" (src/plugins/stats), and for admins "Backups" (src/plugins/backups) and "Fehler"
+ * (src/plugins/errorLog). Icons come from the same `nav-*` ids (scripts/nav-icons.ts). At the bottom: "Abmelden" (S9.6).
  */
 export function Nav(props: NavProps) {
   const { i18n, payload, permissions, user, visibleEntities } = props
@@ -68,7 +68,10 @@ export function Nav(props: NavProps) {
     // S5.11: every CMS user sees the site statistics.
     { label: 'Statistik', entries: [{ id: 'nav-statistik', href: `${admin}/statistik`, label: 'Statistik' }] },
     ...(isAdmin(user)
-      ? [{ label: 'Backups', entries: [{ id: 'nav-backups', href: `${admin}/backups`, label: 'Backups' }] }]
+      ? [
+          { label: 'Backups', entries: [{ id: 'nav-backups', href: `${admin}/backups`, label: 'Backups' }] },
+          { label: 'Fehler', entries: [{ id: 'nav-fehler', href: `${admin}/fehler`, label: 'Fehler' }] },
+        ]
       : []),
     // S5.44: tutorial videos
     { label: 'Hilfe', entries: [{ id: 'nav-hilfe', href: `${admin}/hilfe`, label: 'Hilfe' }] },

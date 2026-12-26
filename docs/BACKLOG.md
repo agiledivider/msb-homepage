@@ -963,11 +963,16 @@ After a push, a new image is ready for staging only after the app image has been
 
 **Implementation notes:** the clicks landed before React had hydrated (in dev the load event fires earlier), so nothing switched and the script saved whatever slide was showing. `showFace` in `scripts/hero-shots.ts` pauses the auto-flip and clicks until the pill reports itself current (20 s limit), checks again right before the shot, and throws otherwise; a page without a hero fails too. Checked: `pnpm hero:shots /` gives three different slides at all seven sizes, `pnpm hero:shots /verein` exits 1.
 
-### ⏳ S6.12 — Errors on the live site are recorded and noticed (M)
+### ✅ S6.12 — Errors on the live site are recorded and noticed (M) — 2026-12-26
+**Status:** ✅ done 2026-12-26 (Falk).
 **Source:** IDEAS.md, 2026-11-30 (Falk: "logging errors").
 When a page, the CMS, a save or a background job fails on the server, the error only lands in the container output, mixed with everything else, without a request to trace it by, and nobody hears about it until an editor or visitor complains.
 
 **AC:** every server error is recorded with time, what was requested and enough detail to find the cause, but no passwords, tokens or personal data; errors can be looked up for at least the last 14 days and no longer; a sudden error (e.g. the start page fails or a save breaks) reaches the admins as a notification, without a flood for repeats; a test error shows up in both places.
+
+**Decided (Falk 2026-12-26):** a page "Fehler" in the CMS for admins; push messages over the same ntfy topic as the backups, without details; the same error at once, then at most once a day with the count.
+
+**Implementation notes:** `src/plugins/errorLog/` (D-017): day files in `error-log/` next to the database, 14 days, not in the backup. Next's `onRequestError`, the process events and Payload's logger lead to one place, which leaves out what visitors and editors cause and cleans the text by patterns. At most 6 messages an hour and 20 a day. Outside the live server only the test button sends. Not covered: a server that is down, a failing migration before the start, missing media files. Still to do on the server: add the two `BACKUP_NTFY_*` lines to `web` in the compose file (DEPLOY.md "Alerts") and press the test button there; add two sentences to the privacy text.
 
 ### ⏳ S6.13 — Images get smaller again and a code change pushes less (M)
 **Source:** IDEAS.md, 2026-12-18 (Falk: "reduce image layer sizes and order them properly"). Follow-up of S6.8 and S6.10.

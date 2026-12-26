@@ -403,6 +403,24 @@ restarts until its next nightly run.
 Without either, look at `/admin/backups` now and then: it warns when the newest
 backup is older than 36 h.
 
+**Server errors** (S6.12) use the same ntfy topic. When a page, a save or a
+background job fails, the message says that and where it failed, with a link to
+`/admin/fehler` (admins only), but no error text: ntfy.sh is a public service.
+The same error comes at most once a day, and all errors together at most 6 times an
+hour and 20 times a day. The `web` service needs the two variables as well; add these lines to
+its `environment:` in the server's compose file, then `docker compose up -d web`:
+
+```yaml
+      BACKUP_NTFY_URL: ${BACKUP_NTFY_URL:-}
+      BACKUP_NTFY_TOKEN: ${BACKUP_NTFY_TOKEN:-}
+```
+
+Test it with "Testfehler auslösen" on `/admin/fehler`. Without the variables the
+page still lists the errors, and nothing is sent. The errors lie in
+`error-log/` on the `db` volume for 14 days and are not part of the backup.
+The full output stays in `docker compose logs web`, as before. A failing migration
+or seed happens before the website starts and shows up only there.
+
 **Restore** (onto a fresh server or after data loss). The web service must be
 stopped, so nothing writes to the database meanwhile:
 

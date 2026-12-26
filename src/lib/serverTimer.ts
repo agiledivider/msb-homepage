@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import { inJob } from '@/plugins/errorLog/context'
 
 /**
  * Repeats a job while the site runs. Only in the running Next server, never in
@@ -20,7 +21,7 @@ export function startServerTimer(
   const g = globalThis as Record<symbol, unknown>
   if (g[started]) return false
   g[started] = true
-  const run = () => job().catch((err) => payload.logger.error({ err }, `${name}: run failed`))
+  const run = () => inJob(name, () => job().catch((err) => payload.logger.error({ err }, `${name}: run failed`)))
   setTimeout(run, firstRunMs).unref()
   setInterval(run, everyMs).unref()
   return true

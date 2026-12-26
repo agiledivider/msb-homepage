@@ -47,6 +47,9 @@ services:
       # Backups view in the admin (E8): the backup service's internal API.
       BACKUP_API_URL: http://backup:8081
       BACKUP_API_TOKEN: ${BACKUP_API_TOKEN:?set BACKUP_API_TOKEN in .env}
+      # push messages on server errors, same ntfy topic as the backups (DEPLOY.md "Alerts")
+      BACKUP_NTFY_URL: ${BACKUP_NTFY_URL:-}
+      BACKUP_NTFY_TOKEN: ${BACKUP_NTFY_TOKEN:-}
     volumes:
       - db:/app/data
       - media:/app/public/media

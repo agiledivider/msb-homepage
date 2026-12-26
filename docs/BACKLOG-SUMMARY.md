@@ -2,7 +2,7 @@
 
 Generated from [BACKLOG.md](BACKLOG.md) by `scripts/backlog-summary.sh`; don't edit by hand.
 
-**36 open · 90 done** · ✅ 90 · ⏳ 35 · ⏭️ 1
+**35 open · 91 done** · ✅ 91 · ⏳ 34 · ⏭️ 1
 
 ## Blockers (2/2 done)
 
@@ -53,14 +53,13 @@ All done.
 - ⏳ [S5.35 — Visitors and members pay a donation or the membership fee with Wero (S)](BACKLOG.md#L836)
 - ⏳ [S5.36 — Multi-day events span their days in the calendar view (S)](BACKLOG.md#L842)
 
-## E6 — Playbook retrofit (7/13 done)
+## E6 — Playbook retrofit (8/13 done)
 
 - ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L893)
 - ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L898)
 - ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L913)
 - ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L918)
-- ⏳ [S6.12 — Errors on the live site are recorded and noticed (M)](BACKLOG.md#L966)
-- ⏳ [S6.13 — Images get smaller again and a code change pushes less (M)](BACKLOG.md#L972)
+- ⏳ [S6.13 — Images get smaller again and a code change pushes less (M)](BACKLOG.md#L977)
 
 ## E7 — Legacy migration (1/1 done)
 
@@ -68,8 +67,8 @@ All done.
 
 ## E9 — Admin area polish (9/11 done)
 
-- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1051)
-- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1077)
+- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1056)
+- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1082)
 
 ## E10 — Werkstätten (5/5 done)
 

@@ -1,28 +1,14 @@
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter } from '@payloadcms/ui'
 import type { AdminViewServerProps } from 'payload'
-import type { CSSProperties } from 'react'
 import { isAdmin } from '@/access/roles'
+import { box, fmtWhen } from '@/components/admin/viewParts'
 import { fmtSize } from '../format'
 import { backupApiConfig, type LastRestore, type LastRun, loadBackups, type StorageState } from '../load'
 import { restoreOutcome } from '../restoreText'
 import { BackupNow } from './BackupNow'
 import { BackupTable } from './BackupTable'
 import { UploadRestore } from './UploadRestore'
-
-const BERLIN = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' })
-const fmtWhen = (iso: string) => `${BERLIN.format(new Date(iso))} Uhr`
-
-const box = (tone: 'info' | 'warn' | 'error'): CSSProperties => ({
-  padding: '12px 16px',
-  borderRadius: 4,
-  margin: '0 0 20px',
-  border: '1px solid',
-  borderColor:
-    tone === 'info' ? 'var(--theme-elevation-150)' : `var(--theme-${tone === 'warn' ? 'warning' : 'error'}-500)`,
-  background:
-    tone === 'info' ? 'var(--theme-elevation-50)' : `var(--theme-${tone === 'warn' ? 'warning' : 'error'}-50)`,
-})
 
 const startedBy = (lastRun: LastRun) => (lastRun.by ? `gestartet von ${lastRun.by}` : 'nächtliche Sicherung')
 

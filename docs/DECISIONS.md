@@ -129,3 +129,11 @@ Entries D-001 to D-004 were recorded retroactively on 2026-11-12 from the sessio
 - **Icons:** the site uses Font Awesome only. The styleguide also allows Tabler, but one set per medium.
 **Consequences:** a design review doesn't report these as deviations. Polaroids, event labels and signs, the status strip and the icon sets are styleguide rules (§10, version 2026-12.4) and are changed there.
 **Revisit when:** one of these patterns is used outside the website.
+
+## D-017 Server errors are recorded in files by the app itself — Status: decided 2026-12-26
+**Context:** S6.12: errors only went to the container output, and nobody heard of them.
+**Options:** A) small day files on the `db` volume, written by the app; B) a collection in the CMS database; C) an error service such as Sentry or GlitchTip, hosted or our own.
+**Decision:** A, with a page in the CMS and push messages over the backups' ntfy topic (page, channel and frequency: Falk). Not B: the database can be what is broken, and its backups are kept far longer than the 14 days. Not C: personal data at another company, or one more service to run.
+**How:** Next's `onRequestError`, the process events and Payload's logger lead to one place (`src/plugins/errorLog/`), which leaves out what visitors and editors cause, cleans the text (`clean.ts`), counts repeats and caps both files and messages.
+**Consequences:** the files belong to one server process; two would need a shared store. Cleaning works by patterns: a plain name in an error text that isn't quoted can't be recognised. Not seen: a server that is down, and a failing migration before the start.
+**Revisit when:** the site runs in more than one process, or we need alerts when the server is down.

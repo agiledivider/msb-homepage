@@ -30,6 +30,7 @@ import {
   faScrewdriverWrench,
   faSliders,
   faTableColumns,
+  faTriangleExclamation,
   faUserShield,
   faUsers,
   faWandMagicSparkles,
@@ -57,6 +58,8 @@ export const NAV_ICONS: [id: string, icon: IconDefinition, name: string, alsoFor
   // S5.11: site statistics, for every CMS user
   ['nav-statistik', faChartColumn, 'faChartColumn'],
   ['nav-backups', faBoxArchive, 'faBoxArchive'],
+  // S6.12: server errors, for admins (src/plugins/errorLog)
+  ['nav-fehler', faTriangleExclamation, 'faTriangleExclamation'],
   // S5.44: tutorial videos (src/plugins/help)
   ['nav-hilfe', faCircleQuestion, 'faCircleQuestion'],
   // logout: the rail's button (S9.6) and Payload's own button in the open sidebar

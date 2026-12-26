@@ -54,6 +54,7 @@ describe('link preview of CMS pages', () => {
     'hilfe',
     'statistik',
     'backups',
+    'fehler',
     'forgot',
     'logout',
     'browse-by-folder',

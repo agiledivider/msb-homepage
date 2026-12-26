@@ -30,6 +30,8 @@ import { startSeriesDatesTimer } from './lib/seriesDatesTimer'
 import { autofilePlugin } from './plugins/autofile/plugin'
 import { backupsAdmin } from './plugins/backups'
 import { editorialWorkflow } from './plugins/editorial'
+import { errorsAdmin } from './plugins/errorLog'
+import { watchedLogger } from './plugins/errorLog/logger'
 import { editorHelp } from './plugins/help'
 import { kanidmCheck } from './plugins/kanidmCheck'
 import { startKanidmCheckTimer } from './plugins/kanidmCheck/run'
@@ -44,6 +46,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 export default buildConfig({
   // No usage reports to Payload's maker (Falk, 2026-12-25).
   telemetry: false,
+  logger: watchedLogger, // S6.12: errors also go to the errors page
   admin: {
     user: Users.slug,
     dateFormat: 'dd.MM.yyyy, HH:mm',
@@ -104,6 +107,8 @@ export default buildConfig({
     autofilePlugin(),
     // Backups view for admins (/admin/backups); data from the backup container. See docs/BACKLOG.md E8.
     backupsAdmin(),
+    // "Fehler" view for admins (/admin/fehler): server errors of the last 14 days (S6.12).
+    errorsAdmin(),
     // Statistik view (/admin/statistik) + the public beacon endpoint, no visitor data (S5.11, D-012).
     siteStats(),
     // "Teilen": editors share one draft with people who have no CMS account (S5.25).
