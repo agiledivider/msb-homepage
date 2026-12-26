@@ -652,6 +652,14 @@ The writing guide reaches every AI as a tool that it has to call (S5.20). Claude
 
 **On hold (Falk 2026-12-25), check again from 2027-01-22:** the documented way (extension `io.modelcontextprotocol/skills`, protocol 2026-07-28) needs the MCP SDK 2.x, and Payload's MCP plugin 3.97 still builds on 1.x. The docs don't say that Claude runs scripts delivered this way. Check: does the plugin use SDK 2.x, and does Claude Code run a delivered script?
 
+### ⏳ S5.46 — A cancelled Offene Tür no longer looks open in the opening hours (S)
+**Source:** Falk 2026-12-26, after S5.34.
+The opening hours on the start page come from the Verein's Google Calendar, cancelled events from the CMS. If an editor cancels an Offene Tür only in the CMS, the event list says "Abgesagt" while the opening hours next to it still show the same evening as open. Visitors may come for nothing.
+
+**AC:** when a published event is cancelled, the matching entry in the start page's opening hours no longer looks open; members' opening times on the same day stay as they are; undoing the cancellation brings the entry back; days without a cancelled event look as before; usable at 375 px.
+
+**Open (ask Falk first):** is the entry left out, or shown struck through with "Abgesagt"? What makes a calendar entry and an event match, if times or titles differ slightly?
+
 ### ⏳ S5.21 — Members hand their AI a photo of any size (S)
 An AI working in the CMS can only add images from a public web address or as text-encoded file content inside the conversation. A phone photo is too large for the second way, and members don't have a public address for their own photos. Today only a developer with the code on their machine can upload such a photo. A member should be able to give their AI a photo of any normal size, and the AI then uses it for a post, event or workshop page.
 
