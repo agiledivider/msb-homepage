@@ -29,6 +29,21 @@ Don't want to wait until Monday? Tick the update in the issue "Dependency Dashbo
 
 Not proposed on purpose (rules with reasons in `renovate.json`): zod 4 and GraphQL 17, which Payload can't use yet; a new Node major for `@types/node` and `engines`, which are raised by hand together with Node.
 
+## Updating npm packages by hand
+
+- `pnpm deps:check` lists what is outdated and every known vulnerability. Only a vulnerability makes it fail.
+- `pnpm deps:update` raises all packages to the newest version that is old enough, still pinned exactly. Then run `pnpm gate`. It also takes a new major of `@types/node`; the gate refuses that, so set it back by hand.
+
+Both skip zod and GraphQL completely (`updateConfig` in `pnpm-workspace.yaml`). Their small updates come from Renovate, their vulnerabilities still show up.
+
+### New versions wait
+
+A hijacked release is usually found within hours. So Renovate proposes an npm version after three days, and pnpm itself installs none younger than one day (`minimumReleaseAge` in `pnpm-workspace.yaml`), including packages that others bring along.
+
+Need one sooner? Name it exactly: `pnpm add <package>@1.2.3`. pnpm then adds it to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`; commit that too, or CI refuses the lockfile with `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`. Delete the entry whenever you like once the version is a day old.
+
+Renovate adds that entry itself for a security update, but only for the package it updates. If the fix brings along other brand-new packages (`next` does), the checks are red with the same error: start them again when the versions are a day old.
+
 ## A security ticket
 
 There is one ticket per thing to update, and it says what to do. More findings in the same thing are added as a comment. It closes by itself once the newest images and packages are clean. That says nothing about the server, so update that too.
@@ -62,17 +77,6 @@ The run is red under Actions → audit, and no ticket is closed. Usually a downl
 
 ## Trying the check
 
-Nothing is written without `--apply`. Existing tickets are read from GitHub.
+`pnpm security:scan` does the same by hand (needs Docker, about a minute) and prints which tickets would be opened, updated or closed. It writes nothing; existing tickets are read from GitHub. The reports stay in the temp folder it names.
 
-```bash
-mkdir -p /tmp/reports
-for image in msb-homepage msb-publisher msb-backup; do
-  docker run --rm -v "$PWD/.trivyignore.yaml:/ignore.yaml:ro" aquasec/trivy:0.77.0 image --platform linux/amd64 \
-    --image-src remote --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --list-all-pkgs \
-    --ignorefile /ignore.yaml --format json "ghcr.io/agiledivider/$image:latest" > "/tmp/reports/$image.json"
-done
-pnpm audit --prod --audit-level high --json > /tmp/reports/pnpm-audit.json
-pnpm tsx scripts/vulnerability-tickets/main.ts /tmp/reports
-```
-
-After changing `renovate.json`: `docker run --rm -v "$PWD:/r:ro" -w /r renovate/renovate renovate-config-validator --strict`.
+After changing `renovate.json`: `docker run --rm -v "$PWD:/r:ro" -w /r renovate/renovate renovate-config-validator --strict` (`docker pull renovate/renovate` first: an old copy doesn't know newer settings).

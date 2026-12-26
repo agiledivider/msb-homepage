@@ -900,10 +900,15 @@ No git hooks: no Conventional-Commit / no-AI-trailer check, no pre-commit lint, 
 
 **AC:** a commit with a bad subject or an AI trailer is rejected locally.
 
-### ⏳ S6.5 — One command proves "done" (S)
+### ✅ S6.5 — One command proves "done" (S) — 2026-12-26
+**Status:** ✅ done 2026-12-26 (Falk).
 The gate is four commands with no evidence file; there are no `qa`, `deps:check`, `deps:update` or `security:scan` scripts, and no supply-chain delay for new package versions (pnpm `minimumReleaseAge`). `pnpm qa` should run the full gate and write a summary file; deps and security scripts exist; new releases wait a day before install.
 
 **AC:** `pnpm qa` exits non-zero on any failing stage and leaves `summary.json`.
+
+**Decided (Falk 2026-12-26):** the command is `pnpm gate`, not `pnpm qa`; one name for one thing.
+
+**Implementation notes:** `scripts/gate.ts` writes `node_modules/.cache/gate/summary.json`, only after a complete run. `deps:check`, `deps:update` and `security:scan` are described in `docs/UPDATES.md`. The one day wait (`minimumReleaseAge` in `pnpm-workspace.yaml`) is not strict, so an urgent security update gets in with a visible exception, which Renovate writes itself. Not seen yet with a real security update.
 
 ### ⏳ S6.6 — Key user journeys are covered end to end (L)
 No e2e tests; hero, navigation, events views and the static bundle are only checked by hand. Needed: Playwright-in-Docker e2e for the public site (start page hero, blog/event detail, events views, legacy 301s); the static `dist/` bundle *(optional: only if the static publisher is used; move to its own story if needed)*.

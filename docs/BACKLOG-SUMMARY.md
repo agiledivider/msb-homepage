@@ -2,7 +2,7 @@
 
 Generated from [BACKLOG.md](BACKLOG.md) by `scripts/backlog-summary.sh`; don't edit by hand.
 
-**38 open · 88 done** · ✅ 88 · ⏳ 37 · ⏭️ 1
+**37 open · 89 done** · ✅ 89 · ⏳ 36 · ⏭️ 1
 
 ## Blockers (2/2 done)
 
@@ -53,15 +53,14 @@ All done.
 - ⏳ [S5.35 — Visitors and members pay a donation or the membership fee with Wero (S)](BACKLOG.md#L836)
 - ⏳ [S5.36 — Multi-day events span their days in the calendar view (S)](BACKLOG.md#L842)
 
-## E6 — Playbook retrofit (6/13 done)
+## E6 — Playbook retrofit (7/13 done)
 
 - ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L893)
 - ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L898)
-- ⏳ [S6.5 — One command proves "done" (S)](BACKLOG.md#L903)
-- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L908)
-- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L913)
-- ⏳ [S6.12 — Errors on the live site are recorded and noticed (M)](BACKLOG.md#L961)
-- ⏳ [S6.13 — Images get smaller again and a code change pushes less (M)](BACKLOG.md#L967)
+- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L913)
+- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L918)
+- ⏳ [S6.12 — Errors on the live site are recorded and noticed (M)](BACKLOG.md#L966)
+- ⏳ [S6.13 — Images get smaller again and a code change pushes less (M)](BACKLOG.md#L972)
 
 ## E7 — Legacy migration (1/1 done)
 
@@ -69,9 +68,9 @@ All done.
 
 ## E9 — Admin area polish (9/11 done)
 
-- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1046)
-- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1072)
+- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1051)
+- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1077)
 
 ## E10 — Werkstätten (4/5 done)
 
-- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1127)
+- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1132)

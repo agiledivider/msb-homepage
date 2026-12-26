@@ -4,13 +4,15 @@
  *   pnpm gate
  *
  * Every step always runs, so one run shows everything that is broken. Exit 1
- * when any step failed. Output is plain text; the full logs go to a temp folder.
+ * when any step failed. Output is plain text; the full logs go to a temp folder,
+ * the result to node_modules/.cache/gate/summary.json. That file is there only
+ * after a complete run: an aborted one leaves none.
  *
  * Safe next to the dev server: `next build` writes to .next, `next dev` to
  * .next/dev, and every test file has its own temp database (tests/setup.ts).
  */
-import { spawn } from 'node:child_process'
-import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawn } from 'node:child_process'
+import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -23,6 +25,8 @@ const KILL_AFTER_MS = 5_000
 
 export type Step = { name: string; command: string[] }
 export type Result = { name: string; ok: boolean; seconds: number; log: string }
+export type Run = { commit: string; uncommittedChanges: boolean; startedAt: Date; seconds: number }
+type LogOf = (r: Result) => string
 
 const pnpm = (name: string, script = name): Step => ({ name, command: ['pnpm', script] })
 
@@ -79,22 +83,52 @@ export async function runLane(steps: Step[], logDir: string, onDone: (r: Result)
 
 export const stepLine = (r: Result) => `${r.ok ? 'ok    ' : 'FAILED'} ${r.name.padEnd(9)} ${r.seconds.toFixed(1)} s`
 
+const linesOf = (log: string) => stripVTControlCharacters(log).trimEnd().split('\n')
+
+/** vitest's own count, e.g. "Tests 1204 passed (1204)". */
+function testsLine(results: Result[], logOf: LogOf): string | undefined {
+  const test = results.find((r) => r.name === 'test')
+  const line = test && linesOf(logOf(test)).find((l) => /^\s*Tests\s+\d/.test(l))
+  return line?.trim().replace(/\s+/g, ' ')
+}
+
 /** What to print at the end, and the exit code. `logOf` returns the text of a step's log. */
-export function summary(results: Result[], totalSeconds: number, logOf: (r: Result) => string) {
+export function summary(results: Result[], totalSeconds: number, logOf: LogOf) {
   const lines: string[] = []
-  const textOf = (r: Result) => stripVTControlCharacters(logOf(r)).trimEnd().split('\n')
   const failed = results.filter((r) => !r.ok)
-  for (const r of failed) lines.push('', `--- ${r.name}: end of ${r.log}`, ...textOf(r).slice(-TAIL_LINES))
+  for (const r of failed) lines.push('', `--- ${r.name}: end of ${r.log}`, ...linesOf(logOf(r)).slice(-TAIL_LINES))
   if (failed.length) lines.push('')
 
-  const test = results.find((r) => r.name === 'test')
-  const testsLine = test && textOf(test).find((line) => /^\s*Tests\s+\d/.test(line))
-  if (testsLine) lines.push(testsLine.trim().replace(/\s+/g, ' '))
+  const tests = testsLine(results, logOf)
+  if (tests) lines.push(tests)
   lines.push(`total ${totalSeconds.toFixed(1)} s`)
   if (totalSeconds > BUDGET_S) lines.push(`OVER BUDGET: the gate should take at most ${BUDGET_S} s`)
   lines.push(failed.length ? `gate FAILED: ${failed.map((r) => r.name).join(', ')}` : 'gate ok')
   return { lines, exitCode: failed.length ? 1 : 0 }
 }
+
+const oneDecimal = (n: number) => Math.round(n * 10) / 10
+
+/** The content of summary.json. */
+export const evidence = (results: Result[], run: Run, logOf: LogOf) => ({
+  ok: results.every((r) => r.ok),
+  commit: run.commit,
+  uncommittedChanges: run.uncommittedChanges,
+  startedAt: run.startedAt.toISOString(),
+  seconds: oneDecimal(run.seconds),
+  steps: results.map((r) => ({ ...r, seconds: oneDecimal(r.seconds) })),
+  tests: testsLine(results, logOf) ?? null,
+})
+
+/** Writes next to the file first, so nobody ever reads half of it. */
+export function writeJson(file: string, data: object) {
+  mkdirSync(path.dirname(file), { recursive: true })
+  const temp = `${file}.tmp`
+  writeFileSync(temp, `${JSON.stringify(data, null, 2)}\n`, { flush: true })
+  renameSync(temp, file)
+}
+
+const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 
 /**
  * Makes sure only one gate runs in this checkout. The lock is an open SQLite
@@ -135,11 +169,15 @@ async function stopSteps() {
 async function main() {
   const root = path.resolve(import.meta.dirname, '..')
   process.chdir(root)
-  const lock = takeLock(path.join(root, 'node_modules/.cache/gate.lock'))
+  const cache = path.join(root, 'node_modules/.cache')
+  const lock = takeLock(path.join(cache, 'gate.lock'))
   if (!lock) {
     console.error('another `pnpm gate` is running in this checkout; try again when it is done')
     process.exit(1)
   }
+
+  const summaryFile = path.join(cache, 'gate/summary.json')
+  rmSync(summaryFile, { force: true })
 
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
     process.on(signal, () => {
@@ -153,12 +191,19 @@ async function main() {
 
   const logDir = mkdtempSync(path.join(tmpdir(), 'msb-gate-'))
   console.log(`logs: ${logDir}`)
+  const startedAt = new Date()
   const started = performance.now()
+  // at the start: this is what the steps check
+  const commit = git('rev-parse', 'HEAD')
+  const uncommittedChanges = git('status', '--porcelain') !== ''
   const lane = (steps: Step[]) => runLane(steps, logDir, (r) => stopping || console.log(stepLine(r)))
   const results = [...(await lane([FIRST])), ...(await Promise.all(LANES.map(lane))).flat()]
   if (stopping) return // stopSteps ends the process
-  const { lines, exitCode } = summary(results, (performance.now() - started) / 1000, (r) => readFileSync(r.log, 'utf8'))
-  console.log(lines.join('\n'))
+  const seconds = (performance.now() - started) / 1000
+  const logOf: LogOf = (r) => readFileSync(r.log, 'utf8')
+  writeJson(summaryFile, evidence(results, { commit, uncommittedChanges, startedAt, seconds }, logOf))
+  const { lines, exitCode } = summary(results, seconds, logOf)
+  console.log([`summary: ${summaryFile}`, ...lines].join('\n'))
   process.exitCode = exitCode
   lock.release() // at the very end: a lock nobody refers to any more may be cleaned up early
 }

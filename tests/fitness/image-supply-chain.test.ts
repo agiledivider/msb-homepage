@@ -6,6 +6,7 @@
  * - Every tool an image build downloads is checked against a pinned checksum.
  * - Images, packages and CI steps name an exact version, so nothing changes
  *   without a commit, and Renovate can propose each newer one.
+ * - A new npm version waits a day before pnpm installs it (S6.5).
  * - One Node major everywhere, and one version of each image named in two places.
  * - Every ignored vulnerability has a reason and an end date.
  */
@@ -61,8 +62,9 @@ const isOurs = (ref: string) => /^(\$\{\w+:-)?(ghcr\.io\/agiledivider\/)?msb-/.t
 const EXACT_IMAGE = /^[\w./-]+:v?\d+\.\d+\.\d+[\w.-]*@sha256:[0-9a-f]{64}$/
 const EXACT_VERSION = /^\d+\.\d+\.\d+$/
 
-const imagesInScripts = ['scripts/publisher-server.ts', 'scripts/backup/check.sh'].map(
-  (f) => /(?:nginx|restic\/restic):[^\s']+/.exec(read(f))?.[0] ?? `none in ${f}`,
+const scriptsWithImages = ['scripts/publisher-server.ts', 'scripts/backup/check.sh', 'scripts/security-scan.sh']
+const imagesInScripts = scriptsWithImages.map(
+  (f) => /(?:nginx|restic\/restic|aquasec\/trivy):[^\s']+/.exec(read(f))?.[0] ?? `none in ${f}`,
 )
 const allImages = [...dockerfiles, ...composeFiles]
   .flatMap(imageRefs)
@@ -138,6 +140,24 @@ describe('image supply chain (fitness)', () => {
     expect(tags('scripts/backup/check.sh', 'restic/restic')).toEqual([built])
   })
 
+  it('scans with the same Trivy version by hand as every day', () => {
+    const daily = /setup-trivy@.*\n\s+with:\n\s+version: v(\S+)/.exec(read('.github/workflows/audit.yml'))?.[1]
+    expect(tags('scripts/security-scan.sh', 'aquasec/trivy')).toEqual([daily])
+  })
+
+  it('lets new npm versions wait a day, but not an urgent security update', () => {
+    const settings = read('pnpm-workspace.yaml')
+    expect(Number(/^minimumReleaseAge: (\d+)$/m.exec(settings)?.[1])).toBeGreaterThanOrEqual(24 * 60)
+    // strict would refuse the update itself; without Renovate's entry, CI would refuse its lockfile
+    expect(settings).toMatch(/^minimumReleaseAgeStrict: false$/m)
+    expect(JSON.parse(read('renovate.json')).toolSettings.minimumReleaseAgeExcludeSecurityUpdates).toBe(true)
+    // `trustLockfile` skips the check; an exception names versions, not a whole package
+    expect(settings).not.toMatch(/^trustLockfile: true/m)
+    const exceptions = /^minimumReleaseAgeExclude:\n((?: +.*\n?)+)/m.exec(settings)?.[1] ?? ''
+    const entries = [...exceptions.matchAll(/^\s*- *['"]?([^'"#\n]+?)['"]?\s*$/gm)].map((m) => m[1] ?? '')
+    expect(entries.filter((entry) => !/^@?[^@]+@\d/.test(entry))).toEqual([])
+  })
+
   it('names exact npm versions, overrides included', () => {
     const { dependencies, devDependencies } = JSON.parse(read('package.json'))
     const overrides = /^overrides:\n((?: .*\n)+)/m.exec(read('pnpm-workspace.yaml'))?.[1] ?? ''
@@ -159,9 +179,8 @@ describe('image supply chain (fitness)', () => {
 
   it('lets Renovate find the images named in scripts', () => {
     const [manager] = JSON.parse(read('renovate.json')).customManagers
-    const files = ['scripts/publisher-server.ts', 'scripts/backup/check.sh']
     const patterns = manager.managerFilePatterns.map((p: string) => new RegExp(p.slice(1, -1)))
-    for (const file of files) {
+    for (const file of scriptsWithImages) {
       expect(patterns.some((p: RegExp) => p.test(file))).toBe(true)
       expect(read(file)).toMatch(new RegExp(manager.matchStrings[0]))
     }

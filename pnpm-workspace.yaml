@@ -8,6 +8,22 @@ allowBuilds:
   esbuild: false
   sharp: false
   utf-8-validate: false
+# A new npm version waits a day (1440 minutes), so a hijacked release is usually
+# found before it gets here (S6.5). This is also pnpm 11's default; written down
+# because Renovate only acts on a value it finds here (`toolSettings` in
+# renovate.json).
+# Not strict: a version named exactly (`pnpm add x@1.2.3`) gets in early. pnpm then
+# lists it here under `minimumReleaseAgeExclude`, where the diff shows it; without
+# that entry every install refuses the lockfile until the day is over. Strict would
+# refuse such a version outright, and with it an urgent security update.
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: false
+# Held back on purpose (reasons in renovate.json, which has its own list): `pnpm
+# outdated` and `pnpm update` skip them. `pnpm audit` still reports them.
+updateConfig:
+  ignoreDependencies:
+    - zod
+    - graphql
 # Security fixes the direct dependencies don't allow yet (S2.14, S2.17). None of
 # these packages runs here, so the newer version can't break anything; remove an
 # entry once `pnpm why <package>` shows the fixed version without it.

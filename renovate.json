@@ -8,14 +8,19 @@
   "rangeStrategy": "pin",
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": { "labels": ["dependencies", "security"] },
+  "toolSettings": { "minimumReleaseAgeExcludeSecurityUpdates": true },
   "postUpdateOptions": ["gomodTidy"],
   "customManagers": [
     {
-      "description": "Images named in scripts: the website's nginx (publisher) and restic (backup:check)",
+      "description": "Images named in scripts: the website's nginx (publisher), restic (backup:check) and Trivy (security:scan)",
       "customType": "regex",
-      "managerFilePatterns": ["/^scripts/publisher-server\\.ts$/", "/^scripts/backup/check\\.sh$/"],
+      "managerFilePatterns": [
+        "/^scripts/publisher-server\\.ts$/",
+        "/^scripts/backup/check\\.sh$/",
+        "/^scripts/security-scan\\.sh$/"
+      ],
       "matchStrings": [
-        "(?<depName>nginx|restic/restic):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+        "(?<depName>nginx|restic/restic|aquasec/trivy):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker"
@@ -87,6 +92,11 @@
       "matchManagers": ["github-actions"],
       "matchDepNames": ["!node"],
       "groupName": "github actions"
+    },
+    {
+      "description": "Trivy in the daily check and in security:scan together",
+      "matchPackageNames": ["aquasecurity/trivy", "aquasec/trivy"],
+      "groupName": "trivy"
     },
     {
       "description": "nginx: only the stable line, which has an even second number (1.30, 1.32)",
