@@ -926,10 +926,13 @@ No e2e tests; hero, navigation, events views and the static bundle are only chec
 
 **AC:** `pnpm test:e2e` runs in Docker and is part of the gate.
 
-### ⏳ S6.7 — Images are reproducible (S)
+### ✅ S6.7 — Images are reproducible (S) — 2026-12-27
+**Status:** ✅ done 2026-12-27 (Falk).
 Dockerfiles use floating tags (`node:22-slim`, `nginx:1.27-alpine`). Base images should be pinned by digest and updated by Renovate.
 
 **AC:** rebuilding the same commit yields the same base layers.
+
+**Implementation notes:** built with S2.17: every base image is named by version and digest, Renovate proposes newer ones, and `tests/fitness/image-supply-chain.test.ts` refuses one without a digest. Checked 2026-12-27: the published images of two commits, and the newest backup and publisher images, hold exactly the base layers named in the Dockerfiles.
 
 
 ### ✅ S6.8 — The app and publisher images are much smaller (M) — 2026-11-26
