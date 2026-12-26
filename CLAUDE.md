@@ -43,6 +43,7 @@ pnpm ghcr:prune [--apply] [pkg]   # delete old GHCR image versions (dry run by d
 - **Styling:** Tailwind v4 utilities in the component, tokens only in `@theme` (`src/styles/globals.css`); mobile-first, hero/header switch at `md`; no `!important`. Icons: Font Awesome SVG React components.
 - **Hero prism:** design choices (true 3D prism on all widths, tilt, anticipation + overshoot) are confirmed by Falk; don't change them without asking. Render traps in `docs/runtime-traps.md`.
 - **Browser checks:** WebKit-based panes flatten the prism; verify the hero in Blink (headless Chrome over CDP) and iOS on a real iPhone.
+- **Building a feature:** clear up open questions with Falk, then hand it to the `feature-builder` agent (`.claude/agents/`), which knows the standing rules; the main session checks the result and commits.
 
 ## Architecture
 ```
