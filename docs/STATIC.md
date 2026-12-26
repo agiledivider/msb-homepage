@@ -154,7 +154,7 @@ together with the code.
 | Freshness | the hero's "next event", opening hours from the Google Calendar, "Nächster/Vergangener Termin", the search-engine data on event pages and the Offene Tür dates in that of workshop pages, and new content stay frozen until the next publish; needs a scheduled republish | S5.12, S5.31, S10.5, "What a static bundle can't do" |
 | Christmas lights | the photo line's light chain (1st Advent to 6 January) switches only with a publish; the scheduled republish above covers it | photo line 2026-12-24 |
 | Preview pictures of workshops | the publisher doesn't fetch `/werkzeug/<slug>/karte.png` (the card for a workshop without a photo), so shared links would have no picture; crawl it as binary, `saveRoute` writes text | S10.5 |
-| Edit button | the bundle must never contain the editor's "Bearbeiten" button or a trace of it | S5.8 |
+| Edit button | the bundle must never contain the editor's "Bearbeiten" button or a trace of it: done, `src/lib/editHref.ts` leaves it out under `STATIC_EXPORT`, even with a login cookie (`tests/integration/edit-button.test.tsx`); check the crawled files once | S5.8 |
 | Security headers | the nginx / `.htaccess` of the bundle must send the same headers as the app | S2.3 |
 | Robots / sitemap | `/robots.txt` and `/sitemap.xml` in the bundle point at the public origin | S1.1 |
 | Paged lists | `/blog/seite/N` and `/events/archiv/<year>` are all in `dist/` and the sitemap | S5.10, S5.9 |

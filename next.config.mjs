@@ -15,9 +15,9 @@ const nextConfig = {
   // otherwise treats the LAN-IP origin as cross-origin and blocks /_next/*
   // (HMR socket + JS chunks). Add your Mac's LAN IP / subnet here.
   allowedDevOrigins: ['192.168.178.46', '192.168.178.*', '192.168.10.*', '192.168.2.*'],
-  // The default bottom-left "N" badge sits exactly on Payload's logout icon at
-  // the foot of the admin sidebar, which made logout look missing in dev.
-  devIndicators: { position: 'bottom-right' },
+  // No "N" badge in dev: in every corner it covers something, e.g. the CMS logout
+  // or the site's edit button (S5.8). Errors still open their overlay.
+  devIndicators: false,
   // Security headers on every app response (S2.3). A static export has no
   // server: there nginx.conf / .htaccess send the same list (publish-static.ts).
   ...(STATIC_EXPORT

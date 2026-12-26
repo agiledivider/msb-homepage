@@ -298,6 +298,12 @@ Whether a base image, a bundled tool or a package needs an update only comes out
 
 **Implementation notes:** guide for maintainers in `docs/UPDATES.md`. Renovate proposes everything (`renovate.json`), pull requests build and try all four images, `audit.yml` checks images and packages daily, `scripts/vulnerability-tickets/` turns findings into tickets. Differs from the AC: one ticket per thing to update, so a further finding in it becomes a comment there; the package check runs daily, not weekly. crane and restic are compiled from source (D-015), old esbuild binaries are overridden: fixable HIGH/CRITICAL findings went from 158 to 0. One zod advisory is ignored until 2027-03-31 (`.trivyignore.yaml`). Not scanned daily: the nginx and oauth2-proxy images.
 
+### ⏳ S2.18 — After signing in, people land where they wanted to go (S)
+**Source:** S5.8, Falk 2026-12-27.
+Whoever opens a link into the CMS while their login has expired (the "Bearbeiten" button on the site, a link a colleague sent, the link in an error message) signs in with Kanidm and then lands on the CMS start page. They have to find the entry again themselves.
+
+**AC:** opening a link to a CMS page without a valid login and signing in with Kanidm leads to exactly that page; without a certain destination the CMS start page opens as before; a link can never lead to another website after signing in; someone without the right to the page sees the CMS's usual message; a sign-in that fails and is tried again still leads to the destination.
+
 ---
 
 ## E3 — Der Verein page
@@ -534,11 +540,16 @@ Wherever the site crops an image to fit a frame (hero, cards, polaroids, especia
 
 **Implementation notes:** `Media` turns Payload's `focalX`/`focalY` (0–100 %, set via "Edit image" in the admin) into CSS `object-position` on the `object-cover` image, so every frame (hero faces, polaroids, cards, lists, map) and the static export follow it; no new field, no migration. Untouched uploads carry 50/50 = the old centre crop. The KI label sits on the frame, not the image. Tests: `tests/unit/media-focal-point.test.tsx`. Payload 4 (beta, checked 2026-11-22) keeps `focalX`/`focalY` and adds `_transforms`; no focal regions.
 
-### ⏳ S5.8 — Editors jump from a page on the site straight to editing it (S)
+### ✅ S5.8 — Editors jump from a page on the site straight to editing it (S) — 2026-12-27
+**Status:** ✅ done 2026-12-27 (Falk).
 **Source:** IDEAS.md 2026-11-23.
 An editor who spots a typo or an outdated date on the site has to open the CMS, find the right collection and search for the entry. Logged-in editors should see an edit button on every page, blog post and event that opens exactly that entry in the CMS. Visitors never see it.
 
 **AC:** logged in as an editor, every page, post and event shows a "Bearbeiten" button that opens that entry's edit view in the CMS; a visitor who isn't logged in sees no button and no trace of it in the page; an editor without the right to edit that entry sees no button; the statically published site never contains it *(optional: only if the static publisher is used; move to its own story if needed)*; the button doesn't cover content at 375 px.
+
+**Decided (Falk 2026-12-27):** floating at the bottom right, on phones only the pencil; also on workshops and series pages, not on lists; opens in the same tab.
+
+**Implementation notes:** `src/components/EditButton.tsx` (server component, no client code) and `src/lib/editHref.ts` (the CMS's own rights check for this one entry). The start page opens "Hero (Startseite)", since it has no entry of its own. Hidden inside the CMS preview. On small phones the pencil covers the hero's pause button until you scroll. After an expired Kanidm login the editor lands on the CMS start page: S2.18.
 
 ### ✅ S5.9 — Visitors page through the events archive (S) — 2026-11-26
 **Source:** IDEAS.md 2026-11-24 ("pagination archive").

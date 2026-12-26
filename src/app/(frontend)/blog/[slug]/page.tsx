@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { BlogArticle } from '@/components/Article'
+import { EditButton } from '@/components/EditButton'
 import { socialImageUrl } from '@/lib/mappers'
 import { findBySlug } from '@/lib/publicData'
 
@@ -31,5 +32,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const { slug } = await params
   const post = await findBySlug('blog', slug, 2)
   if (!post) notFound()
-  return <BlogArticle post={post} />
+  return (
+    <>
+      <BlogArticle post={post} />
+      <EditButton target={{ collection: 'blog', id: post.id }} />
+    </>
+  )
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { EditButton } from '@/components/EditButton'
 import { type MsbBlock, RenderBlocks } from '@/components/RenderBlocks'
 import { findBySlug } from '@/lib/publicData'
 import { pageDescription, pagePath } from '@/lib/seo'
@@ -24,5 +25,10 @@ export default async function DynamicPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params
   const page = await findBySlug('pages', slug, 2)
   if (!page) notFound()
-  return <RenderBlocks blocks={page.layout as unknown as MsbBlock[]} />
+  return (
+    <>
+      <RenderBlocks blocks={page.layout as unknown as MsbBlock[]} />
+      <EditButton target={{ collection: 'pages', id: page.id }} />
+    </>
+  )
 }

@@ -2,7 +2,7 @@
 
 Generated from [BACKLOG.md](BACKLOG.md) by `scripts/backlog-summary.sh`; don't edit by hand.
 
-**35 open · 91 done** · ✅ 91 · ⏳ 34 · ⏭️ 1
+**35 open · 92 done** · ✅ 92 · ⏳ 34 · ⏭️ 1
 
 ## Blockers (2/2 done)
 
@@ -16,13 +16,14 @@ All done.
 - ⏳ [S1.6 — Members find out how the Verein handles their data (S)](BACKLOG.md#L111)
 - ⏳ [S1.11 — Staging stays out of search engines (S)](BACKLOG.md#L149)
 
-## E2 — Security hardening (audit 2026-11-20) (12/17 done)
+## E2 — Security hardening (audit 2026-11-20) (12/18 done)
 
 - ⏭️ [S2.2 — The publish service only accepts authenticated requests and runs unprivileged (S)](BACKLOG.md#L169)
 - ⏳ [S2.7 — Only signed-in Verein members can reach the CMS at all (M)](BACKLOG.md#L215)
 - ⏳ [S2.8 — People with CMS access sign in with a second factor (S)](BACKLOG.md#L221)
 - ⏳ [S2.9 — The CMS runs apart from the public website (M)](BACKLOG.md#L227)
 - ⏳ [S2.11 — Changes to site settings, the hero and images go through review (M)](BACKLOG.md#L243)
+- ⏳ [S2.18 — After signing in, people land where they wanted to go (S)](BACKLOG.md#L301)
 
 ## E3 — Der Verein page (8/8 done)
 
@@ -32,34 +33,33 @@ All done.
 
 All done.
 
-## E5 — Visitor and editor features (28/46 done)
+## E5 — Visitor and editor features (29/46 done)
 
-- ⏳ [S5.3 — Editors can set every label on the homepage carousel and lists (M)](BACKLOG.md#L504)
-- ⏳ [S5.5 — People apply for membership on the website (S)](BACKLOG.md#L517)
-- ⏳ [S5.6 — Visitors plan their trip by bus and train from the footer (S)](BACKLOG.md#L523)
-- ⏳ [S5.8 — Editors jump from a page on the site straight to editing it (S)](BACKLOG.md#L537)
-- ⏳ [S5.18 — The hero preview says when an item will not appear in the hero (S)](BACKLOG.md#L618)
-- ⏳ [S5.45 — Claude gets the CMS skills straight from the connection (S)](BACKLOG.md#L648)
-- ⏳ [S5.46 — A cancelled Offene Tür no longer looks open in the opening hours (S)](BACKLOG.md#L655)
-- ⏳ [S5.21 — Members hand their AI a photo of any size (S)](BACKLOG.md#L663)
-- ⏳ [S5.24 — Visitors see when the MakerSpace is usually open (M)](BACKLOG.md#L691)
-- ⏳ [S5.26 — The hero preview shows an editor's change as soon as the draft is saved (S)](BACKLOG.md#L706)
-- ⏳ [S5.27 — Editors give a photo in a text its own visible caption (S)](BACKLOG.md#L712)
-- ⏳ [S5.28 — Editors check the focal point in the shapes the site crops to (S)](BACKLOG.md#L718)
-- ⏳ [S5.29 — Event pages fit a phone screen (S)](BACKLOG.md#L724)
-- ⏳ [S5.30 — Editors' AI fills a draft from an existing text without retyping it (M)](BACKLOG.md#L730)
-- ⏳ [S5.41 — A series with ticket sign-up creates its pretix dates too (M)](BACKLOG.md#L791)
-- ⏳ [S5.33 — Blog posts lead readers on and show up well in search (S)](BACKLOG.md#L819)
-- ⏳ [S5.35 — Visitors and members pay a donation or the membership fee with Wero (S)](BACKLOG.md#L836)
-- ⏳ [S5.36 — Multi-day events span their days in the calendar view (S)](BACKLOG.md#L842)
+- ⏳ [S5.3 — Editors can set every label on the homepage carousel and lists (M)](BACKLOG.md#L510)
+- ⏳ [S5.5 — People apply for membership on the website (S)](BACKLOG.md#L523)
+- ⏳ [S5.6 — Visitors plan their trip by bus and train from the footer (S)](BACKLOG.md#L529)
+- ⏳ [S5.18 — The hero preview says when an item will not appear in the hero (S)](BACKLOG.md#L629)
+- ⏳ [S5.45 — Claude gets the CMS skills straight from the connection (S)](BACKLOG.md#L659)
+- ⏳ [S5.46 — A cancelled Offene Tür no longer looks open in the opening hours (S)](BACKLOG.md#L666)
+- ⏳ [S5.21 — Members hand their AI a photo of any size (S)](BACKLOG.md#L674)
+- ⏳ [S5.24 — Visitors see when the MakerSpace is usually open (M)](BACKLOG.md#L702)
+- ⏳ [S5.26 — The hero preview shows an editor's change as soon as the draft is saved (S)](BACKLOG.md#L717)
+- ⏳ [S5.27 — Editors give a photo in a text its own visible caption (S)](BACKLOG.md#L723)
+- ⏳ [S5.28 — Editors check the focal point in the shapes the site crops to (S)](BACKLOG.md#L729)
+- ⏳ [S5.29 — Event pages fit a phone screen (S)](BACKLOG.md#L735)
+- ⏳ [S5.30 — Editors' AI fills a draft from an existing text without retyping it (M)](BACKLOG.md#L741)
+- ⏳ [S5.41 — A series with ticket sign-up creates its pretix dates too (M)](BACKLOG.md#L802)
+- ⏳ [S5.33 — Blog posts lead readers on and show up well in search (S)](BACKLOG.md#L830)
+- ⏳ [S5.35 — Visitors and members pay a donation or the membership fee with Wero (S)](BACKLOG.md#L847)
+- ⏳ [S5.36 — Multi-day events span their days in the calendar view (S)](BACKLOG.md#L853)
 
 ## E6 — Playbook retrofit (8/13 done)
 
-- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L893)
-- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L898)
-- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L913)
-- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L918)
-- ⏳ [S6.13 — Images get smaller again and a code change pushes less (M)](BACKLOG.md#L977)
+- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L904)
+- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L909)
+- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L924)
+- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L929)
+- ⏳ [S6.13 — Images get smaller again and a code change pushes less (M)](BACKLOG.md#L988)
 
 ## E7 — Legacy migration (1/1 done)
 
@@ -67,8 +67,8 @@ All done.
 
 ## E9 — Admin area polish (9/11 done)
 
-- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1056)
-- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1082)
+- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1067)
+- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1093)
 
 ## E10 — Werkstätten (5/5 done)
 

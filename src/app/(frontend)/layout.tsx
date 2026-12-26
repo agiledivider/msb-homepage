@@ -11,6 +11,7 @@ config.autoAddCss = false
 import { RefreshRouteOnSave } from '@/components/RefreshRouteOnSave'
 import { StatsBeacon } from '@/components/StatsBeacon'
 import { getPayloadClient } from '@/lib/getPayload'
+import { FRAMED_SCRIPT } from '@/lib/preview'
 import { isDraftRequest } from '@/lib/publicData'
 import { THEME_COLOR, THEME_INIT_SCRIPT } from '@/lib/theme'
 
@@ -89,6 +90,8 @@ export default async function FrontendLayout({ children }: { children: React.Rea
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own constant (lib/theme.ts), applies the stored light/dark pick before first paint */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own constant (lib/preview.ts), only for logged-in editors */}
+        {draft ? <script dangerouslySetInnerHTML={{ __html: FRAMED_SCRIPT }} /> : null}
       </head>
       <body className="m-0 bg-paper font-sans text-ink [background-image:linear-gradient(var(--color-raster)_1px,transparent_1px),linear-gradient(90deg,var(--color-raster)_1px,transparent_1px)] [background-size:27px_27px]">
         {draft ? <RefreshRouteOnSave /> : null}

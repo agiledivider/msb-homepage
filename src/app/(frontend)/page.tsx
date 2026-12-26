@@ -3,6 +3,7 @@ import { EventFeedSidebar } from '@/blocks/EventFeed/Sidebar'
 import { type Face, HeroComponent } from '@/blocks/Hero/Component'
 import { WorkshopsComponent } from '@/blocks/Workshops/Component'
 import { PhotoLine } from '@/components/blog/PhotoLine'
+import { EditButton } from '@/components/EditButton'
 import { UpcomingList } from '@/components/events/UpcomingList'
 import { SectionHeading } from '@/components/ui'
 import { startOfTodayBerlin } from '@/lib/eventTime'
@@ -56,54 +57,57 @@ export default async function StartPage() {
   ]
 
   return (
-    <main className="mx-auto max-w-shell px-4 pb-[72px] md:px-8">
-      <HeroComponent faces={faces} />
+    <>
+      <main className="mx-auto max-w-shell px-4 pb-[72px] md:px-8">
+        <HeroComponent faces={faces} />
 
-      <section className="grid grid-cols-1 items-start gap-10 pt-14 first:pt-0 lg:grid-cols-[1fr_340px]">
-        <div>
-          <SectionHeading
-            tag="PINNWAND"
-            heading="Was läuft"
-            link={{ label: 'alle Events →', url: '/events' }}
-            className="mb-4"
+        <section className="grid grid-cols-1 items-start gap-10 pt-14 first:pt-0 lg:grid-cols-[1fr_340px]">
+          <div>
+            <SectionHeading
+              tag="PINNWAND"
+              heading="Was läuft"
+              link={{ label: 'alle Events →', url: '/events' }}
+              className="mb-4"
+            />
+            <UpcomingList events={events} nowIso={new Date().toISOString()} limit={5} />
+          </div>
+
+          <EventFeedSidebar
+            sidebar={{
+              hoursTitle: 'Öffnungszeiten',
+              hoursBadge: 'NÄCHSTE 14 TAGE',
+              hours,
+              hoursFootnote: '„Offen" = für Mitglieder. Die Offene Tür ist für alle & kostenlos.',
+              infoEyebrow: 'NEU HIER?',
+              infoText: 'Komm einfach zur Offenen Tür — unverbindliche Führung durch alle Werkstätten inklusive.',
+              infoLink: { label: 'Mehr über uns →', url: '/verein' },
+            }}
           />
-          <UpcomingList events={events} nowIso={new Date().toISOString()} limit={5} />
-        </div>
+        </section>
 
-        <EventFeedSidebar
-          sidebar={{
-            hoursTitle: 'Öffnungszeiten',
-            hoursBadge: 'NÄCHSTE 14 TAGE',
-            hours,
-            hoursFootnote: '„Offen" = für Mitglieder. Die Offene Tür ist für alle & kostenlos.',
-            infoEyebrow: 'NEU HIER?',
-            infoText: 'Komm einfach zur Offenen Tür — unverbindliche Führung durch alle Werkstätten inklusive.',
-            infoLink: { label: 'Mehr über uns →', url: '/verein' },
-          }}
+        <PhotoLine posts={posts} lights={isLightSeason(new Date())} />
+
+        <WorkshopsComponent
+          blockType="workshops"
+          variant="preview"
+          tagLabel="WERKSTATT-WAND"
+          tagColor="orange"
+          heading="Werkzeug & Räume"
+          allLink={{ label: 'alle 6 Werkstätten →', url: '/werkzeug' }}
+          note="über 40 Maschinen ↴"
+          hint="Maschinen nutzt du nach einer Einweisung selbstständig."
+          hintCta={{ label: 'Offene Tür besuchen →', url: '/events' }}
         />
-      </section>
 
-      <PhotoLine posts={posts} lights={isLightSeason(new Date())} />
-
-      <WorkshopsComponent
-        blockType="workshops"
-        variant="preview"
-        tagLabel="WERKSTATT-WAND"
-        tagColor="orange"
-        heading="Werkzeug & Räume"
-        allLink={{ label: 'alle 6 Werkstätten →', url: '/werkzeug' }}
-        note="über 40 Maschinen ↴"
-        hint="Maschinen nutzt du nach einer Einweisung selbstständig."
-        hintCta={{ label: 'Offene Tür besuchen →', url: '/events' }}
-      />
-
-      <CtaBandComponent
-        blockType="ctaBand"
-        heading="Mach mit. Bau mit."
-        text="Werde Mitglied, unterstütze als Fördermitglied oder spende — jede Hilfe zählt."
-        primary={{ label: 'Mitglied werden →', url: '/mitmachen' }}
-        secondary={{ label: 'Spenden', url: '/spenden' }}
-      />
-    </main>
+        <CtaBandComponent
+          blockType="ctaBand"
+          heading="Mach mit. Bau mit."
+          text="Werde Mitglied, unterstütze als Fördermitglied oder spende — jede Hilfe zählt."
+          primary={{ label: 'Mitglied werden →', url: '/mitmachen' }}
+          secondary={{ label: 'Spenden', url: '/spenden' }}
+        />
+      </main>
+      <EditButton target={{ global: 'heroSettings' }} />
+    </>
   )
 }

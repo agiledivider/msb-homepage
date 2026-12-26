@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { EventArticle, type EventSeriesLink } from '@/components/Article'
+import { EditButton } from '@/components/EditButton'
 import { JsonLd } from '@/components/JsonLd'
 import { loadReplacements } from '@/lib/cancelledEvents'
 import { eventJsonLd, eventPageTitle } from '@/lib/eventSeo'
@@ -43,6 +44,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     <>
       <JsonLd data={eventJsonLd(ev, now, siteUrl())} />
       <EventArticle ev={ev} series={series} replacement={replacements.get(ev.id)} now={now} />
+      <EditButton target={{ collection: 'events', id: ev.id }} />
     </>
   )
 }

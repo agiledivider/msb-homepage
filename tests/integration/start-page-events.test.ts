@@ -6,7 +6,10 @@ import type { Payload } from 'payload'
 import { prerender } from 'react-dom/static'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-vi.mock('next/headers', () => ({ draftMode: async () => ({ isEnabled: false }) }))
+vi.mock('next/headers', () => ({
+  draftMode: async () => ({ isEnabled: false }),
+  headers: async () => new Headers(),
+}))
 
 import StartPage from '@/app/(frontend)/page'
 import { startOfTodayBerlin } from '@/lib/eventTime'

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { EditButton } from '@/components/EditButton'
 import { JsonLd } from '@/components/JsonLd'
 import { WorkshopPage } from '@/components/WorkshopPage'
 import { loadReplacements, upcomingDates } from '@/lib/cancelledEvents'
@@ -49,6 +50,7 @@ export default async function WorkshopRoute({ params }: { params: Promise<{ slug
         posts={posts.docs}
         replacements={await loadReplacements(events)}
       />
+      <EditButton target={{ collection: 'workshops', id: workshop.id }} />
     </>
   )
 }

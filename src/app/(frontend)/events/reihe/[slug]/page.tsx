@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { seriesPath } from '@/collections/Series'
+import { EditButton } from '@/components/EditButton'
 import { SeriesPage } from '@/components/SeriesPage'
 import { loadReplacements, upcomingDates } from '@/lib/cancelledEvents'
 import { startOfTodayBerlin } from '@/lib/eventTime'
@@ -49,12 +50,15 @@ export default async function SeriesRoute({ params }: { params: Promise<{ slug: 
       : Promise.resolve({ docs: [] }),
   ])
   return (
-    <SeriesPage
-      series={series}
-      upcoming={upcoming}
-      past={past.docs}
-      workshops={workshops.docs}
-      replacements={await loadReplacements(upcoming)}
-    />
+    <>
+      <SeriesPage
+        series={series}
+        upcoming={upcoming}
+        past={past.docs}
+        workshops={workshops.docs}
+        replacements={await loadReplacements(upcoming)}
+      />
+      <EditButton target={{ collection: 'series', id: series.id }} />
+    </>
   )
 }

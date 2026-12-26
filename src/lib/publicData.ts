@@ -1,13 +1,15 @@
 import { draftMode, headers } from 'next/headers'
-import type {
-  DataFromCollectionSlug,
-  PaginatedDocs,
-  SelectType,
-  Sort,
-  TransformCollectionWithSelect,
-  TypedCollectionSelect,
-  Where,
+import {
+  type DataFromCollectionSlug,
+  type PaginatedDocs,
+  parseCookies,
+  type SelectType,
+  type Sort,
+  type TransformCollectionWithSelect,
+  type TypedCollectionSelect,
+  type Where,
 } from 'payload'
+import { cache } from 'react'
 import { isCmsUser } from '@/access/admin'
 import { getPayloadClient } from '@/lib/getPayload'
 import { isShareToken } from '@/lib/previewShare'
@@ -77,16 +79,25 @@ export async function findPreview<S extends PublicCollection>(args: PublicFindAr
 }
 
 /**
+ * The CMS account whose login cookie this request carries, or null. Asked once
+ * per request; without the cookie, i.e. for every visitor, it costs nothing.
+ */
+export const requestCmsUser = cache(async () => {
+  const payload = await getPayloadClient()
+  const requestHeaders = await headers()
+  if (!parseCookies(requestHeaders).has(`${payload.config.cookiePrefix}-token`)) return null
+  const { user } = await payload.auth({ headers: requestHeaders })
+  return isCmsUser(user) ? user : null
+})
+
+/**
  * Should this request see drafts? Only with the draft-mode cookie *and* a valid
  * CMS login. Use this instead of `draftMode()` everywhere in the frontend
  * (tests/fitness/frontend-reads.test.ts enforces it).
  */
 export async function isDraftRequest(): Promise<boolean> {
   const { isEnabled } = await draftMode()
-  if (!isEnabled) return false
-  const payload = await getPayloadClient()
-  const { user } = await payload.auth({ headers: await headers() })
-  return isCmsUser(user)
+  return isEnabled && (await requestCmsUser()) !== null
 }
 
 /** findPreview for a logged-in draft-mode request, findPublic otherwise. */
