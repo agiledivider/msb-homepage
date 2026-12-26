@@ -733,11 +733,16 @@ When an editor's AI creates or updates a blog post, event, page or workshop from
 
 **AC:** an editor's AI turns a prepared text file (several pages, with headings, lists, links and bold text) into a blog post draft without retyping the body; the draft's text matches the file word for word, with headings, lists and links kept; the same works for event, page and workshop texts; the result is only a draft, and the key's usual rights apply; a file that can't be read gives a clear error and creates nothing.
 
-### ⏳ S5.31 — Search engines show our events as events (S)
+### ✅ S5.31 — Search engines show our events as events (S) — 2026-12-26
+**Status:** ✅ done 2026-12-26 (Falk). Google's rich results test can only run once this is on the server.
 **Source:** event-page SEO review 2026-12-11.
 Google can show upcoming events with date, place and a ticket link right in the results ("Workshop Bonn this weekend"), but our event pages don't tell it that they are events. Every past event also says "Nächster Termin", which is wrong for visitors too (around 200 of 239 pages are past). Recurring events share one title ("Offene Tür" three times), so their pages can't be told apart in results and browser tabs.
 
 **AC:** Google's rich results test recognises an upcoming event page as an event with date, place and, where there is one, the ticket link; a cancelled event is marked as cancelled; a past event no longer says "Nächster Termin"; two events with the same name have different page titles (e.g. with the date); the events listing and start page look unchanged.
+
+**Decided (Falk 2026-12-26):** a past event says "VERGANGENER TERMIN"; every event's page title carries its date; members-only events are not offered to Google.
+
+**Implementation notes:** titles and structured data in `src/lib/eventSeo.ts`, written by `src/components/JsonLd.tsx`. A title that already names its full date stays as it is. Only upcoming events with a place to go to get the data; price and organizer are left out because the CMS doesn't know them for sure ("Kostenlos" is ticked by default, some events are run by guests).
 
 ### ✅ S5.32 — Each recurring event series has its own page (M) — 2026-12-19
 **Status:** ✅ done 2026-12-19 (Falk).

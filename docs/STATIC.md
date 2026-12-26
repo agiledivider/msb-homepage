@@ -151,7 +151,7 @@ together with the code.
 | Scheduled publishing | a scheduled item going live must also trigger a republish, or the bundle never shows it: the timer (`src/plugins/editorial/publishDue.ts`) writes to the database directly, so the auto-publish hook doesn't run | S5.22 |
 | Site search | switched off in the bundle; decide whether static needs a client-side index or no search | S5.17 |
 | Publish service | must only accept authenticated requests and run unprivileged before it goes to production | S2.2 (postponed) |
-| Freshness | the hero's "next event", opening hours from the Google Calendar and new content stay frozen until the next publish; needs a scheduled republish | S5.12, "What a static bundle can't do" |
+| Freshness | the hero's "next event", opening hours from the Google Calendar, "Nächster/Vergangener Termin" and the search-engine data on event pages, and new content stay frozen until the next publish; needs a scheduled republish | S5.12, S5.31, "What a static bundle can't do" |
 | Christmas lights | the photo line's light chain (1st Advent to 6 January) switches only with a publish; the scheduled republish above covers it | photo line 2026-12-24 |
 | Edit button | the bundle must never contain the editor's "Bearbeiten" button or a trace of it | S5.8 |
 | Security headers | the nginx / `.htaccess` of the bundle must send the same headers as the app | S2.3 |

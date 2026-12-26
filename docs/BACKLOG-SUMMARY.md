@@ -2,7 +2,7 @@
 
 Generated from [BACKLOG.md](BACKLOG.md) by `scripts/backlog-summary.sh`; don't edit by hand.
 
-**39 open · 87 done** · ✅ 87 · ⏳ 38 · ⏭️ 1
+**38 open · 88 done** · ✅ 88 · ⏳ 37 · ⏭️ 1
 
 ## Blockers (2/2 done)
 
@@ -32,7 +32,7 @@ All done.
 
 All done.
 
-## E5 — Visitor and editor features (27/46 done)
+## E5 — Visitor and editor features (28/46 done)
 
 - ⏳ [S5.3 — Editors can set every label on the homepage carousel and lists (M)](BACKLOG.md#L504)
 - ⏳ [S5.5 — People apply for membership on the website (S)](BACKLOG.md#L517)
@@ -48,21 +48,20 @@ All done.
 - ⏳ [S5.28 — Editors check the focal point in the shapes the site crops to (S)](BACKLOG.md#L718)
 - ⏳ [S5.29 — Event pages fit a phone screen (S)](BACKLOG.md#L724)
 - ⏳ [S5.30 — Editors' AI fills a draft from an existing text without retyping it (M)](BACKLOG.md#L730)
-- ⏳ [S5.31 — Search engines show our events as events (S)](BACKLOG.md#L736)
-- ⏳ [S5.41 — A series with ticket sign-up creates its pretix dates too (M)](BACKLOG.md#L786)
-- ⏳ [S5.33 — Blog posts lead readers on and show up well in search (S)](BACKLOG.md#L814)
-- ⏳ [S5.35 — Visitors and members pay a donation or the membership fee with Wero (S)](BACKLOG.md#L831)
-- ⏳ [S5.36 — Multi-day events span their days in the calendar view (S)](BACKLOG.md#L837)
+- ⏳ [S5.41 — A series with ticket sign-up creates its pretix dates too (M)](BACKLOG.md#L791)
+- ⏳ [S5.33 — Blog posts lead readers on and show up well in search (S)](BACKLOG.md#L819)
+- ⏳ [S5.35 — Visitors and members pay a donation or the membership fee with Wero (S)](BACKLOG.md#L836)
+- ⏳ [S5.36 — Multi-day events span their days in the calendar view (S)](BACKLOG.md#L842)
 
 ## E6 — Playbook retrofit (6/13 done)
 
-- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L888)
-- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L893)
-- ⏳ [S6.5 — One command proves "done" (S)](BACKLOG.md#L898)
-- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L903)
-- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L908)
-- ⏳ [S6.12 — Errors on the live site are recorded and noticed (M)](BACKLOG.md#L956)
-- ⏳ [S6.13 — Images get smaller again and a code change pushes less (M)](BACKLOG.md#L962)
+- ⏳ [S6.3 — Stricter TypeScript catches missing data (M)](BACKLOG.md#L893)
+- ⏳ [S6.4 — Commits and edits are checked locally (S)](BACKLOG.md#L898)
+- ⏳ [S6.5 — One command proves "done" (S)](BACKLOG.md#L903)
+- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L908)
+- ⏳ [S6.7 — Images are reproducible (S)](BACKLOG.md#L913)
+- ⏳ [S6.12 — Errors on the live site are recorded and noticed (M)](BACKLOG.md#L961)
+- ⏳ [S6.13 — Images get smaller again and a code change pushes less (M)](BACKLOG.md#L967)
 
 ## E7 — Legacy migration (1/1 done)
 
@@ -70,9 +69,9 @@ All done.
 
 ## E9 — Admin area polish (9/11 done)
 
-- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1041)
-- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1067)
+- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1046)
+- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1072)
 
 ## E10 — Werkstätten (4/5 done)
 
-- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1122)
+- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1127)

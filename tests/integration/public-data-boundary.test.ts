@@ -155,7 +155,7 @@ describe('event detail /events/[slug]', () => {
   it('generateMetadata of a live event still works', async () => {
     const { generateMetadata } = await import('@/app/(frontend)/events/[slug]/page')
     const meta = await generateMetadata(params('live-event'))
-    expect(meta.title).toBe('Live event')
+    expect(meta.title).toMatch(/^Live event am \d/)
   })
 })
 

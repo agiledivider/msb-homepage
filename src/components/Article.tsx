@@ -11,7 +11,7 @@ import { TitleText } from '@/components/TitleText'
 import { BTN_PRIMARY, MONO_LINK, PROSE_LINKS, TEXT_LINK } from '@/components/ui'
 import type { Replacement } from '@/lib/cancellation'
 import { eventSignup, PRETIX_ANCHOR } from '@/lib/eventSignup'
-import { eventTimeText } from '@/lib/eventTime'
+import { eventTimeText, isPastEvent } from '@/lib/eventTime'
 import { postMeta } from '@/lib/postMeta'
 import type { Blog, Event, Series } from '@/payload-types'
 
@@ -70,21 +70,24 @@ export function EventArticle({
   ev,
   series,
   replacement,
+  now = new Date(),
 }: {
   ev: Event
   series?: EventSeriesLink
   /** Of a cancelled event, when visitors can open it. */
   replacement?: Replacement
+  now?: Date
 }) {
   // S5.19: an external sign-up shows on the page too (members-only events invite to membership instead);
   // S5.4: a pretix one shows its order form; S5.34: a cancelled event has neither.
   const signup = ev.membersOnly || ev.cancelled ? undefined : eventSignup(ev.signupUrl)
   // S5.39: a date without its own text shows its series' text.
   const body = ev.body ?? series?.body
+  const eyebrow = isPastEvent(ev, now) ? 'VERGANGENER TERMIN · EVENT' : 'NÄCHSTER TERMIN · EVENT'
   return (
     <main className="mx-auto max-w-[760px] px-4 py-14 md:px-8">
       <div className="mb-3 font-mono text-[14px] tracking-[.06em] text-brand-text">
-        {ev.cancelled ? 'EVENT' : 'NÄCHSTER TERMIN · EVENT'}
+        {ev.cancelled ? 'EVENT' : eyebrow}
       </div>
       {ev.cancelled ? <CancelledNotice ev={ev} replacement={replacement} /> : null}
       <h1 className={TITLE}>

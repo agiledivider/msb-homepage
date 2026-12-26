@@ -163,9 +163,9 @@ describe('visitors', () => {
     await anEvent({ slug, cancelled: true, cancelReason: 'Krank.' })
     const meta = await generateMetadata({ params: Promise.resolve({ slug }) })
     expect(meta).toMatchObject({
-      title: `Abgesagt: ${TEXTS.title}`,
+      title: `Abgesagt: ${TEXTS.title} am 4. März 2031`,
       description: `Krank. ${TEXTS.description}`,
-      openGraph: { title: `Abgesagt: ${TEXTS.title}` },
+      openGraph: { title: `Abgesagt: ${TEXTS.title} am 4. März 2031` },
     })
   })
 

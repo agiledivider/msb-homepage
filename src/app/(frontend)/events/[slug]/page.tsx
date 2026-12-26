@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { EventArticle, type EventSeriesLink } from '@/components/Article'
-import { cancelledTitle } from '@/lib/cancellation'
+import { JsonLd } from '@/components/JsonLd'
 import { loadReplacements } from '@/lib/cancelledEvents'
+import { eventJsonLd, eventPageTitle } from '@/lib/eventSeo'
 import { socialImageUrl } from '@/lib/mappers'
 import { findBySlug, findForRequest } from '@/lib/publicData'
+import { siteUrl } from '@/lib/seo'
 import type { Event } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
@@ -13,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const ev = await findBySlug('events', slug, 1)
   if (!ev) return {}
-  const title = cancelledTitle(ev.title, ev.cancelled)
+  const title = eventPageTitle(ev)
   const description = [ev.cancelled && ev.cancelReason, ev.description].filter(Boolean).join(' ') || undefined
   const image = socialImageUrl(ev.image)
   const url = `/events/${ev.slug}`
@@ -36,7 +38,13 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const ev = await findBySlug('events', slug, 2)
   if (!ev) notFound()
   const [series, replacements] = await Promise.all([liveSeries(ev), loadReplacements([ev])])
-  return <EventArticle ev={ev} series={series} replacement={replacements.get(ev.id)} />
+  const now = new Date()
+  return (
+    <>
+      <JsonLd data={eventJsonLd(ev, now, siteUrl())} />
+      <EventArticle ev={ev} series={series} replacement={replacements.get(ev.id)} now={now} />
+    </>
+  )
 }
 
 /** The date's series (S5.32), only when its page is visible to this request: no link into a 404. Its text stands in for a date without one (S5.39). */

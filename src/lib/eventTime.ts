@@ -128,6 +128,19 @@ export function startOfTodayBerlin(now: Date = new Date()): Date {
   return berlinWallClockToUTC(berlinYMD(now), { h: 0, m: 0 })
 }
 
+/** Over at `now`: its last day in Berlin has ended. An event of several days isn't over while it runs. */
+export function isPastEvent({ date, endDate }: { date: string; endDate?: string | null }, now: Date): boolean {
+  const lastDay = Math.max(Date.parse(date), endDate ? Date.parse(endDate) : 0)
+  return lastDay < startOfTodayBerlin(now).getTime()
+}
+
+/** The Berlin clock with its distance to UTC: "2027-01-12T18:00:00+01:00". */
+export function berlinIso(date: Date): string {
+  const { y, m, d, h, min } = berlinClock(date)
+  const offsetHours = berlinOffsetMs(date.getTime()) / 3_600_000
+  return `${y}-${pad(m)}-${pad(d)}T${pad(h)}:${pad(min)}:00+${pad(offsetHours)}:00`
+}
+
 /** The most recent `hour`:00 on the Berlin clock, at or before `now`. */
 export function lastBerlinHour(hour: number, now: Date): Date {
   const today = berlinYMD(now)
@@ -160,7 +173,8 @@ export function berlinMonthRange(year: number, month: number): { start: Date; en
 
 export type ResolvedTimes =
   | { allDay: true; startDate: string; endDate: string } // YYYYMMDD, endDate exclusive
-  | { allDay: false; start: Date; end: Date }
+  // endStated: the end is what the editor wrote, not the default duration
+  | { allDay: false; start: Date; end: Date; endStated: boolean }
 
 /** Combine the stored day(s) with the timeLabel into concrete feed times. */
 export function resolveEventTimes(
@@ -177,8 +191,8 @@ export function resolveEventTimes(
   }
 
   const start = berlinWallClockToUTC(startDay, spec.start)
-  const rawEnd = spec.end ? berlinWallClockToUTC(endDay, spec.end) : new Date(start.getTime() + DEFAULT_DURATION_MS)
+  const stated = spec.end && berlinWallClockToUTC(endDay, spec.end)
   // Guard against an end that isn't after the start (e.g. a malformed range).
-  const end = rawEnd.getTime() > start.getTime() ? rawEnd : new Date(start.getTime() + DEFAULT_DURATION_MS)
-  return { allDay: false, start, end }
+  if (stated && stated.getTime() > start.getTime()) return { allDay: false, start, end: stated, endStated: true }
+  return { allDay: false, start, end: new Date(start.getTime() + DEFAULT_DURATION_MS), endStated: false }
 }
