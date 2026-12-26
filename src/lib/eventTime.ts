@@ -43,9 +43,9 @@ export function parseTimeLabel(label?: string | null): TimeSpec {
     .map((m) => ({ h: Number(m[1]), m: m[2] ? Number(m[2]) : 0 }))
     .filter((t) => t.h <= 23 && t.m <= 59)
 
-  if (tokens.length === 0) return { allDay: true }
-  if (tokens.length >= 2) return { allDay: false, start: tokens[0], end: tokens[1] }
-  return { allDay: false, start: tokens[0], end: null }
+  const [start, end] = tokens
+  if (!start) return { allDay: true }
+  return { allDay: false, start, end: end ?? null }
 }
 
 type YMD = { y: number; m: number; d: number }

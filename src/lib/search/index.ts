@@ -175,21 +175,27 @@ function index(now: number): Promise<Entry[]> {
   return cache.entries
 }
 
+type MatchKind = 1 | 2 | 3
+
 /**
  * How a term sits in a text: 3 a whole word ("laser" in "Laser & CNC"),
  * 2 the start of a word ("laser" in "Lasercutter"), 1 inside a word
  * ("cutter" in "Lasercutter", German compounds), 0 not at all. Inside a word
  * only counts from 4 letters, so "art" doesn't find "Start" or "Karte".
  */
-export function matchKind(haystack: string, term: string): 0 | 1 | 2 | 3 {
+export function matchKind(haystack: string, term: string): 0 | MatchKind {
   if (!haystack.includes(term)) return 0
   if (new RegExp(`(^|[^a-z0-9])${term}($|[^a-z0-9])`).test(haystack)) return 3
   if (new RegExp(`(^|[^a-z0-9])${term}`).test(haystack)) return 2
   return term.length >= MIN_INFIX ? 1 : 0
 }
 
-// Points per term by where it is and how it matches: [inside, start, whole word].
-const POINTS = { title: [6, 12, 14], lead: [3, 5, 6], body: [1, 2, 2] } as const
+// Points per term by where it is and how it matches (see matchKind).
+const POINTS: Record<'title' | 'lead' | 'body', Record<MatchKind, number>> = {
+  title: { 1: 6, 2: 12, 3: 14 },
+  lead: { 1: 3, 2: 5, 3: 6 },
+  body: { 1: 1, 2: 2, 3: 2 },
+}
 
 /**
  * Score of an entry for the terms; 0 = not every term found (all words must
@@ -210,10 +216,10 @@ export function score(
     const body = matchKind(e.nBody, t)
     if (!title && !lead && !body) return 0
     if (title || lead) upfront = true
-    if (title) total += POINTS.title[title - 1]
-    if (lead) total += POINTS.lead[lead - 1]
+    if (title) total += POINTS.title[title]
+    if (lead) total += POINTS.lead[lead]
     // A term the text keeps coming back to counts a little more, up to +2.
-    if (body) total += POINTS.body[body - 1] + Math.min(2, e.nBody.split(t).length - 2)
+    if (body) total += POINTS.body[body] + Math.min(2, e.nBody.split(t).length - 2)
   }
   if (terms.length > 1) {
     const phrase = new RegExp(terms.join('[^a-z0-9]*'))

@@ -17,14 +17,15 @@ export const legalPages = [impressumPage, datenschutzPage, haftungPage]
 export async function upsertLegalPages() {
   const payload = await getPayload({ config })
   for (const page of legalPages) {
-    const existing = await payload.find({
+    const { docs } = await payload.find({
       collection: 'pages',
       where: { slug: { equals: page.slug } },
       limit: 1,
     })
     const data = { ...page, reviewStatus: 'approved' }
-    if (existing.totalDocs > 0) {
-      await payload.update({ collection: 'pages', id: existing.docs[0].id, data: data as never, ...SKIP })
+    const [existing] = docs
+    if (existing) {
+      await payload.update({ collection: 'pages', id: existing.id, data: data as never, ...SKIP })
       payload.logger.info(`✓ ${page.title} page updated.`)
     } else {
       await payload.create({ collection: 'pages', data: data as never, ...SKIP })

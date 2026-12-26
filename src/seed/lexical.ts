@@ -83,10 +83,12 @@ export const inline = (text: string): Node[] => {
   const nodes: Node[] = []
   let last = 0
   for (const m of text.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) {
+    const [whole, label, url] = m
+    if (!label || !url) continue
     const idx = m.index ?? 0
     if (idx > last) nodes.push(t(text.slice(last, idx)))
-    nodes.push(a(m[1], m[2]))
-    last = idx + m[0].length
+    nodes.push(a(label, url))
+    last = idx + whole.length
   }
   if (last < text.length) nodes.push(t(text.slice(last)))
   return nodes.length ? nodes : [t(text)]

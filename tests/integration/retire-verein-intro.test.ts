@@ -10,11 +10,12 @@ import { DatabaseSync } from 'node:sqlite'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { migrations } from '@/migrations'
 import { doc, p, t } from '@/seed/lexical'
+import { elementAt } from '../helpers/elementAt'
 import { type Block, dump, migrate, migrateUntil, open, putPage, putVersion, simplify } from '../helpers/pageRows'
 
 const NAME = '20261225_220239_retire_verein_intro'
 const index = migrations.findIndex((m) => m.name === NAME)
-const migration = migrations[index]
+const migration = elementAt(migrations, index)
 const dir = mkdtempSync(path.join(tmpdir(), 'msb-intro-'))
 const template = path.join(dir, 'before.db')
 

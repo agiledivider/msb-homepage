@@ -79,7 +79,8 @@ export function parseCli(argv: string[]): Options {
     },
   })
   const problems: string[] = []
-  if (positionals.length !== 1) problems.push('give exactly one file')
+  const [file] = positionals
+  if (!file || positionals.length > 1) problems.push('give exactly one file')
   const to = z.enum(TARGETS).safeParse(values.to)
   if (!to.success) problems.push('--to is required: staging or live')
   if (!values.alt?.trim()) problems.push('--alt is required: what the image shows, in German')
@@ -89,9 +90,9 @@ export function parseCli(argv: string[]): Options {
   if (people && !people.success) problems.push('--people must be none or consent')
   const max = Number(values.max)
   if (!Number.isInteger(max) || max < 200) problems.push('--max must be a whole number of pixels, at least 200')
-  if (problems.length || !to.success) throw new Error(problems.join('\n'))
+  if (problems.length || !file || !to.success) throw new Error(problems.join('\n'))
   return {
-    file: positionals[0],
+    file,
     to: to.data,
     alt: (values.alt ?? '').trim(),
     ai: ai.success ? ai.data : 'none',

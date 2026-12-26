@@ -87,6 +87,6 @@ export function soleOwners(usage: Map<string, Set<number | string>>): Map<string
     }
   }
   const sole = new Map<string, string>()
-  for (const [id, set] of owners) if (set.size === 1) sole.set(id, [...set][0])
+  for (const [id, [owner, ...others]] of owners) if (owner !== undefined && !others.length) sole.set(id, owner)
   return sole
 }

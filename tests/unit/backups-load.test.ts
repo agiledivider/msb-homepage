@@ -336,7 +336,7 @@ describe('restore (S8.3)', () => {
       kind: 'ok',
       preview: PREVIEW,
     })
-    expect(seen[0].url).toBe('http://backup:8081/backups/7bf61efa/preview')
+    expect(seen[0]?.url).toBe('http://backup:8081/backups/7bf61efa/preview')
   })
 
   it('refuses a preview that does not look right', async () => {

@@ -8,6 +8,7 @@ import { LIMITS } from '@/plugins/errorLog/errorLog'
 import { setErrorLog } from '@/plugins/errorLog/instance'
 import { ntfyConfig } from '@/plugins/errorLog/push'
 import { captureRequestError, errorDir, startErrorLog, watchProcess } from '@/plugins/errorLog/start'
+import { elementAt } from '../helpers/elementAt'
 import { anErrorLog, DAY, HOUR, MINUTE, settled } from '../helpers/errorLog'
 
 const word = (i: number) => String.fromCharCode(97 + (i % 26), 97 + (Math.floor(i / 26) % 26), 97 + Math.floor(i / 676))
@@ -30,8 +31,8 @@ describe('recording', () => {
       { routePath: '/(frontend)/events/[slug]/page', routeType: 'render' },
     )
     const [group] = log.overview().groups
-    expect(group.count).toBe(1)
-    expect(group.latest[0]).toMatchObject({
+    expect(group?.count).toBe(1)
+    expect(group?.latest[0]).toMatchObject({
       at: '2027-01-10T10:00:00.000Z',
       kind: 'page',
       method: 'GET',
@@ -43,8 +44,8 @@ describe('recording', () => {
       digest: '1234567',
       version: 'v1',
     })
-    expect(group.latest[0].stack[0]).toMatch(/^at .*error-log\.test\.ts/)
-    expect(group.latest[0].id).toMatch(/^[0-9a-f]{8}$/)
+    expect(group?.latest[0].stack[0]).toMatch(/^at .*error-log\.test\.ts/)
+    expect(group?.latest[0].id).toMatch(/^[0-9a-f]{8}$/)
   })
 
   it('an unhandled rejection and an uncaught exception', () => {
@@ -66,7 +67,7 @@ describe('recording', () => {
     const error = anError()
     log.capture({ error })
     log.capture({ error, ...aPage('/events/a') })
-    expect(log.overview().groups[0].count).toBe(1)
+    expect(log.overview().groups[0]?.count).toBe(1)
   })
 
   it('names a cause once, although the database driver wraps it twice', () => {
@@ -76,7 +77,7 @@ describe('recording', () => {
       code: 'SQLITE_ERROR',
     })
     log.capture({ error: new Error('Failed query: select 1 from "blog"', { cause: outer }) })
-    expect(log.overview().groups[0].latest[0].cause).toBe('SQLITE_ERROR: no such table: blog')
+    expect(log.overview().groups[0]?.latest[0].cause).toBe('SQLITE_ERROR: no such table: blog')
   })
 
   it('writes no personal data to the disk', () => {
@@ -119,7 +120,7 @@ describe('the same error', () => {
     const { groups } = log.overview()
     expect(groups).toHaveLength(1)
     expect(groups[0]).toMatchObject({ count: 2, first: clock.now - MINUTE, last: clock.now })
-    expect(groups[0].latest.map((e) => e.path)).toEqual(['/events/b-2', '/events/a-1'])
+    expect(groups[0]?.latest.map((e) => e.path)).toEqual(['/events/b-2', '/events/a-1'])
   })
 
   it.each([
@@ -136,7 +137,7 @@ describe('the same error', () => {
     clock.now += MINUTE
     log.capture({ error: b })
     expect(log.overview().groups.map((g) => g.count)).toEqual([1, 1])
-    expect(log.overview().groups[0].last).toBe(clock.now)
+    expect(log.overview().groups[0]?.last).toBe(clock.now)
   })
 })
 
@@ -146,10 +147,10 @@ describe('push messages', () => {
     log.capture({ error: anError('Erika fehlt'), ...aPage('/events/fest-bei-erika?x=1') })
     await settled()
     expect(messages).toHaveLength(1)
-    expect(messages[0].body).toBe(
+    expect(messages[0]?.body).toBe(
       'Auf der Website ist ein Fehler aufgetreten (Seite /events/[slug]). Mehr dazu im CMS: https://msb.test/admin/fehler',
     )
-    expect(messages[0].headers.Title).toBe('Homepage-Fehler (msb.test)')
+    expect(messages[0]?.headers.Title).toBe('Homepage-Fehler (msb.test)')
     expect(JSON.stringify(messages[0])).not.toMatch(/erika/i)
   })
 
@@ -186,7 +187,7 @@ describe('push messages', () => {
     next.capture({ error: anError() })
     await settled()
     expect(messages).toHaveLength(2)
-    expect(messages[1].body).toContain('tritt weiter auf (Server), 3-mal seit der letzten Nachricht')
+    expect(messages[1]?.body).toContain('tritt weiter auf (Server), 3-mal seit der letzten Nachricht')
   })
 
   it('come at once for a different error', async () => {
@@ -202,14 +203,14 @@ describe('push messages', () => {
     for (let i = 0; i < 300; i++) log.capture({ error: anError(`broken ${word(i)}`) })
     await settled()
     expect(messages).toHaveLength(6)
-    expect(messages[5].body).toContain('Neue Nachrichten gibt es erst wieder ab 12:00 Uhr.')
-    expect(messages[4].body).not.toContain('erst wieder')
+    expect(messages[5]?.body).toContain('Neue Nachrichten gibt es erst wieder ab 12:00 Uhr.')
+    expect(elementAt(messages, 4).body).not.toContain('erst wieder')
 
     clock.now += HOUR
     log.capture({ error: anError('something else') })
     await settled()
     expect(messages).toHaveLength(7)
-    expect(messages[6].body).toContain('Davor kamen 294 andere Fehler ohne eigene Nachricht.')
+    expect(messages[6]?.body).toContain('Davor kamen 294 andere Fehler ohne eigene Nachricht.')
   })
 
   it('stay below 20 a day', async () => {
@@ -229,7 +230,7 @@ describe('push messages', () => {
     expect(messages).toHaveLength(5)
     expect(messages.every((m) => m.body.startsWith('Test: '))).toBe(true)
     expect(log.mayTest()).toBe(false)
-    expect(log.overview().groups[0].latest[0].kind).toBe('test')
+    expect(log.overview().groups[0]?.latest[0].kind).toBe('test')
 
     log.capture({ error: anError() })
     await settled()
@@ -293,7 +294,7 @@ describe('a flood', () => {
     for (let i = 0; i < 5_000; i++) log.capture({ error: anError() })
     expect(log.overview().groups[0]).toMatchObject({ count: 5_000 })
     expect(log.overview().omitted).toBe(0)
-    expect(restarted().overview().groups[0].count).toBe(5_000)
+    expect(restarted().overview().groups[0]?.count).toBe(5_000)
     expect(stored().match(/no such table/g)).toHaveLength(LIMITS.perGroupAndDay)
   })
 

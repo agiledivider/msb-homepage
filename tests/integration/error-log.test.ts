@@ -70,7 +70,7 @@ describe('a save that breaks', () => {
     const { groups } = errors.log.overview()
     expect(groups).toHaveLength(1)
     expect(groups[0]).toMatchObject({ count: 1 })
-    expect(groups[0].latest[0]).toMatchObject({
+    expect(groups[0]?.latest[0]).toMatchObject({
       kind: 'cms',
       method: 'POST',
       path: '/api/blog?draft=…',
@@ -104,7 +104,7 @@ describe('a job that breaks', () => {
     startServerTimer(payload, 'broken job', job, 1_000, 60_000, env)
     await vi.advanceTimersByTimeAsync(1_000)
     const [group] = errors.log.overview().groups
-    expect(group.latest[0]).toMatchObject({
+    expect(group?.latest[0]).toMatchObject({
       kind: 'job',
       place: 'broken job',
       message: 'broken job: run failed: nothing works',
@@ -117,9 +117,9 @@ describe('the test button', () => {
     const res = await request('POST', '/errors/test', admin)
     expect(res.status).toBe(500)
     await settled()
-    expect(errors.log.overview().groups[0].latest[0]).toMatchObject({ kind: 'test', name: 'Testfehler' })
+    expect(errors.log.overview().groups[0]?.latest[0]).toMatchObject({ kind: 'test', name: 'Testfehler' })
     expect(errors.messages).toHaveLength(1)
-    expect(errors.messages[0].body).toMatch(/^Test: /)
+    expect(errors.messages[0]?.body).toMatch(/^Test: /)
     expect(await (await request('GET', '/errors/push', admin)).json()).toMatchObject({
       configured: true,
       last: { ok: true },

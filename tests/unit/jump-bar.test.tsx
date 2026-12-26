@@ -7,6 +7,7 @@ import { JumpBarComponent, type Section } from '@/blocks/JumpBar/Component'
 import { withHeadingIds } from '@/blocks/outline'
 import { type MsbBlock, RenderBlocks } from '@/components/RenderBlocks'
 import { doc, p, t } from '@/seed/lexical'
+import { elementAt } from '../helpers/elementAt'
 
 const workshops = vi.hoisted(() => ({ docs: [] as object[] }))
 vi.mock('@/lib/publicData', () => ({ findForRequest: async () => workshops }))
@@ -30,7 +31,7 @@ const above = (text: string): MsbBlock => ({ blockType: 'sectionHeading', headin
 const bar: MsbBlock = { blockType: 'jumpBar' }
 
 const sectionsOf = async (...blocks: MsbBlock[]): Promise<Section[]> => {
-  const [first] = await withHeadingIds([bar, ...blocks])
+  const first = elementAt(await withHeadingIds([bar, ...blocks]), 0)
   return first.blockType === 'jumpBar' ? (first.sections ?? []) : []
 }
 const labels = async (...blocks: MsbBlock[]) => (await sectionsOf(...blocks)).map((s) => s.label)

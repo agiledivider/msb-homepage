@@ -18,7 +18,8 @@ export const THEME_COLOR = { light: '#fbf8f2', dark: '#0c1511' } as const
 export const parseThemeMode = (v: unknown): ThemeMode =>
   THEME_MODES.includes(v as ThemeMode) ? (v as ThemeMode) : 'auto'
 
-export const nextThemeMode = (m: ThemeMode): ThemeMode => THEME_MODES[(THEME_MODES.indexOf(m) + 1) % THEME_MODES.length]
+const NEXT_MODE: Record<ThemeMode, ThemeMode> = { auto: 'light', light: 'dark', dark: 'auto' }
+export const nextThemeMode = (m: ThemeMode): ThemeMode => NEXT_MODE[m]
 
 /**
  * Apply a mode to the document: `data-theme` (none for auto) and both

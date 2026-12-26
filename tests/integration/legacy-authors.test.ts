@@ -6,6 +6,7 @@ import type { Payload } from 'payload'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { EDITORIAL_SKIP } from '@/plugins/editorial/types'
 import { fillLegacyAuthors, LEGACY_AUTHORS } from '@/seed/legacyAuthors'
+import { elementAt } from '../helpers/elementAt'
 
 const SKIP = { context: { [EDITORIAL_SKIP]: true } } as const
 let payload: Payload
@@ -21,7 +22,10 @@ const aLegacyPost = (legacyId: number, overrides: Record<string, unknown> = {}) 
   ...overrides,
 })
 const byLegacyId = async (legacyId: number, draft = false) =>
-  (await payload.find({ collection: 'blog', where: { legacyId: { equals: legacyId } }, draft, limit: 1 })).docs[0]
+  elementAt(
+    (await payload.find({ collection: 'blog', where: { legacyId: { equals: legacyId } }, draft, limit: 1 })).docs,
+    0,
+  )
 
 beforeAll(async () => {
   const { getPayloadClient } = await import('@/lib/getPayload')

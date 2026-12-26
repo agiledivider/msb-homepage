@@ -38,10 +38,10 @@ const isoWeekday = (day: Day) => ((toDate(day).getUTCDay() + 6) % 7) + 1
 
 /** The same day `n` months later, clamped to the month's end (31 Jan + 1 → 28/29 Feb). */
 export function addMonths(day: Day, n: number): Day {
-  const [y, m, d] = day.split('-').map(Number)
-  const first = new Date(Date.UTC(y, m - 1 + n, 1, 12))
+  const start = toDate(day)
+  const first = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + n, 1, 12))
   const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0, 12)).getUTCDate()
-  first.setUTCDate(Math.min(d, last))
+  first.setUTCDate(Math.min(start.getUTCDate(), last))
   return fromDate(first)
 }
 
@@ -151,8 +151,10 @@ export function rhythmText(s: Schedule, timeLabel?: string | null): string | nul
         return null
       case 'weekly':
         return `jeden ${wd(s.weekday)}`
-      case 'everyNWeeks':
-        return `alle ${s.interval} Wochen ${wd(isoWeekday(s.startDate)).toLowerCase()}s`
+      case 'everyNWeeks': {
+        const day = wd(isoWeekday(s.startDate)) // none when the start is no real day, like 2027-13-45
+        return day ? `alle ${s.interval} Wochen ${day.toLowerCase()}s` : null
+      }
       case 'nthWeekday':
         return s.nth === -1 ? `jeden letzten ${wd(s.weekday)} im Monat` : `jeden ${s.nth}. ${wd(s.weekday)} im Monat`
       case 'dayOfMonth':

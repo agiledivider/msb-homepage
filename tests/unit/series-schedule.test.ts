@@ -12,6 +12,7 @@ import {
   type Schedule,
   scheduleFrom,
 } from '@/lib/seriesSchedule'
+import { elementAt } from '../helpers/elementAt'
 
 describe('ruleDays', () => {
   it.each<[string, Schedule, string, string, string[]]>([
@@ -99,8 +100,8 @@ describe('ruleDays', () => {
     for (const interval of [1, 2, 3, 4, 6]) {
       const days = ruleDays({ kind: 'everyNWeeks', interval, startDate: '2026-01-06' }, '2026-12-19', '2027-06-30')
       for (const d of days) expect(d >= '2026-12-19' && d <= '2027-06-30').toBe(true)
-      for (let i = 1; i < days.length; i++) {
-        const gap = (Date.parse(days[i]) - Date.parse(days[i - 1])) / 86_400_000
+      for (const [i, day] of days.slice(1).entries()) {
+        const gap = (Date.parse(day) - Date.parse(elementAt(days, i))) / 86_400_000
         expect(gap).toBe(7 * interval)
       }
     }
@@ -152,6 +153,10 @@ describe('rhythmText', () => {
     [{ kind: 'none' }, '18–21', null],
   ])('%j → %s', (schedule, time, expected) => {
     expect(rhythmText(schedule, time)).toBe(expected)
+  })
+
+  it('says nothing about a rhythm whose first date is no real day', () => {
+    expect(rhythmText({ kind: 'everyNWeeks', interval: 2, startDate: '2027-13-45' })).toBeNull()
   })
 })
 

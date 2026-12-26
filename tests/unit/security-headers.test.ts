@@ -3,6 +3,7 @@
  * nginx doesn't lose them in locations that set their own add_header.
  */
 import { describe, expect, it } from 'vitest'
+import { textBefore } from '@/lib/textBefore'
 import { htaccess, nginxConf } from '../../scripts/publish-static'
 import { PRETIX_ORIGIN } from '../../src/lib/pretixOrigin.mjs'
 import { contentSecurityPolicy, securityHeaders } from '../../src/lib/securityHeaders.mjs'
@@ -53,7 +54,7 @@ describe('security headers', () => {
   it('reach every nginx location that sets its own add_header', () => {
     const conf = nginxConf([])
     const locations = conf.split(/\n\s*location /).slice(1)
-    const withOwnHeaders = locations.filter((l) => l.split('\n    }')[0].includes('add_header Cache-Control'))
+    const withOwnHeaders = locations.filter((l) => textBefore(l, '\n    }').includes('add_header Cache-Control'))
     expect(withOwnHeaders.length).toBeGreaterThan(0)
     for (const l of withOwnHeaders) expect(l.split('\n    }')[0]).toContain('add_header Content-Security-Policy')
     expect(conf.split('location /')[0]).toContain('add_header X-Frame-Options "SAMEORIGIN" always;')

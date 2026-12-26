@@ -244,7 +244,8 @@ const rt = (paragraphs: string[]) => ({
 /** Ensure an image from uploads/ exists in the media library (idempotent by filename). */
 const mediaId = async (payload: Payload, file: string, alt: string, aiLabel?: 'generated' | 'edited') => {
   const ex = await payload.find({ collection: 'media', where: { filename: { equals: file } }, limit: 1 })
-  if (ex.totalDocs) return ex.docs[0].id
+  const [existing] = ex.docs
+  if (existing) return existing.id
   // overwriteExistingFiles: a leftover file of the same name would otherwise make
   // Payload rename the upload, and the filename lookup would never match again.
   return (
@@ -265,7 +266,8 @@ const mediaId = async (payload: Payload, file: string, alt: string, aiLabel?: 'g
 const upsertBySlug = async (payload: Payload, collection: 'pages', slug: string, data: object) => {
   const approved = '_status' in data && data._status === 'published' ? { ...data, reviewStatus: 'approved' } : data
   const ex = await payload.find({ collection, where: { slug: { equals: slug } }, limit: 1 })
-  if (ex.totalDocs) return payload.update({ collection, id: ex.docs[0].id, data: approved as never, ...PUB })
+  const [existing] = ex.docs
+  if (existing) return payload.update({ collection, id: existing.id, data: approved as never, ...PUB })
   return payload.create({ collection, data: approved as never, ...PUB })
 }
 

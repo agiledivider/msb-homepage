@@ -72,9 +72,8 @@ src/
 
 ## Notes
 
-- **Database:** SQLite via `@payloadcms/db-sqlite` with dev `push: true` (auto schema
-  sync). For production, switch to migrations (`payload migrate:create`, `push: false`)
-  and consider Postgres.
+- **Database:** SQLite via `@payloadcms/db-sqlite` built by migrations everywhere,
+  dev included (`pnpm migrate:create <name>` after a schema change).
 - **Hosting:** the CMS is a serverful Next app (needs Node) — Vercel / Railway / a
   Node VPS, or the Docker image in [DEPLOY.md](DEPLOY.md). The *public site* can also
   be published as plain static files and served from nginx or classic FTP webspace:

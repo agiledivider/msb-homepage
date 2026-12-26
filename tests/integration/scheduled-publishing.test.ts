@@ -17,6 +17,7 @@ import { loadOpenDrafts, loadReviewQueue } from '@/plugins/editorial/queues'
 import { loadSchedules, SCHEDULES } from '@/plugins/editorial/schedule'
 import { EDITORIAL_SKIP } from '@/plugins/editorial/types'
 import { aLogin, type Doc, type Login, rest } from '../helpers/cmsRest'
+import { elementAt } from '../helpers/elementAt'
 
 const COLLECTIONS = ['blog', 'events', 'pages'] as const
 type Collection = (typeof COLLECTIONS)[number]
@@ -198,7 +199,8 @@ describe('content nobody approved', () => {
 
   it('an editor cannot plan, change or cancel anything over REST', async () => {
     const { id } = await aPlanned('blog')
-    const [plan] = (await cms(editor.token, 'GET', `/${SCHEDULES}?where[docId][equals]=${id}`)).body.docs as Doc[]
+    const { body } = await cms(editor.token, 'GET', `/${SCHEDULES}?where[docId][equals]=${id}`)
+    const plan = elementAt(body.docs as Doc[], 0)
     expect(plan).toMatchObject({ publishAt: T })
 
     const row = { docCollection: 'blog', docId: 1, version: 1, publishAt: LONG_AGO }
@@ -464,7 +466,7 @@ describe('publishing several entries from the list', () => {
   it('leaves out what is planned already', async () => {
     const { id } = await aPlanned('blog')
 
-    expect((await publishMany([id])).body.errors?.[0].message).toContain('Schon eingeplant: „Neu“')
+    expect((await publishMany([id])).body.errors?.[0]?.message).toContain('Schon eingeplant: „Neu“')
     expect(await planOf('blog', id)).toMatchObject({ publishAt: T })
   })
 })
@@ -564,7 +566,7 @@ describe('restoring an old version', () => {
     const { docs } = await payload.findVersions({ collection: 'blog', where: { parent: { equals: id } } })
     await press(reviewer, 'blog', id, { title: 'Neu', publishedAt: '2021-05-05T10:00:00.000Z' })
 
-    const res = await cms(reviewer.token, 'POST', `/blog/versions/${docs[0].id}`)
+    const res = await cms(reviewer.token, 'POST', `/blog/versions/${elementAt(docs, 0).id}`)
 
     expect(res.status).toBe(409)
     expect(await online('blog', id)).toMatchObject({ title: 'Neu' })

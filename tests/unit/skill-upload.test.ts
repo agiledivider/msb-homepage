@@ -10,6 +10,7 @@ import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 import { makeUploadMediaTool } from '@/plugins/mcp/uploadMedia'
 import { findConnection, parseCli, prepareFile, sniff, upload } from '../../public/skill/msb-cms-bilder/upload.mjs'
+import { elementAt } from '../helpers/elementAt'
 
 const aServer = (url: string, key = 'test-key') => ({ type: 'http', url, headers: { Authorization: `Bearer ${key}` } })
 const HERE = { server: 'msb-cms', cwd: '/home/erika/projekt/unter', env: {} }
@@ -93,7 +94,7 @@ describe('uploading', () => {
   it('calls uploadMedia with arguments the server knows and returns the ID', async () => {
     const cms = aCms('Uploaded media 12 (lampe.jpg)')
     expect(await upload(CMS, FILE, META, cms.fetchFn)).toBe(12)
-    const { name, arguments: args = {} } = cms.calls[1].params
+    const { name, arguments: args = {} } = elementAt(cms.calls, 1).params
     const tool = makeUploadMediaTool()
     expect(name).toBe(tool.name)
     expect(Object.keys(tool.parameters)).toEqual(expect.arrayContaining(Object.keys(args)))

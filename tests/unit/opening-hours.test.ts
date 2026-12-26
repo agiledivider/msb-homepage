@@ -14,6 +14,7 @@ import {
   pickHourRows,
   shortTitle,
 } from '@/lib/openingHours'
+import { elementAt } from '../helpers/elementAt'
 
 // Google-style feed: weekly series with a moved date, an EXDATE and a cancelled
 // date, a UTC single entry, an all-day entry, a cancelled entry, and entries
@@ -87,7 +88,7 @@ describe('parseOpenDoors (S10.5, for search engines)', () => {
 
   it('reads Berlin time after the change to winter time', () => {
     const [door] = parseOpenDoors(entry('Offene Tür (für Interessierte, Gäste und Mitglieder)'), WED_NOON) ?? []
-    expect(door.start.toISOString()).toBe('2026-10-27T17:00:00.000Z')
+    expect(door?.start.toISOString()).toBe('2026-10-27T17:00:00.000Z')
   })
 
   it.each([
@@ -203,7 +204,7 @@ describe('loadOpeningHours', () => {
   it('sends a timeout signal with every call', async () => {
     const fetchFn = okFetch()
     await loadOpeningHours(URL_, { now: WED_NOON, fetchFn })
-    const init = (fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1] as RequestInit
+    const init = elementAt((fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls, 0)[1] as RequestInit
     expect(init.signal).toBeInstanceOf(AbortSignal)
   })
 })

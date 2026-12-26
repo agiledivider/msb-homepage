@@ -30,6 +30,7 @@ import { ALL_WIDTHS } from '../src/lib/imageWidths.mjs'
 import legacyPaths from '../src/lib/legacy-paths.json'
 import { legacyMenuPaths, legacyViews } from '../src/lib/legacyMenu'
 import { securityHeaders } from '../src/lib/securityHeaders.mjs'
+import { textBefore } from '../src/lib/textBefore'
 
 const ROOT = process.cwd()
 const DIST = path.join(ROOT, 'dist')
@@ -60,9 +61,10 @@ const buildEnv = () => ({ ...process.env, STATIC_EXPORT: 'true', PORT })
  * manager, and this works identically on a dev machine.
  */
 const NEXT_BIN = path.join(ROOT, 'node_modules', '.bin', 'next')
+type Command = [program: string, ...args: string[]]
 const PKG_RUN = {
-  build: [NEXT_BIN, 'build'],
-  start: (port: string) => [NEXT_BIN, 'start', '-p', port],
+  build: (): Command => [NEXT_BIN, 'build'],
+  start: (port: string): Command => [NEXT_BIN, 'start', '-p', port],
 }
 
 /**
@@ -73,7 +75,7 @@ const PKG_RUN = {
  * so `/status` times out exactly when someone is watching a publish, the
  * debounce and nightly timers fire late, and the healthcheck can flap.
  */
-function run(argv: string[], env: NodeJS.ProcessEnv, onLine?: (line: string) => void): Promise<void> {
+function run(argv: Command, env: NodeJS.ProcessEnv, onLine?: (line: string) => void): Promise<void> {
   const [cmd, ...args] = argv
   return new Promise((resolve, reject) => {
     // Pipe rather than inherit when a caller wants to watch the output, and
@@ -244,8 +246,8 @@ async function collectRoutes() {
       const cutoff = startOfTodayBerlin()
       const dated = await publishedDocs('events', '&select[date]=true')
       const past = dated.flatMap((d) => (d.date ? [new Date(d.date)] : [])).filter((d) => d < cutoff)
-      const years = archiveYears(past)
-      for (const y of years.slice(1)) routes.add(archiveYearPath(y, years[0]))
+      const [newest, ...older] = archiveYears(past)
+      if (newest !== undefined) for (const y of older) routes.add(archiveYearPath(y, newest))
     }
     for (const doc of docs) {
       if (!doc.slug) continue
@@ -294,7 +296,7 @@ function safeDecode(p: string): string {
 }
 
 /** Strip the cache-tag query and undo HTML entity escaping. */
-const cleanUrl = (u: string) => safeDecode(u.split('?')[0].replace(/&amp;/g, '&'))
+const cleanUrl = (u: string) => safeDecode(textBefore(u, '?').replace(/&amp;/g, '&'))
 
 /**
  * Every media URL the snapshotted site actually *fetches*.
@@ -323,13 +325,13 @@ async function collectMediaRefs() {
 
     // Ladder variants: anywhere in the document.
     for (const match of text.match(mediaUrl) ?? []) {
-      const ladder = cleanUrl(match).match(/^(.*)@\d+\.webp$/i)
-      if (ladder) ladderBases.add(ladder[1])
+      const [, base] = cleanUrl(match).match(/^(.*)@\d+\.webp$/i) ?? []
+      if (base) ladderBases.add(base)
     }
 
     // Originals: only when an attribute actually points at one.
     for (const [, value] of text.matchAll(attribute)) {
-      for (const match of value.match(mediaUrl) ?? []) {
+      for (const match of value?.match(mediaUrl) ?? []) {
         const url = cleanUrl(match)
         if (!/@\d+\.webp$/i.test(url)) exact.add(url)
       }
@@ -340,12 +342,9 @@ async function collectMediaRefs() {
 
 /** Run `tasks` with a bounded number in flight. */
 async function pool<T>(items: T[], limit: number, fn: (item: T) => Promise<void>) {
-  let cursor = 0
+  const queue = items.values() // shared, so every item goes to one worker
   const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (cursor < items.length) {
-      const item = items[cursor++]
-      await fn(item)
-    }
+    for (const item of queue) await fn(item)
   })
   await Promise.all(workers)
 }
@@ -363,7 +362,7 @@ async function copyMedia() {
   log('Copying referenced media and generating the WebP ladder')
   const { exact, ladderBases } = await collectMediaRefs()
 
-  type Job = { src: string; prefixes: string[]; base: string }
+  type Job = { src: string; primary: string; aliases: string[]; base: string }
   const jobs: Job[] = []
   let copied = 0
   const seenBase = new Map<string, string>()
@@ -384,18 +383,18 @@ async function copyMedia() {
       }
 
       if (!RASTER_RE.test(rel)) continue
-      const wanted = prefixes.filter((p) => ladderBases.has(`${p}/${relNoExt}`))
-      if (wanted.length === 0) continue
+      const [primary, ...aliases] = prefixes.filter((p) => ladderBases.has(`${p}/${relNoExt}`))
+      if (!primary) continue
 
       // Two sources sharing a basename would resolve to the same ladder name.
-      const key = `${wanted[0]}/${relNoExt}`
+      const key = `${primary}/${relNoExt}`
       const clash = seenBase.get(key)
       if (clash) {
         console.warn(`  ! ${rel} and ${clash} both map to ${key}@<w>.webp — the later one wins`)
       }
       seenBase.set(key, rel)
 
-      jobs.push({ src, prefixes: wanted, base: relNoExt })
+      jobs.push({ src, primary, aliases, base: relNoExt })
     }
   }
 
@@ -403,14 +402,13 @@ async function copyMedia() {
   let done = 0
   emit({ stage: 'images', current: 0, total: jobs.length })
   await pool(jobs, CONCURRENCY, async (job) => {
-    const [primary, ...rest] = job.prefixes
     for (const width of ALL_WIDTHS) {
-      const dest = path.join(DIST, primary, `${job.base}@${width}.webp`)
+      const dest = path.join(DIST, job.primary, `${job.base}@${width}.webp`)
       await mkdir(path.dirname(dest), { recursive: true })
       await sharp(job.src).resize({ width, withoutEnlargement: true }).webp({ quality: WEBP_QUALITY }).toFile(dest)
       generated++
       // The same bytes are served under the other prefix(es).
-      for (const prefix of rest) {
+      for (const prefix of job.aliases) {
         const alias = path.join(DIST, prefix, `${job.base}@${width}.webp`)
         await mkdir(path.dirname(alias), { recursive: true })
         await cp(dest, alias)
@@ -701,7 +699,7 @@ export async function publishStatic(onProgress?: ProgressFn): Promise<{ ok: numb
   // `next`/`pnpm` directly rather than via pnpm when it isn't present — the
   // publisher image installs dependencies but not a package manager.
   emit({ stage: 'build', current: 0, total: 100 })
-  await run(PKG_RUN.build, buildEnv(), (line) => {
+  await run(PKG_RUN.build(), buildEnv(), (line) => {
     const hit = BUILD_MARKERS.find((m) => m.re.test(line))
     if (hit) emit({ stage: 'build', current: Math.round(hit.at * 100), total: 100, detail: hit.label })
   })

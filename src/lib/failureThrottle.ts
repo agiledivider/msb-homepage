@@ -65,8 +65,9 @@ export class FailureThrottle {
   retryAfter(door: Door, ip: string, now: number): number {
     const list = this.recent(door, `${door}:${ip}`, now)
     const { failures, windowMs } = this.limits[door]
-    if (list.length < failures) return 0
-    return Math.ceil((list[0] + windowMs - now) / 1000)
+    const [oldest] = list
+    if (oldest === undefined || list.length < failures) return 0
+    return Math.ceil((oldest + windowMs - now) / 1000)
   }
 
   /** Count a failure; true when this one closes the door (worth a log line). */

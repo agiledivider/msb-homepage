@@ -45,7 +45,7 @@ export const isOpeningTime = (title: string) => OPENING_RE.test(title) && !CLOSE
  * Makerbrunch - Diesen Sonntag geht es ab 10 Uhr weiter …"): keep the part
  * before the first " - ".
  */
-export const shortTitle = (title: string) => title.split(/\s+[-–]\s+/)[0].trim()
+export const shortTitle = (title: string) => title.replace(/\s+[-–]\s+.*$/s, '').trim()
 
 /** Fallback zone when a feed uses TZID=Europe/Berlin without shipping its VTIMEZONE. */
 const BERLIN_VTIMEZONE = [
@@ -89,8 +89,7 @@ const ymdFmt = new Intl.DateTimeFormat('en-CA', { timeZone: BERLIN_TZ }) // YYYY
 
 /** Berlin midnight of the day `now` falls on, as a UTC instant. */
 function startOfBerlinDay(now: Date): Date {
-  const [y, m, d] = ymdFmt.format(now).split('-').map(Number)
-  const guess = new Date(Date.UTC(y, m - 1, d))
+  const guess = new Date(`${ymdFmt.format(now)}T00:00:00Z`)
   // Berlin is UTC+1 or +2: midnight there is 22:00 or 23:00 UTC the day before.
   for (const offsetH of [1, 2]) {
     const candidate = new Date(guess.getTime() - offsetH * 3600_000)

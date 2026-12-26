@@ -12,7 +12,8 @@ import { ViewSwitcher } from './ViewSwitcher'
 const ym = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 const parseYm = (v: string | null): Date | null => {
   if (!v || !/^\d{4}-\d{2}$/.test(v)) return null
-  const [y, m] = v.split('-').map(Number)
+  const y = Number(v.slice(0, 4))
+  const m = Number(v.slice(5))
   return m >= 1 && m <= 12 ? new Date(y, m - 1, 1) : null
 }
 

@@ -11,6 +11,7 @@ import { findPublic, type PublicCollection } from '@/lib/publicData'
 import { loadReviewQueue } from '@/plugins/editorial/queues'
 import { EDITORIAL_SKIP } from '@/plugins/editorial/types'
 import { aLogin, type Doc, type Login, rest } from '../helpers/cmsRest'
+import { elementAt } from '../helpers/elementAt'
 
 const COLLECTIONS = ['blog', 'events', 'series', 'pages', 'workshops'] as const satisfies PublicCollection[]
 const CHANGED = /inzwischen geändert/
@@ -144,7 +145,7 @@ describe.each(COLLECTIONS)('review fields belong to reviewers (%s)', (collection
     const { docs } = await payload.findVersions({ collection, where: { parent: { equals: doc.id } } })
     await change(collection, doc.id, { title: 'Entwurf' })
 
-    await rest(editor.token, 'POST', `/${collection}/versions/${docs[0].id}`)
+    await rest(editor.token, 'POST', `/${collection}/versions/${elementAt(docs, 0).id}`)
 
     expect(await newest(collection, doc.id)).toMatchObject({
       title: 'Gelesen',
@@ -195,7 +196,7 @@ describe('restoring an old version', () => {
     const { docs } = await payload.findVersions({ collection: 'blog', where: { parent: { equals: doc.id } } })
     await decide('request-changes', 'blog', doc.id, doc.updatedAt, 'Bitte kürzen')
 
-    await rest(editor.token, 'POST', `/blog/versions/${docs[0].id}`)
+    await rest(editor.token, 'POST', `/blog/versions/${elementAt(docs, 0).id}`)
 
     expect(await newest('blog', doc.id)).toMatchObject({
       reviewStatus: 'changes_requested',
@@ -377,7 +378,7 @@ describe('the button in the form publishes what the form shows', () => {
     if (collection === 'workshops') form.makes = 0
     const change1: Record<string, unknown> = { ...later[collection] }
     if (collection === 'pages') {
-      const row = (form.layout as Doc[])[0]
+      const row = elementAt(form.layout as Doc[], 0)
       change1.layout = later.pages.layout.map((b, i) => (i === 0 ? { ...b, id: row.id } : b))
     }
     expect((await change(collection, doc.id, change1)).status).toBe(200)

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { textBefore } from '@/lib/textBefore'
 import { cleanPath, cleanStack, cleanText, shorten } from './clean'
 import { currentContext, type ErrorContext, newId } from './context'
 import { fingerprint } from './fingerprint'
@@ -91,7 +92,7 @@ const publicRoute = (routePath: string) => routePath.replace(/\/\([^)]*\)/g, '')
 
 /** Only the fixed start of a CMS address: what follows can be an id, a file or a token. */
 function cmsPlace(path: string): string {
-  const parts = path.split('?')[0].split('/').slice(1)
+  const parts = textBefore(path, '?').split('/').slice(1)
   const keep = parts[0] === 'admin' && /^(collections|globals)$/.test(parts[1] ?? '') ? 3 : 2
   const fixed = parts.slice(0, keep).filter((p) => /^[a-z][a-zA-Z-]{0,40}$/.test(p))
   return `/${fixed.join('/')}${parts.length > fixed.length ? '/…' : ''}`

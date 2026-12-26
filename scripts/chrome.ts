@@ -24,10 +24,10 @@ export async function launch() {
   const wsUrl = await new Promise<string>((resolve, reject) => {
     const t = setTimeout(() => reject(new Error('Chrome did not start (set CHROME_BIN?)')), 15_000)
     proc.stderr.on('data', (d: Buffer) => {
-      const m = /DevTools listening on (ws:\/\/\S+)/.exec(d.toString())
-      if (m) {
+      const [, url] = /DevTools listening on (ws:\/\/\S+)/.exec(d.toString()) ?? []
+      if (url) {
         clearTimeout(t)
-        resolve(m[1])
+        resolve(url)
       }
     })
     proc.on('error', reject)

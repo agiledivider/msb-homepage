@@ -60,10 +60,9 @@ const postDate = (p: Blog) =>
 /** "Reflowofen nur nach Einweisung" / "3 Maschinen nur nach Einweisung". */
 function briefingChip(machines: NonNullable<Workshop['machines']>): string | null {
   const restricted = machines.filter((m) => m.access !== 'free')
-  if (!restricted.length || restricted.length === machines.length) return null
-  return restricted.length === 1
-    ? `${restricted[0].name} nur nach Einweisung`
-    : `${restricted.length} Maschinen nur nach Einweisung`
+  const [first, ...more] = restricted
+  if (!first || restricted.length === machines.length) return null
+  return more.length ? `${restricted.length} Maschinen nur nach Einweisung` : `${first.name} nur nach Einweisung`
 }
 
 export function WorkshopPage({

@@ -12,6 +12,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { findPublic, type PublicCollection } from '@/lib/publicData'
 import { EDITORIAL_SKIP } from '@/plugins/editorial/types'
 import { aLogin, type Doc, rest } from '../helpers/cmsRest'
+import { elementAt } from '../helpers/elementAt'
 
 const COLLECTIONS = ['blog', 'events', 'series', 'pages', 'workshops'] as const satisfies PublicCollection[]
 const FILED = ['blog', 'events', 'pages'] as const
@@ -108,7 +109,7 @@ describe.each(COLLECTIONS)('an editor changing live content (%s)', (collection) 
     const bulk = await rest(editor, 'PATCH', `/${collection}?${only(doc)}`, { _status: 'draft' })
 
     expect(single.status).toBe(403)
-    expect(single.body.errors?.[0].message).toMatch(/Reviewer/)
+    expect(single.body.errors?.[0]?.message).toMatch(/Reviewer/)
     // the list view reads `docs` and `errors` of a failed bulk request
     expect(bulk.body).toMatchObject({ docs: [], errors: [{ message: expect.stringMatching(/Reviewer/) }] })
     expect((await online(collection, doc.id))?.title).toBe('Alt')
@@ -211,7 +212,7 @@ describe.each(COLLECTIONS)('a reviewer (%s)', (collection) => {
     const { docs } = await payload.findVersions({ collection, where: { parent: { equals: doc.id } } })
     await rest(reviewer, 'PATCH', `/${collection}/${doc.id}`, { title: 'Alt', _status: 'published' })
 
-    await rest(reviewer, 'POST', `/${collection}/versions/${docs[0].id}?draft=false`)
+    await rest(reviewer, 'POST', `/${collection}/versions/${elementAt(docs, 0).id}?draft=false`)
 
     expect((await online(collection, doc.id))?.title).toBe('Uralt')
   })
@@ -225,7 +226,7 @@ describe.each(COLLECTIONS)('a reviewer (%s)', (collection) => {
     })
     await rest(reviewer, 'PATCH', `/${collection}/${doc.id}`, { title: 'Neu', _status: 'published' })
 
-    const res = await rest(reviewer, 'POST', `/${collection}/versions/${docs[0].id}${query}`)
+    const res = await rest(reviewer, 'POST', `/${collection}/versions/${elementAt(docs, 0).id}${query}`)
 
     expect(res.status).toBe(200)
     expect((await online(collection, doc.id))?.title).toBe('Neu')

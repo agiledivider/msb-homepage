@@ -39,7 +39,8 @@ export function eventSignup(raw: string | null | undefined): Signup | undefined 
 function pretixEventPath(u: URL): string | undefined {
   if (u.origin !== PRETIX_ORIGIN) return undefined
   const parts = u.pathname.split('/').filter(Boolean)
-  const seriesDate = parts.length === 3 && /^\d+$/.test(parts[2])
+  const [, , dateId] = parts
+  const seriesDate = parts.length === 3 && dateId !== undefined && /^\d+$/.test(dateId)
   if (parts.length !== 2 && !seriesDate) return undefined
   return `/${parts.join('/')}/`
 }

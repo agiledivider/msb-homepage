@@ -36,8 +36,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // Older years of the events archive, one page each (S5.9); the newest is /events/archiv.
-  const years = await loadArchiveYears()
-  for (const y of years.slice(1)) entries.set(archiveYearPath(y, years[0]), undefined)
+  const [newest, ...older] = await loadArchiveYears()
+  if (newest !== undefined) for (const y of older) entries.set(archiveYearPath(y, newest), undefined)
 
   return [...entries].map(([path, lastModified]) => ({ url: `${base}${path}`, lastModified }))
 }

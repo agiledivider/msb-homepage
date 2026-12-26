@@ -125,7 +125,9 @@ async function moveBlock(db: Db, store: Store, tables: string[], page: number, b
 }
 
 async function convertPage(db: Db, store: Store, tables: string[], intros: Intro[]) {
-  const page = intros[0].parent
+  const [first] = intros
+  if (!first) throw new Error('a page without a "Verein Intro" has nothing to convert')
+  const page = first.parent
   const misplaced = intros.find((i) => i.path !== store.root)
   if (misplaced) throw new Error(`"Verein Intro" in an unexpected place (${misplaced.path})`)
 
@@ -134,9 +136,9 @@ async function convertPage(db: Db, store: Store, tables: string[], intros: Intro
 
   // An intro with value cards becomes two blocks, so everything below it moves down by one.
   let next = 0
-  const targets: number[] = []
-  for (const block of before) {
-    targets.push(next)
+  const moves: { block: Block; from: number; to: number }[] = []
+  for (const [from, block] of before.entries()) {
+    moves.push({ block, from, to: next })
     const intro = introOf(block)
     const cards = intro ? await rows(db, store, `${introTable(store)}_values`, intro.id, ['title', 'text']) : []
     next += cards.length ? 2 : 1
@@ -144,12 +146,12 @@ async function convertPage(db: Db, store: Store, tables: string[], intros: Intro
 
   // From the bottom up, so a block never lands on a position that is still taken.
   const expected: Block[] = []
-  for (const [from, block] of [...before.entries()].reverse()) {
+  for (const { block, from, to } of moves.reverse()) {
     const intro = introOf(block)
     if (intro) {
-      expected.unshift(...(await replaceIntro(db, store, intro, targets[from])))
+      expected.unshift(...(await replaceIntro(db, store, intro, to)))
     } else {
-      await moveBlock(db, store, tables, page, block, from, targets[from])
+      await moveBlock(db, store, tables, page, block, from, to)
       expected.unshift(block)
     }
   }
@@ -176,7 +178,7 @@ async function convertAll(db: Db, store: Store): Promise<number> {
     try {
       await convertPage(db, store, tables, ofPage)
     } catch (err) {
-      const where = `${ofPage[0].page}, ${store.page} id ${id}`
+      const where = `${ofPage[0]?.page}, ${store.page} id ${id}`
       const why = err instanceof Error ? (err.cause instanceof Error ? err.cause.message : err.message) : String(err)
       throw new Error(`Page ${where}: "Verein Intro" can't be converted, nothing was changed. ${why}`, { cause: err })
     }

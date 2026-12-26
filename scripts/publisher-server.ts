@@ -24,6 +24,7 @@ import { access, chmod, copyFile, mkdir, readFile, rm, writeFile } from 'node:fs
 import { createServer } from 'node:http'
 import path from 'node:path'
 import { promisify } from 'node:util'
+import { textBefore } from '../src/lib/textBefore'
 import { publishStatic } from './publish-static.js'
 
 const execFileAsync = promisify(execFile)
@@ -248,7 +249,7 @@ async function ensureRegistryAuth(): Promise<void> {
 
   const user = process.env.GHCR_USER
   const token = process.env.GHCR_TOKEN
-  const registry = IMAGE.split('/')[0]
+  const registry = textBefore(IMAGE, '/')
   const auths = user && token ? { [registry]: { auth: Buffer.from(`${user}:${token}`).toString('base64') } } : {}
   await writeFile(path.join(dir, 'config.json'), JSON.stringify({ auths }), { mode: 0o600 })
 }
@@ -273,13 +274,13 @@ async function pushImage(sha: string): Promise<string> {
   await copyFile(path.join(ROOT, 'nginx.conf'), path.join(stage, 'etc/nginx/conf.d/default.conf'))
   await execFileAsync('tar', ['-C', stage, '-cf', layer, '.'])
 
-  const tags = [`${IMAGE}:${TAG}`, `${IMAGE}:${sha}`]
-  await execFileAsync('crane', ['append', '--platform', PLATFORM, '-b', BASE_IMAGE, '-f', layer, '-t', tags[0]], {
+  const tag = `${IMAGE}:${TAG}`
+  await execFileAsync('crane', ['append', '--platform', PLATFORM, '-b', BASE_IMAGE, '-f', layer, '-t', tag], {
     maxBuffer: 32 * 1024 * 1024,
   })
   // Same digest, second name — cheap, and gives us a rollback tag.
-  await execFileAsync('crane', ['tag', tags[0], sha])
-  return tags.join(', ')
+  await execFileAsync('crane', ['tag', tag, sha])
+  return `${tag}, ${IMAGE}:${sha}`
 }
 
 /**
@@ -344,19 +345,20 @@ async function runPublish(reason: string): Promise<Result> {
   const setStage = (stage: string, current?: number, total?: number, detail?: string) => {
     const stages = activeStages()
     const i = stages.findIndex((s) => s.key === stage)
-    if (i === -1) return // unknown stage — leave the last known progress alone
+    const active = stages[i]
+    if (!active) return // unknown stage — leave the last known progress alone
     const totalWeight = stages.reduce((n, s) => n + s.weight, 0)
     const before = stages.slice(0, i).reduce((n, s) => n + s.weight, 0)
     const within = total ? Math.min(1, (current ?? 0) / total) : 0
     state.progress = {
       stage,
-      label: stages[i].label,
+      label: active.label,
       step: i + 1,
       steps: stages.length,
       current,
       total,
       detail,
-      fraction: Math.min(1, (before + stages[i].weight * within) / totalWeight),
+      fraction: Math.min(1, (before + active.weight * within) / totalWeight),
     }
   }
 

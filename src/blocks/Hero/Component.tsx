@@ -8,6 +8,7 @@ import type { MediaResource } from '../../components/Media'
 import { Polaroid } from '../../components/Polaroid'
 import { TitleText } from '../../components/TitleText'
 import { BTN_ON_DARK_HOVER, BTN_ON_DARK_SECONDARY } from '../../components/ui'
+import { textBefore } from '../../lib/textBefore'
 import type { LinkValue } from '../fields'
 
 export type Face = {
@@ -419,9 +420,13 @@ export function HeroComponent({
                 }}
               >
                 <b>{String(i + 1).padStart(2, '0')}</b>{' '}
-                {(face.pillLabel || face.eyebrow || face.badge || `Slide ${i + 1}`)
-                  .replace(/^[^A-Za-z0-9ÄÖÜäöü]+/, '')
-                  .split('·')[0]
+                {textBefore(
+                  (face.pillLabel || face.eyebrow || face.badge || `Slide ${i + 1}`).replace(
+                    /^[^A-Za-z0-9ÄÖÜäöü]+/,
+                    '',
+                  ),
+                  '·',
+                )
                   .trim()
                   .toUpperCase()}
               </button>

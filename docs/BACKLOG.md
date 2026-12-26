@@ -901,10 +901,13 @@ CI only builds and pushes images; lint, typecheck, tests and a vulnerability sca
 
 **Implementation notes:** `.github/workflows/ci.yml` (was `build-images.yml`): `gate` (generate types, lint, typecheck, test) on every push and PR; image builds only on `main` and `needs: gate`; Trivy scans the lockfile and each pushed image, report-only, in the job summary. `audit.yml`: weekly `pnpm audit --prod --audit-level high`, red while advisories remain. Actions pinned by SHA; `renovate.json` groups updates weekly (needs the Renovate app). Verified 2026-11-23: a deliberately red test on a PR failed the gate and skipped the builds; `main` went green and pushed all three images.
 
-### ⏳ S6.3 — Stricter TypeScript catches missing data (M)
+### ✅ S6.3 — Stricter TypeScript catches missing data (M) — 2026-12-27
+**Status:** ✅ done 2026-12-27 (Falk).
 `tsconfig.json` lacks `noUncheckedIndexedAccess`, `noImplicitOverride` and `verbatimModuleSyntax` (explicitly `false`). The playbook strict flags should be on, with existing errors fixed.
 
 **AC:** `pnpm typecheck` passes with the flags enabled.
+
+**Implementation notes:** all three flags are on, kept on by `tests/fitness/strict-typescript.test.ts`; nothing is silenced with `!` or a cast. One latent bug found: an impossible start date made a series page fail (`rhythmText`). New migrations come from `pnpm migrate:create`, because Payload's own template doesn't pass the typecheck. `scripts/publisher-server.ts` was typechecked but not run.
 
 ### ⏳ S6.4 — Commits and edits are checked locally (S)
 No git hooks: no Conventional-Commit / no-AI-trailer check, no pre-commit lint, no Biome-on-edit hook for Claude. `pnpm setup:hooks` should install the playbook's `commit-msg` and `pre-commit` hooks; `.claude/settings.json` runs Biome on edited files.

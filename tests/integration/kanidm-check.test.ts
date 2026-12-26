@@ -7,7 +7,9 @@ import { randomUUID } from 'node:crypto'
 import { type SQLiteAdapter, sql } from '@payloadcms/db-sqlite'
 import { createLocalReq, type Payload, type PayloadRequest } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { textBefore } from '@/lib/textBefore'
 import type { KanidmCheckConfig } from '@/plugins/kanidmCheck/directory'
+import { elementAt } from '../helpers/elementAt'
 
 // Read when the config module loads, so set before the dynamic imports below.
 process.env.PASSWORD_LOGIN = 'off'
@@ -88,7 +90,7 @@ const signIn = async (person: Person) => {
   const req = { method: 'GET', query: { code: 'c' }, headers: new Headers(), payload, context: {} }
   const res = await callback(req as unknown as PayloadRequest)
   if (res.headers.get('Location') !== '/admin') return null
-  return new Headers({ Cookie: (res.headers.get('Set-Cookie') ?? '').split(';')[0], 'Sec-Fetch-Site': 'same-origin' })
+  return new Headers({ Cookie: textBefore(res.headers.get('Set-Cookie') ?? '', ';'), 'Sec-Fetch-Site': 'same-origin' })
 }
 const aPerson = (group: string | null): Person => {
   const sub = randomUUID()
@@ -103,7 +105,7 @@ const signedIn = async (group: string) => {
 }
 
 const account = async (person: { email: string }) =>
-  (await payload.find({ collection: 'users', where: { email: { equals: person.email } }, depth: 1 })).docs[0]
+  elementAt((await payload.find({ collection: 'users', where: { email: { equals: person.email } }, depth: 1 })).docs, 0)
 const rolesOf = async (person: { email: string }) =>
   ((await account(person)).roles ?? []).map((r) => (r as { name: string }).name).sort()
 const isLoggedIn = async (headers: Headers) => (await payload.auth({ headers })).user !== null
@@ -245,7 +247,7 @@ it('asks Kanidm once a night, with the token in the header only', async () => {
   expect(await runKanidmCheck(payload, CONFIG, now)).toBe('ok')
   expect(await runKanidmCheck(payload, CONFIG, new Date(now.getTime() + 60 * 60_000))).toBe('not-due')
   expect(searches).toHaveLength(1)
-  const { url, init } = searches[0]
+  const { url, init } = elementAt(searches, 0)
   expect(url).toBe('https://idm.test.invalid/v1/raw/search')
   expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer fake.api.token')
   expect(String(init?.body)).not.toContain('fake.api.token')
@@ -253,8 +255,11 @@ it('asks Kanidm once a night, with the token in the header only', async () => {
 
 describe('accounts for password login', () => {
   const aLocalAdmin = async (email: string, sub?: string) => {
-    const role = (await payload.find({ collection: 'roles', where: { name: { equals: 'Administrator' } } })).docs[0]
-    const user = await payload.create({ collection: 'users', data: { email, sub, roles: [role.id] } as never })
+    const { docs } = await payload.find({ collection: 'roles', where: { name: { equals: 'Administrator' } } })
+    const user = await payload.create({
+      collection: 'users',
+      data: { email, sub, roles: [elementAt(docs, 0).id] } as never,
+    })
     // with password login off, only an update stores a password
     await payload.update({ collection: 'users', id: user.id, data: { password: 'local-password' } })
     return user
@@ -294,7 +299,7 @@ describe('when in doubt, nobody loses anything', () => {
     [
       'the account may not see the people',
       'bad-answer',
-      (entries) => Response.json({ entries: entries.filter((e) => e.attrs.class.includes('group')) }),
+      (entries) => Response.json({ entries: entries.filter((e) => e.attrs.class?.includes('group')) }),
     ],
   ]
   it.each(cases)('%s', async (_name, reason, broken) => {

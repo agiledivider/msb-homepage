@@ -15,6 +15,7 @@ import {
 import { startSeriesDatesTimer } from '@/lib/seriesDatesTimer'
 import type { Series } from '@/payload-types'
 import { EDITORIAL_SKIP } from '@/plugins/editorial/types'
+import { elementAt } from '../helpers/elementAt'
 
 const NOW = new Date('2030-01-01T09:00:00.000Z') // a Tuesday
 const QUIET = { context: { [EDITORIAL_SKIP]: true, [SKIP_SERIES_DATES]: true } } as const
@@ -69,7 +70,7 @@ describe('a live series with a rule', () => {
     expect(created.at(-1)).toBe('2030-03-26')
     expect(created).toHaveLength(13)
 
-    const first = (await datesOf(s))[0]
+    const first = elementAt(await datesOf(s), 0)
     expect(first).toMatchObject({
       title: 'Offene Tür',
       slug: 'sd-weekly-2030-01-01',
@@ -125,7 +126,7 @@ describe('a live series with a rule', () => {
     expect(skips.docs.map((x) => x.date.slice(0, 10))).toEqual(['2030-01-15'])
     expect(await generateDatesFor(payload, s, { now: NOW })).toEqual([])
 
-    await payload.delete({ collection: 'series-skips', id: skips.docs[0].id })
+    await payload.delete({ collection: 'series-skips', id: elementAt(skips.docs, 0).id })
     expect(await generateDatesFor(payload, s, { now: NOW })).toEqual(['2030-01-15'])
   })
 

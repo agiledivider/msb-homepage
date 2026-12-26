@@ -11,12 +11,12 @@ const on = (day: string, name: string, overrides: Partial<Turn> = {}): Row => ({
   ...overrides,
 })
 const off = (row: Row): Row => ({ ...row, cancelled: true })
-const weekly = [
+const weekly: [Row, Row, Row] = [
   on('2027-01-05', 'Tür 1', { series: 1 }),
   on('2027-01-12', 'Tür 2', { series: 1 }),
   on('2027-01-19', 'Tür 3', { series: 1 }),
 ]
-const sameDay = [
+const sameDay: [Row, Row, Row] = [
   on('2027-01-05', 'abends', { series: 1, time: '18–20' }),
   on('2027-01-05', 'morgens', { series: 1, time: '10–12' }),
   on('2027-01-12', 'nächste Woche', { series: 1, time: '10–12' }),
@@ -171,7 +171,8 @@ describe('the start page shows', () => {
 
 describe('the list with three places', () => {
   const now = new Date('2027-01-01T10:00:00Z')
-  const series = [1, 2, 3, 4].map((n) => on(`2027-01-0${n + 1}`, `Reihe ${n}`, { series: n }))
+  const aSeries = (n: number) => on(`2027-01-0${n + 1}`, `Reihe ${n}`, { series: n })
+  const series: [Row, Row, Row, Row] = [aSeries(1), aSeries(2), aSeries(3), aSeries(4)]
   const names = (events: Row[], at = now) => startPageList(events, at, 3).map((e) => e.name)
 
   it.each<[string, Row[], string[]]>([
@@ -197,7 +198,7 @@ describe('the list with three places', () => {
     expect(names(events, new Date('2027-02-05T10:00:00Z'))).toEqual(['Reihe 5', 'Reihe 6', 'LAN-Party'])
   })
   // S5.34
-  const pair = (day: number, series: number) => [
+  const pair = (day: number, series: number): [Row, Row] => [
     off(on(`2027-01-0${day}`, `Reihe ${series} fällt aus`, { series })),
     on(`2027-01-1${day}`, `Reihe ${series} danach`, { series }),
   ]

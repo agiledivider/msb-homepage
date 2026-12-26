@@ -18,7 +18,7 @@ pnpm backlog:summary         # after any docs/BACKLOG.md edit (pnpm test fails o
 pnpm deps:check | deps:update        # outdated + vulnerable packages | raise all but the held-back ones (docs/UPDATES.md)
 pnpm security:scan           # the daily security check by hand, writes nothing (needs Docker)
 pnpm generate:types          # after any collection/field change
-pnpm payload migrate:create <name>   # after any schema change, then dev:restart (runs payload migrate)
+pnpm migrate:create <name>   # after any schema change, then dev:restart (runs payload migrate)
 pnpm publish:static          # snapshot the public site into dist/ (docs/STATIC.md)
 pnpm release:app | release:static    # build + push images (DEPLOY.md); release:app runs migrate:check first
 pnpm migrate:check [backup.enc|msb.db]   # migrations + prod seed on a copy of real data (default: newest backup in ~/Downloads, passphrase from .env)

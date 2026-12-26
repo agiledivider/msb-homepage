@@ -23,7 +23,8 @@ const BUDGET_S = 5 * 60
 const TAIL_LINES = 40
 const KILL_AFTER_MS = 5_000
 
-export type Step = { name: string; command: string[] }
+export type Command = [program: string, ...args: string[]]
+export type Step = { name: string; command: Command }
 export type Result = { name: string; ok: boolean; seconds: number; log: string }
 export type Run = { commit: string; uncommittedChanges: boolean; startedAt: Date; seconds: number }
 type LogOf = (r: Result) => string
@@ -49,7 +50,8 @@ export async function runStep(step: Step, logDir: string): Promise<Result> {
   const { FORCE_COLOR: _, ...env } = process.env
   const ok = await new Promise<boolean>((resolve) => {
     // detached: an own process group, so the step can be stopped with all its workers
-    const child = spawn(step.command[0], step.command.slice(1), {
+    const [program, ...args] = step.command
+    const child = spawn(program, args, {
       stdio: ['ignore', out, out],
       env: { ...env, NO_COLOR: '1' },
       detached: true,

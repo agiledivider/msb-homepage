@@ -21,6 +21,7 @@
     "release:static": "scripts/release-static.sh",
     "release:app": "scripts/release-app.sh",
     "migrate:check": "scripts/migrate-check.sh",
+    "migrate:create": "tsx scripts/migrate-create.ts",
     "publisher": "tsx scripts/publisher-server.ts",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",

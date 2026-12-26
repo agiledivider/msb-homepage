@@ -19,7 +19,7 @@ const anEvent = (overrides: Partial<EventVM> = {}): EventVM => ({
 const phoneLine = (event: EventVM) =>
   /<p class="[^"]*md:hidden[^"]*">(.*?)<\/p>/
     .exec(renderToStaticMarkup(createElement(ListView, { events: [event] })))?.[1]
-    .replace(/<[^>]*>/g, '')
+    ?.replace(/<[^>]*>/g, '')
 
 describe('event list on phones', () => {
   it('names time and place', () => {

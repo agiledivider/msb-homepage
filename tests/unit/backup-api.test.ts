@@ -32,6 +32,7 @@ import {
   tokenMatches,
   validPassphrase,
 } from '../../scripts/backup/backup-api.mjs'
+import { elementAt } from '../helpers/elementAt'
 
 const PREVIEW = {
   integrity: 'ok' as const,
@@ -75,15 +76,15 @@ describe('parseSnapshots', () => {
     ['a negative size', { summary: { total_bytes_processed: -1 } }],
     ['a size that is not a number', { summary: { total_bytes_processed: '12' } }],
   ])('has an unknown size for %s', (_label, over) => {
-    expect(parseSnapshots([resticSnapshot(over)])[0].sizeBytes).toBeNull()
+    expect(parseSnapshots([resticSnapshot(over)])[0]?.sizeBytes).toBeNull()
   })
 
   it('marks the safety backup a restore took', () => {
-    expect(parseSnapshots([resticSnapshot({ tags: ['msb', 'before-restore'] })])[0].beforeRestore).toBe(true)
+    expect(parseSnapshots([resticSnapshot({ tags: ['msb', 'before-restore'] })])[0]?.beforeRestore).toBe(true)
   })
 
   it('derives the short id when restic leaves it out', () => {
-    expect(parseSnapshots([resticSnapshot({ short_id: undefined })])[0].shortId).toBe('a1b2c3d4')
+    expect(parseSnapshots([resticSnapshot({ short_id: undefined })])[0]?.shortId).toBe('a1b2c3d4')
   })
 
   it.each([
@@ -211,10 +212,10 @@ describe('unchanged backups (S9.3)', () => {
       log: () => {},
     })
     const first = await compare(snaps('b', 'a'), 20)
-    expect(first[0].unchanged).toBeNull()
+    expect(first[0]?.unchanged).toBeNull()
     finish(true)
     await new Promise((r) => setTimeout(r, 0))
-    expect((await compare(snaps('b', 'a'), 20))[0].unchanged).toBe(true)
+    expect((await compare(snaps('b', 'a'), 20))[0]?.unchanged).toBe(true)
   })
 
   it('leaves a pair unmarked when restic fails, and logs it', async () => {
@@ -227,7 +228,7 @@ describe('unchanged backups (S9.3)', () => {
       save: async () => {},
       log: (m: string) => logs.push(m),
     })
-    expect((await compare(snaps('b', 'a')))[0].unchanged).toBeNull()
+    expect((await compare(snaps('b', 'a')))[0]?.unchanged).toBeNull()
     expect(logs.join()).toContain('repository is locked')
   })
 })
@@ -593,7 +594,7 @@ describe('POST /backups/<id>/download (S8.2)', () => {
   afterEach(() => new Promise<void>((done) => (server ? server.close(() => done()) : done())))
 
   const PASS = 'k7mq-x3pz-9cdr-wv4h-tn2e-fa8b'
-  const SNAP = parseSnapshots([resticSnapshot()])[0]
+  const SNAP = elementAt(parseSnapshots([resticSnapshot()]), 0)
   const start = async () => {
     const dumped: string[] = []
     const logs: string[] = []
@@ -756,7 +757,7 @@ describe('preview and restore (S8.3)', () => {
   let server: Server | undefined
   afterEach(() => new Promise<void>((done) => (server ? server.close(() => done()) : done())))
 
-  const SNAP = parseSnapshots([resticSnapshot()])[0]
+  const SNAP = elementAt(parseSnapshots([resticSnapshot()]), 0)
   const start = async (running: unknown = null) => {
     const restored: [string, string | null][] = []
     const inspected: string[] = []

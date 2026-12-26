@@ -2,7 +2,7 @@ import type { Entry } from './entry'
 import type { DayCounts } from './files'
 
 /** All occurrences of the same error, as one row on the errors page. */
-export type ErrorGroup = { group: string; count: number; first: number; last: number; latest: Entry[] }
+export type ErrorGroup = { group: string; count: number; first: number; last: number; latest: [Entry, ...Entry[]] }
 
 const SHOWN_PER_GROUP = 5
 
@@ -12,11 +12,14 @@ export function groupErrors(entries: Entry[], days: DayCounts[], since: number):
   const recent = entries.filter((e) => Date.parse(e.at) >= since).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
   for (const entry of recent) {
     const at = Date.parse(entry.at)
-    const group = groups.get(entry.group) ?? { group: entry.group, count: 0, first: at, last: at, latest: [] }
+    const group = groups.get(entry.group)
+    if (!group) {
+      groups.set(entry.group, { group: entry.group, count: 1, first: at, last: at, latest: [entry] })
+      continue
+    }
     group.count++
     group.first = at
     if (group.latest.length < SHOWN_PER_GROUP) group.latest.push(entry)
-    groups.set(entry.group, group)
   }
   for (const { more } of days) {
     for (const [id, { count, last }] of Object.entries(more)) {

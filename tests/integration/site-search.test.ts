@@ -90,7 +90,7 @@ describe('site search', () => {
       ['Einweisung von morgen', false],
       ['Einweisung von gestern', true],
     ])
-    expect(hits[0].snippet.some((s) => s.hit && s.text === WORD)).toBe(true)
+    expect(hits[0]?.snippet.some((s) => s.hit && s.text === WORD)).toBe(true)
   })
 
   it('finds nothing for an empty or one-letter query', async () => {

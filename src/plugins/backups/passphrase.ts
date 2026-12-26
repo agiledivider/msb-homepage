@@ -25,7 +25,7 @@ export function generatePassphrase(
   const chars: string[] = []
   while (chars.length < LENGTH) {
     for (const byte of random(new Uint8Array(LENGTH * 2))) {
-      if (byte < limit && chars.length < LENGTH) chars.push(PASSPHRASE_ALPHABET[byte % n])
+      if (byte < limit && chars.length < LENGTH) chars.push(PASSPHRASE_ALPHABET.charAt(byte % n))
     }
   }
   const groups: string[] = []

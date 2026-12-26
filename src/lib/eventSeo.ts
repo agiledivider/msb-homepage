@@ -12,7 +12,8 @@ const monthName = new Intl.DateTimeFormat('de-DE', { month: 'long', timeZone: BE
 
 /** Many old titles end in their date: "… am 17.11.2018", "(25.04 - 26.04.2026)", "23. und 24. November 2024". */
 function namesItsDate(title: string, date: string): boolean {
-  const [year, month, day] = berlinDay(new Date(date)).split('-')
+  const iso = berlinDay(new Date(date)) // YYYY-MM-DD
+  const [year, month, day] = [iso.slice(0, 4), iso.slice(5, 7), iso.slice(8)]
   const months = `0?${Number(month)}\\b|${monthName.format(new Date(date))}`
   // The day, then the month, then the year; between them only what a range of days needs.
   const pattern = `\\b0?${Number(day)}\\b[\\d\\s.&+–-]*(?:und [\\d\\s.]*)?(?:${months})[\\d\\s.&+–-]*?\\b(?:${year}|${year.slice(2)})\\b`

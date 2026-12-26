@@ -7,6 +7,7 @@ import type { Payload } from 'payload'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { EDITORIAL_SKIP } from '@/plugins/editorial/types'
 import { INITIAL_SERIES, seedInitialSeries } from '@/seed/series'
+import { elementAt } from '../helpers/elementAt'
 
 const SKIP = { context: { [EDITORIAL_SKIP]: true } } as const
 let payload: Payload
@@ -25,7 +26,10 @@ const anEvent = (slug: string, overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 })
 const event = async (slug: string, draft = false) =>
-  (await payload.find({ collection: 'events', where: { slug: { equals: slug } }, draft, depth: 0, limit: 1 })).docs[0]
+  elementAt(
+    (await payload.find({ collection: 'events', where: { slug: { equals: slug } }, draft, depth: 0, limit: 1 })).docs,
+    0,
+  )
 const seriesId = async (slug: string) =>
   (await payload.find({ collection: 'series', where: { slug: { equals: slug } }, draft: true, limit: 1 })).docs[0]?.id
 

@@ -119,8 +119,8 @@ describe('media:upload talks to the CMS like Claude does', () => {
     expect(res.mediaId).toBe(42)
     expect(cms.calls.map((c) => c.body.method)).toEqual(['initialize', 'tools/call'])
     expect(cms.calls.every((c) => c.headers.authorization === 'Bearer test-key')).toBe(true)
-    expect(cms.calls[1].headers['mcp-session-id']).toBe('session-1')
-    expect(cms.calls[1].body.params).toMatchObject({
+    expect(cms.calls[1]?.headers['mcp-session-id']).toBe('session-1')
+    expect(cms.calls[1]?.body.params).toMatchObject({
       name: 'uploadMedia',
       arguments: { data: file.data.toString('base64'), filename: 'drucker.jpg', alt: 'Ein Drucker', aiLabel: 'none' },
     })

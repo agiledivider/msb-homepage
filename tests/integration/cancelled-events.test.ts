@@ -20,6 +20,7 @@ import { startPageEvents } from '@/lib/startPageEvents'
 import type { Event, Series } from '@/payload-types'
 import { EDITORIAL_SKIP } from '@/plugins/editorial/types'
 import { aLogin, type Doc, rest } from '../helpers/cmsRest'
+import { elementAt } from '../helpers/elementAt'
 import { aNewDraft, anEntry } from '../helpers/entries'
 
 const day = (d: string) => `${d}T12:00:00.000Z`
@@ -212,7 +213,9 @@ describe('a cancelled date of a series', () => {
   it('stays cancelled, follows the series otherwise and is not created again', async () => {
     const series = await aSeries()
     await generateDatesFor(payload, series, { now: NOW })
-    const [first, ...others] = await datesOf(series)
+    const dates = await datesOf(series)
+    const first = elementAt(dates, 0)
+    const others = dates.slice(1)
     await submit(first.id, { cancelled: true, cancelReason: 'Krank.' })
     await approve(first.id)
     expect((await online(first.id)).seriesOverrides).toEqual([])

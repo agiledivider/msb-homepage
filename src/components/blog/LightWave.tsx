@@ -14,7 +14,7 @@ export function LightWave({ children }: { children: ReactNode }) {
     if (!ref.current) return
     const seen = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return
+        if (!entry?.isIntersecting) return
         setLit(true)
         seen.disconnect()
       },

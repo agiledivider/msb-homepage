@@ -86,10 +86,7 @@ function Tile({ e }: { e: EventVM }) {
  */
 export function TilesView({ events }: { events: EventVM[] }) {
   const cols = useColumns()
-  const columns: EventVM[][] = Array.from({ length: cols }, () => [])
-  events.forEach((e, i) => {
-    columns[i % cols].push(e)
-  })
+  const columns = Array.from({ length: cols }, (_, ci) => events.filter((_, i) => i % cols === ci))
 
   return (
     <div className="flex items-start gap-5">

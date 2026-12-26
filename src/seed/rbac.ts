@@ -23,15 +23,17 @@ const create = (payload: Payload, collection: string, data: object) =>
 
 const permId = async (payload: Payload, name: string) => {
   const ex = await find(payload, 'permissions', { name: { equals: name } })
-  if (ex.totalDocs > 0) return ex.docs[0].id
+  const [existing] = ex.docs
+  if (existing) return existing.id
   return (await create(payload, 'permissions', { type: 'single', name })).id
 }
 
 const roleId = async (payload: Payload, name: string, permissions: unknown[]) => {
   const ex = await find(payload, 'roles', { name: { equals: name } })
-  if (ex.totalDocs > 0) {
-    await payload.update({ collection: 'roles' as never, id: ex.docs[0].id, data: { permissions } as never })
-    return ex.docs[0].id
+  const [existing] = ex.docs
+  if (existing) {
+    await payload.update({ collection: 'roles' as never, id: existing.id, data: { permissions } as never })
+    return existing.id
   }
   return (await create(payload, 'roles', { name, permissions })).id
 }

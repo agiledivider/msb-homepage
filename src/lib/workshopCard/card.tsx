@@ -35,7 +35,7 @@ async function readAssets(): Promise<Assets> {
   return {
     font,
     logo: `data:image/png;base64,${logo.toString('base64')}`,
-    colours: new Map(tokens.map(([, name, hex]) => [name, hex])),
+    colours: new Map(tokens.flatMap(([, name, hex]) => (name && hex ? [[name, hex]] : []))),
   }
 }
 

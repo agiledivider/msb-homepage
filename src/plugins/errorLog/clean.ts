@@ -5,6 +5,8 @@
  * removed, and what looks like code is kept.
  */
 
+import { textBefore } from '@/lib/textBefore'
+
 const REMOVED = '[entfernt]'
 const DOTS = '…'
 const MAX_INPUT = 20_000 // the patterns below never see more than this
@@ -128,12 +130,14 @@ const cleanSegment = (segment: string, before: string | undefined): string => {
 
 /** The path as it was requested, but only the names of query parameters, never their values. */
 export function cleanPath(path: string, secrets: string[] = []): string {
-  const [address, query = ''] = withoutSecrets(path.slice(0, 2_000), secrets).split('#')[0].split('?', 2)
+  const requested = textBefore(withoutSecrets(path.slice(0, 2_000), secrets), '#')
+  const address = textBefore(requested, '?')
+  const query = textBefore(requested.slice(address.length + 1), '?')
   const segments = address.replace(/^https?:\/\/[^/]*/i, '').split('/')
   const pathname = segments.map((s, i) => cleanSegment(s, segments[i - 1])).join('/') || '/'
   const names = query
     .split('&')
-    .map((pair) => decoded(pair.split('=')[0]))
+    .map((pair) => decoded(textBefore(pair, '=')))
     .filter((name) => /^[a-z][\w[\].-]{0,39}$/i.test(name) && !looksRandom(name) && name !== '_rsc')
     .slice(0, MAX_QUERY_NAMES)
   const whole = names.length > 0 ? `${pathname}?${names.map((n) => `${n}=${DOTS}`).join('&')}` : pathname

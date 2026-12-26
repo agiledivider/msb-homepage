@@ -42,7 +42,7 @@ describe('members-only marker', () => {
   it('reaches the /events views and the workshop sidebar', () => {
     expect(toEventVM(anEvent({ membersOnly: true })).membersOnly).toBe(true)
     expect(toEventVM(anEvent({ membersOnly: null })).membersOnly).toBe(false)
-    expect(eventsToList([anEvent({ membersOnly: true })])[0].membersOnly).toBe(true)
+    expect(eventsToList([anEvent({ membersOnly: true })])[0]?.membersOnly).toBe(true)
   })
 
   it('says the words, also in the icon-only form for screen readers', () => {

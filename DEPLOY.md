@@ -498,11 +498,11 @@ byte-identical, site and images served (B1); `pnpm backup:test` covers it.
 
 ## Schema changes
 
-The app uses SQLite `push` in **dev only**. In prod it applies **migrations**.
+Every database is built by **migrations**, in dev and in prod (D-010).
 After changing collections/fields, generate a new migration and commit it:
 
 ```bash
-pnpm payload migrate:create <name>
+pnpm migrate:create <name>
 ```
 
 It'll be applied automatically on the next container start.

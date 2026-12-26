@@ -11,6 +11,7 @@ import { getPayloadClient } from '@/lib/getPayload'
 import type { Media } from '@/payload-types'
 import { a, doc, p } from '@/seed/lexical'
 import { aLogin, rest } from '../helpers/cmsRest'
+import { elementAt } from '../helpers/elementAt'
 import { aMedium, aNewDraft, anEntry } from '../helpers/entries'
 
 let payload: Payload
@@ -176,7 +177,7 @@ describe('deleting several media at once', () => {
     const find = vi.spyOn(payload, 'find')
     const scans = () => find.mock.calls.filter(([args]) => args.collection === 'series' && !args.where).length
 
-    await deleteMany(media[0])
+    await deleteMany(elementAt(media, 0))
     const once = scans()
     await deleteMany(...media)
 

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { evidence, type Result, runLane, type Step, stepLine, summary, takeLock, writeJson } from '../../scripts/gate'
+import { elementAt } from '../helpers/elementAt'
 
 const aTempDir = () => mkdtempSync(path.join(tmpdir(), 'msb-gate-test-'))
 const aStep = (name: string, js: string): Step => ({ name, command: [process.execPath, '-e', js] })
@@ -31,8 +32,8 @@ describe('runLane', () => {
     )
     expect(results.map((r) => r.ok)).toEqual([false, false, true])
     expect(seen).toEqual(['bad', 'missing', 'good'])
-    expect(readFileSync(results[0].log, 'utf8')).toBe('out\nerr\n')
-    expect(readFileSync(results[1].log, 'utf8')).toContain('could not start')
+    expect(readFileSync(elementAt(results, 0).log, 'utf8')).toBe('out\nerr\n')
+    expect(readFileSync(elementAt(results, 1).log, 'utf8')).toContain('could not start')
   })
 })
 

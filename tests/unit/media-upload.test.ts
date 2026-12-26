@@ -93,6 +93,7 @@ const fakeNet = (sites: Record<string, Site>): FetchDeps & { connected: string[]
         if (err) return fail(err)
         connected.push(url.href)
         const site = sites[url.hostname]
+        if (!site) throw new Error(`no answer prepared for ${url.hostname}`)
         const res = Object.assign(Readable.from(site.body ? [Buffer.from(site.body)] : []), {
           statusCode: site.status ?? 200,
           headers: site.headers ?? {},

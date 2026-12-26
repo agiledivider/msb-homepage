@@ -7,6 +7,7 @@
 import { SignJWT } from 'jose'
 import type { Payload, PayloadRequest } from 'payload'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { textBefore } from '@/lib/textBefore'
 
 // Read when the config module loads, so set before the dynamic import below.
 process.env.PASSWORD_LOGIN = 'off'
@@ -55,7 +56,10 @@ describe('someone removed from the CMS is out on their next request (S2.12)', ()
       payload,
       context: {},
     } as unknown as PayloadRequest)
-    return new Headers({ Cookie: (res.headers.get('Set-Cookie') ?? '').split(';')[0], 'Sec-Fetch-Site': 'same-origin' })
+    return new Headers({
+      Cookie: textBefore(res.headers.get('Set-Cookie') ?? '', ';'),
+      'Sec-Fetch-Site': 'same-origin',
+    })
   }
   const whoIs = async (headers: Headers) =>
     (await payload.auth({ headers })).user as unknown as { id: number; email: string; roles: { name: string }[] } | null

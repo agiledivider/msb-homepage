@@ -24,7 +24,8 @@ const LEGACY_DIR = path.resolve(process.cwd(), 'uploads', 'legacy')
 /** Ensure a legacy image exists in the media library (create from uploads/legacy). */
 async function mediaId(payload: Payload, filename: string, alt: string) {
   const ex = await payload.find({ collection: 'media', where: { filename: { equals: filename } }, limit: 1 })
-  if (ex.totalDocs) return ex.docs[0].id
+  const [existing] = ex.docs
+  if (existing) return existing.id
   const doc = await payload.create({
     collection: 'media',
     data: { alt },
@@ -39,8 +40,9 @@ async function mediaId(payload: Payload, filename: string, alt: string) {
 
 async function upsert(payload: Payload, collection: 'blog' | 'events', slug: string, data: object) {
   const ex = await payload.find({ collection, where: { slug: { equals: slug } }, limit: 1 })
-  if (ex.totalDocs) {
-    await payload.update({ collection, id: ex.docs[0].id, data: data as never, ...SKIP })
+  const [existing] = ex.docs
+  if (existing) {
+    await payload.update({ collection, id: existing.id, data: data as never, ...SKIP })
   } else {
     await payload.create({ collection, data: data as never, ...SKIP })
   }

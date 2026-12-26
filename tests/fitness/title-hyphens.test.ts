@@ -30,7 +30,7 @@ const sourceFiles = (dir: string): string[] =>
 const titleClassStrings = () =>
   DIRS.flatMap(sourceFiles).flatMap((file) =>
     [...readFileSync(file, 'utf8').matchAll(/['"`]([^'"`]*\bfont-display\b[^'"`]*)['"`]/g)]
-      .map((m) => m[1])
+      .flatMap((m) => m[1] ?? [])
       .filter((cls) => /\bfont-black\b/.test(cls) && /\bbreak-words\b/.test(cls))
       .map((cls) => ({ file: path.relative(ROOT, file), cls })),
   )

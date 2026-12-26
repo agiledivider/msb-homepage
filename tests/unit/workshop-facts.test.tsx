@@ -21,7 +21,7 @@ const aWorkshop = (overrides: Partial<Workshop> = {}): Workshop =>
 /** Class list of the facts <dl>, or undefined when the page shows none. */
 const factsClasses = (w: Workshop) => {
   const html = renderToStaticMarkup(createElement(WorkshopPage, { workshop: w, others: [], events: [], posts: [] }))
-  return /<dl class="([^"]*grid[^"]*)"/.exec(html)?.[1].split(' ')
+  return /<dl class="([^"]*grid[^"]*)"/.exec(html)?.[1]?.split(' ')
 }
 
 const cols = (cls: string[] | undefined) => cls?.filter((c) => c.includes('grid-cols-')).sort()

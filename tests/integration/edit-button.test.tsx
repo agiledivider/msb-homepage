@@ -19,6 +19,7 @@ import { EditButton } from '@/components/EditButton'
 import type { EditTarget } from '@/lib/editHref'
 import { setErrorLog } from '@/plugins/errorLog/instance'
 import { aLogin, type Login } from '../helpers/cmsRest'
+import { elementAt } from '../helpers/elementAt'
 import { anEntry, type Slug } from '../helpers/entries'
 import { anErrorLog } from '../helpers/errorLog'
 
@@ -233,7 +234,7 @@ describe('which pages have it', () => {
     const id = await anEntry('blog', { slug, _status: 'draft' }, { draft: true })
     as(editor)
     draftCookie = true
-    const [found] = await open('blog', slug)
+    const found = elementAt(await open('blog', slug), 0)
     expect(hrefIn(await button(found.props.target))).toBe(`/admin/collections/blog/${id}`)
   })
 })

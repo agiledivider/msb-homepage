@@ -30,6 +30,7 @@ export function findStory(backlog: string, id: string): Story {
 export function markDone(backlog: string, id: string, day: string): string {
   const { line, text } = findStory(backlog, id)
   const [heading, next] = text.split('\n')
+  if (!heading) throw new Error(`${id} has no heading`)
   const [, status, ...title] = heading.split(' ')
   if (status === DONE) throw new Error(`${id} is already done`)
   // A partly done story has a status line that tells its history: a person has to rewrite that.

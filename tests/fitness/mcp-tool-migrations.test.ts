@@ -20,7 +20,9 @@ const toolNames = readdirSync(MCP_DIR)
   .filter((f) => f.endsWith('.ts'))
   .flatMap((f) => {
     const src = readFileSync(path.join(MCP_DIR, f), 'utf8')
-    return /export const make\w+Tool\b/.test(src) ? [...src.matchAll(/^\s+name: '(\w+)',$/gm)].map((m) => m[1]) : []
+    return /export const make\w+Tool\b/.test(src)
+      ? [...src.matchAll(/^\s+name: '(\w+)',$/gm)].flatMap((m) => m[1] ?? [])
+      : []
   })
 
 const migrationSql = readdirSync(MIGRATIONS)

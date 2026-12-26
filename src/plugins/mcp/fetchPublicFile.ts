@@ -53,8 +53,8 @@ export const isPublicAddress = (address: string): boolean => {
   if (family === 6) {
     // IPv4-mapped (::ffff:a.b.c.d) is checked as IPv4. No ::ffff:0:0/96 rule in
     // the list: BlockList treats IPv4 and mapped IPv6 as equal and would block all IPv4.
-    const mapped = address.toLowerCase().match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)
-    if (mapped) return isPublicAddress(mapped[1])
+    const [, mapped] = address.toLowerCase().match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/) ?? []
+    if (mapped) return isPublicAddress(mapped)
     return !blocked.check(address, 'ipv6')
   }
   return false
@@ -83,9 +83,10 @@ const guardedLookup =
     lookup(hostname, { all: true }, (err, addresses) => {
       if (err) return cb(err)
       const bad = addresses.find((a) => !isPublicAddress(a.address))
-      if (bad || addresses.length === 0) return cb(new FetchRefused(`${hostname} resolves to a non-public address`))
+      const [first] = addresses
+      if (bad || !first) return cb(new FetchRefused(`${hostname} resolves to a non-public address`))
       if (options.all) return cb(null, addresses)
-      cb(null, addresses[0].address, addresses[0].family)
+      cb(null, first.address, first.family)
     })
   }
 

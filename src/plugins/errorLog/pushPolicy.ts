@@ -41,12 +41,11 @@ export const testsLeft = (state: PushState, now: number): number =>
 
 /** When the next message may go out; `now` or earlier: at once. */
 function freeAt(sent: number[], now: number): number {
-  const hour = within(sent, now, HOUR)
-  const day = within(sent, now, DAY)
-  return Math.max(
-    hour.length >= MAX_PER_HOUR ? hour[hour.length - MAX_PER_HOUR] + HOUR : 0,
-    day.length >= MAX_PER_DAY ? day[day.length - MAX_PER_DAY] + DAY : 0,
-  )
+  const freeAgain = (max: number, span: number) => {
+    const blocking = within(sent, now, span).at(-max) // undefined: fewer than `max` in that time
+    return blocking === undefined ? 0 : blocking + span
+  }
+  return Math.max(freeAgain(MAX_PER_HOUR, HOUR), freeAgain(MAX_PER_DAY, DAY))
 }
 
 /** Counts the error and says which message to send, if any. Changes `state`. */
