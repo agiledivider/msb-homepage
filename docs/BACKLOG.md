@@ -909,10 +909,13 @@ CI only builds and pushes images; lint, typecheck, tests and a vulnerability sca
 
 **Implementation notes:** all three flags are on, kept on by `tests/fitness/strict-typescript.test.ts`; nothing is silenced with `!` or a cast. One latent bug found: an impossible start date made a series page fail (`rhythmText`). New migrations come from `pnpm migrate:create`, because Payload's own template doesn't pass the typecheck. `scripts/publisher-server.ts` was typechecked but not run.
 
-### ⏳ S6.4 — Commits and edits are checked locally (S)
+### ✅ S6.4 — Commits and edits are checked locally (S) — 2026-12-27
+**Status:** ✅ done 2026-12-27 (Falk).
 No git hooks: no Conventional-Commit / no-AI-trailer check, no pre-commit lint, no Biome-on-edit hook for Claude. `pnpm setup:hooks` should install the playbook's `commit-msg` and `pre-commit` hooks; `.claude/settings.json` runs Biome on edited files.
 
 **AC:** a commit with a bad subject or an AI trailer is rejected locally.
+
+**Implementation notes:** `scripts/git-hooks/`, switched on once per clone with `pnpm setup:hooks`: `commit-msg` from the playbook, `pre-commit` checks the lockfile and runs Biome on the staged files. The folder also holds Git LFS's four hooks, because `core.hooksPath` switches off those in `.git/hooks` and pictures and videos would no longer be uploaded. `.claude/hooks/biome-on-edit.sh` runs Biome on each file Claude edits.
 
 ### ✅ S6.5 — One command proves "done" (S) — 2026-12-26
 **Status:** ✅ done 2026-12-26 (Falk).

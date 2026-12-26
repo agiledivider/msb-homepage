@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# commit-msg hook (any language). Enforces:
+#   1. Conventional Commits subject: type(scope)!: subject, ≤ 72 chars
+#   2. No AI attribution lines (Co-Authored-By: Claude / "Generated with")
+# Applies to commits from any agent (Claude, Codex, Gemini via Orca) and to manual ones.
+# Copied from the playbook (templates/git-hooks). Switched on by `pnpm setup:hooks`.
+set -euo pipefail
+msg_file="$1"
+subject=$(grep -v '^#' "$msg_file" | head -n1)
+
+# Allow git-generated subjects.
+case "$subject" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *|amend!\ *) exit 0 ;;
+esac
+
+types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+if ! printf '%s' "$subject" | grep -Eq "^(${types})(\([a-zA-Z0-9._/-]+\))?!?: .+"; then
+  echo "commit-msg: subject is not a Conventional Commit:" >&2
+  echo "  \"$subject\"" >&2
+  echo "  expected: <${types}>(scope)?: subject" >&2
+  exit 1
+fi
+if (( ${#subject} > 72 )); then
+  echo "commit-msg: subject is ${#subject} chars (max 72)." >&2
+  exit 1
+fi
+if grep -Eiq '^(co-authored-by:.*(claude|anthropic|openai|codex|gemini|copilot)|.*generated with \[?claude)' "$msg_file"; then
+  echo "commit-msg: AI attribution found — remove the Co-Authored-By / 'Generated with' line." >&2
+  exit 1
+fi

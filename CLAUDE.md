@@ -7,6 +7,7 @@ Global rules (git, done-gate, secrets, verification, where knowledge goes) come 
 ## Commands
 ```bash
 pnpm install                 # one-time after clone (pnpm only, see Rules)
+pnpm setup:hooks             # one-time after clone: checks each commit's message and staged files, keeps Git LFS working
 pnpm dev:start               # dev server on :3000, detached (dev:stop / dev:status / dev:logs)
 pnpm seed                    # demo content into msb.db (stop the dev server first: SQLite lock)
 pnpm dev:users               # test accounts editor@test.de / reviewer@test.de (password: DEV_USER_PASSWORD in .env)

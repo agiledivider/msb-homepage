@@ -8,6 +8,7 @@ three prism faces come from three live sources.
 
 ```bash
 pnpm install
+pnpm setup:hooks   # checks commits locally, keeps Git LFS working
 pnpm dev            # → http://localhost:3000  (site)
                     # → http://localhost:3000/admin  (Payload admin)
 ```

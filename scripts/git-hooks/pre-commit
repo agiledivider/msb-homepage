@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# pre-commit hook (S6.4): the quick checks CI would fail on. Switched on by `pnpm setup:hooks`.
+# The full gate stays in `pnpm gate`.
+set -euo pipefail
+staged() { git diff --cached --name-only -- "$@" | grep -q .; }
+
+# 1. A changed pnpm-lock.yaml belongs into the commit that changes the packages.
+if staged package.json pnpm-workspace.yaml && ! git diff --quiet -- pnpm-lock.yaml; then
+  echo 'pre-commit: pnpm-lock.yaml has changes that are not staged. Run: git add pnpm-lock.yaml' >&2
+  exit 1
+fi
+
+# 2. The lockfile fits the packages: the same check as in CI, without installing anything.
+if staged package.json pnpm-workspace.yaml pnpm-lock.yaml &&
+  ! out=$(pnpm install --frozen-lockfile --lockfile-only 2>&1); then
+  printf '%s\n' "$out" | tail -n 15 >&2
+  echo 'pre-commit: pnpm-lock.yaml does not fit package.json. Run "pnpm install", then "git add pnpm-lock.yaml".' >&2
+  exit 1
+fi
+
+# 3. Lint and format of the staged files.
+biome=./node_modules/.bin/biome
+if [[ ! -x $biome ]]; then
+  echo 'pre-commit: Biome is missing. Run "pnpm install".' >&2
+  exit 1
+fi
+if ! "$biome" check --staged --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true >&2; then
+  echo 'pre-commit: Biome found problems in the staged files. Most are fixed by "pnpm lint:fix".' >&2
+  exit 1
+fi
