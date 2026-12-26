@@ -216,6 +216,22 @@ describe.each(COLLECTIONS)('a reviewer (%s)', (collection) => {
     expect((await online(collection, doc.id))?.title).toBe('Uralt')
   })
 
+  it.each(['', '?draft=false', '?draft=true'])('restores a draft beside the live version (%s)', async (query) => {
+    const doc = await aLiveDoc(collection)
+    await rest(reviewer, 'PATCH', `/${collection}/${doc.id}?draft=true`, { title: 'Entwurf', _status: 'draft' })
+    const { docs } = await payload.findVersions({
+      collection,
+      where: { and: [{ parent: { equals: doc.id } }, { 'version._status': { equals: 'draft' } }] },
+    })
+    await rest(reviewer, 'PATCH', `/${collection}/${doc.id}`, { title: 'Neu', _status: 'published' })
+
+    const res = await rest(reviewer, 'POST', `/${collection}/versions/${docs[0].id}${query}`)
+
+    expect(res.status).toBe(200)
+    expect((await online(collection, doc.id))?.title).toBe('Neu')
+    expect(await newest(collection, doc.id)).toMatchObject({ title: 'Entwurf', _status: 'draft' })
+  })
+
   it('deletes live documents', async () => {
     const doc = await aLiveDoc(collection)
 
