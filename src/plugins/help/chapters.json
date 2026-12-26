@@ -91,6 +91,10 @@
     {
       "title": "Einreichen",
       "startS": 113
+    },
+    {
+      "title": "Absagen",
+      "startS": 121
     }
   ]
 }

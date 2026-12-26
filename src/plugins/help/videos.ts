@@ -18,7 +18,7 @@ export const HELP_VIDEOS: HelpVideo[] = [
   {
     id: 'event',
     title: 'Ein Event anlegen',
-    intro: 'Termin, Anmeldung, Bild und Texte: was jedes Feld auf der Website bewirkt.',
+    intro: 'Termin, Anmeldung, Bild und Texte: was jedes Feld auf der Website bewirkt. Und wie du ein Event absagst.',
     chapters: chapters.event,
   },
   {
