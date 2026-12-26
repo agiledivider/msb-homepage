@@ -35,6 +35,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "gate": "tsx scripts/gate.ts",
+    "story": "tsx scripts/story.ts",
     "backlog:summary": "scripts/backlog-summary.sh",
     "backup:test": "scripts/backup/test-roundtrip.sh",
     "backup:check": "scripts/backup/check.sh",

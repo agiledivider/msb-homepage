@@ -13,6 +13,7 @@ pnpm dev:users               # test accounts editor@test.de / reviewer@test.de (
 pnpm test                    # vitest: integration (temp SQLite per file) + fitness tests
 pnpm gate                    # the full gate in one run (see Gate); fine while the dev server runs
 pnpm shots <path…> [--as editor|reviewer] [--width 375,1280] [--theme light,dark]   # full-page pictures of any page; fails on HTTP errors and sideways scroll
+pnpm story S5.46 [--done]    # show one backlog story; --done (only after Falk's "done") ticks it off and refreshes the summary
 pnpm backlog:summary         # after any docs/BACKLOG.md edit (pnpm test fails on a stale summary)
 pnpm generate:types          # after any collection/field change
 pnpm payload migrate:create <name>   # after any schema change, then dev:restart (runs payload migrate)
