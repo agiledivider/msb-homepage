@@ -423,12 +423,27 @@ The footer shows the all-white logo instead of the Negativ variant; pages carry 
 
 **Implementation notes:** footer uses `logo-horizontal-no-claim-negativ.png` (the white logo's claim doubled the tagline); English ledes on Events/Archiv/Blog and in the hero and seeded page defaults are German (hero default via migration `20261124_012207_german_hero_lede`); phone written as DIN 5008 `0228 81286980`, `telHref()` dials `+49…`, enforced by `tests/fitness/one-phone-format.test.ts`. Staging: Verein, Werkzeug, Mitmachen and Impressum fixed as drafts via MCP. **Changed by Falk:** old archive posts/events and their image texts keep their original "Makerspace Bonn" spelling (members' historic texts). Staging content (4 pages, hero Unterzeile, footer phone) live since 2026-11-24. f88f0e8.
 
-### ⏳ S4.8 — Feed site patterns back into the styleguide (S)
-**Status:** decision sheet for the styleguide team sent to Falk 2026-11-24 (Claude Docs "Styleguide-Lücken: Entscheidungsvorlage"): 5 of 11 decided, 6 open (polaroid, pegboard, carousel pills/date blocks, event tags, radius scale, map style).
+### ✅ S4.8 — Feed site patterns back into the styleguide (S) — 2026-12-26
+**Status:** ✅ done 2026-12-26 (Falk). General rules are in the styleguide (version 2026-12.4), what applies to the site only is D-016 in `docs/DECISIONS.md`.
 The site has patterns the styleguide doesn't cover (polaroids, pegboard, status strip, carousel pills, event tags, radius scale, icon library, map style, English copy), and two of them conflict with it. The styleguide team decides on each pattern: adopt it into the guide or drop it from the site.
 
 **AC:** each gap listed in the audit has a decision recorded in the styleguide or in this backlog.
 
+**Decided** (1–3 before December, the rest Falk 2026-11-22 and 2026-12-26):
+
+| # | Pattern | Decision |
+|---|---|---|
+| 1 | Heavier headlines | In the styleguide since 2026-11.11 (Archivo) |
+| 2 | English copy | German only; English only as a marked exception (S4.7) |
+| 3 | Handwritten notes on the web | In the styleguide since 2026-11.11 (Caveat) |
+| 4 | Polaroid frames | Into the styleguide, also for social media and notices |
+| 5 | Pegboard | Stays on the site as it is; not in the styleguide |
+| 6 | Open/closed status strip | Into the styleguide, red for "geschlossen" as an exception |
+| 7 | Carousel pills, event date blocks | Stay on the site as they are, pills below 44 px included; not in the styleguide |
+| 8 | Event labels | Into the styleguide: one label per event, "Nur für Mitglieder" and "Abgesagt" may stand next to it, none counts as an accent |
+| 9 | Corner radii | No fixed scale; the site stays as it is |
+| 10 | Icons | Font Awesome Free (solid) into the styleguide as first choice, Tabler allowed too, one set per medium; Lucide dropped. The site keeps Font Awesome |
+| 11 | Map style | Stays on the site as it is, light in dark mode too; not in the styleguide |
 
 ### ✅ S4.9 — The MakerSpace logo keeps its shape at every screen width (S) — 2026-11-26
 **Status:** ✅ done 2026-11-26 (Falk).

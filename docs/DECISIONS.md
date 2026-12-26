@@ -117,3 +117,15 @@ Entries D-001 to D-004 were recorded retroactively on 2026-11-12 from the sessio
 **Decision:** A. `go.sum` holds the checksum of every module, and Renovate updates it itself. The backup image moves from restic's Alpine image to the same Debian-based Node image as the app.
 **Consequences:** no known fixable findings at the start, and a new Go is one pull request. The restic in the backup image is no longer the maker's own binary; it is the same source version, checked by `pnpm backup:test` (`backup:check` still uses the official image, so the backups are read by both). The backup image is larger (about 350 instead of 120 MB), but shares its base with the app image. The first build of each takes about a minute longer.
 **Revisit when:** restic or crane rebuild their releases for Go security fixes.
+
+## D-016 Design patterns that belong to the website only — Status: decided 2026-12-26
+**Context:** S4.8: the design audit (`docs/design-audit-2026-11.md`) listed site patterns the styleguide doesn't cover. General rules go into the styleguide, site-only ones are recorded here.
+**Options:** per pattern: A) adopt it into the styleguide; B) keep it on the site only; C) drop it from the site.
+**Decision (Falk):** B for these:
+- **Pegboard (Lochwand)** behind the workshop cards stays, although the styleguide says "keine Punkte".
+- **Carousel pills with progress bar and event date blocks** stay as they are. The pills may be smaller than 44 px.
+- **Corner radii** stay as they are, without a fixed scale.
+- **The map** (brand green, signet as pin) stays light in dark mode too.
+- **Icons:** the site uses Font Awesome only. The styleguide also allows Tabler, but one set per medium.
+**Consequences:** a design review doesn't report these as deviations. Polaroids, event labels and signs, the status strip and the icon sets are styleguide rules (§10, version 2026-12.4) and are changed there.
+**Revisit when:** one of these patterns is used outside the website.

@@ -55,8 +55,8 @@
   --color-violet: #6d3e91;       /* MINT-Violett — MINT surfaces with white text */
   --color-mint: #e6f5fc;         /* MINT-Fond — MINT info boxes */
 
-  /* Not in the styleguide yet: the Lochwand behind the workshop cards
-     (styleguide gap 5 in docs/design-audit-2026-11.md; adopt or drop there). */
+  /* Site only, on purpose not in the styleguide: the Lochwand behind the workshop cards
+     (D-016 in docs/DECISIONS.md). */
   --color-pegboard: #e9dfc9;
   --color-pegboard-edge: #d7c9a8;
   --color-pegboard-peg: #c9bfa4;
@@ -158,7 +158,7 @@
     --color-button-hover: #9cd27d; /* Grün 300 */
     --color-button-text: #1e1c19;  /* Tinte */
     --color-link-hover: #ede8de;   /* Kreide */
-    --color-pegboard: #1f2b26;    /* Tanne Feld (Lochwand, not in the styleguide yet) */
+    --color-pegboard: #1f2b26;    /* Tanne Feld (Lochwand, site only: D-016) */
     --color-pegboard-edge: #2a3c33; /* Tanne Linie */
     --color-pegboard-peg: #0c1511; /* Tannennacht */
   }
@@ -186,7 +186,7 @@
   --color-button-hover: #9cd27d; /* Grün 300 */
   --color-button-text: #1e1c19;  /* Tinte */
   --color-link-hover: #ede8de;   /* Kreide */
-  --color-pegboard: #1f2b26;     /* Tanne Feld (Lochwand, not in the styleguide yet) */
+  --color-pegboard: #1f2b26;     /* Tanne Feld (Lochwand, site only: D-016) */
   --color-pegboard-edge: #2a3c33; /* Tanne Linie */
   --color-pegboard-peg: #0c1511; /* Tannennacht */
 }

@@ -51,6 +51,8 @@ Severity: **must** = breaks an explicit styleguide rule or WCAG AA · **should**
 
 ## Gaps to feed back into the styleguide
 
+All decided on 2026-12-26: S4.8 in [BACKLOG.md](BACKLOG.md) lists each one, D-016 in [DECISIONS.md](DECISIONS.md) holds what stays on the site only.
+
 1. Heavier display headlines: Plex Sans stops at Bold 700; allow or forbid a heavier face.
 2. English micro-copy: §13 has no rule.
 3. Handwritten notes on the web: no workflow (SVG export, size, colour).
