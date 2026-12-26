@@ -3,6 +3,7 @@ import { APIError } from 'payload'
 import { isCmsUser } from '@/access/admin'
 import { isReviewer } from '@/access/roles'
 import { type Decision, seenVersion } from '../hooks/seenVersion'
+import { cancelSchedule, type ScheduleTarget } from '../schedule'
 import { EDITORIAL_SKIP } from '../types'
 
 type Body = { collection?: string; id?: string | number; action?: string; note?: string; version?: unknown }
@@ -33,11 +34,13 @@ async function canUpdate(req: PayloadRequest, slug: CollectionSlug, id: string |
 /**
  * POST /api/editorial/transition — drives review-state transitions:
  *   submit          (any editor)  draft/changes_requested → in_review
- *   approve         (reviewer)    → published + approved
+ *   approve         (reviewer)    → published + approved; with a date ahead: approved and planned
  *   request-changes (reviewer)    → changes_requested + required reason, stays draft
+ *   cancel-schedule (reviewer)    → the planned version is an ordinary draft again
  * The two decisions need `version`, the `updatedAt` of what the reviewer saw; if
  * that isn't the newest version any more, nothing changes and the answer is 409.
- * Updates run with EDITORIAL_SKIP so the publish gate doesn't re-route them.
+ * Updates run with EDITORIAL_SKIP so the publish gate doesn't re-route them, except
+ * an approval: that is a reviewer's publish like the one from the form.
  */
 export const makeTransitionEndpoint = (collections: Set<string>): Endpoint => ({
   path: '/editorial/transition',
@@ -56,7 +59,7 @@ export const makeTransitionEndpoint = (collections: Set<string>): Endpoint => ({
 
     const slug = collection as CollectionSlug
     // review fields aren't on the generic (union) collection data type, so cast.
-    const update = (data: Record<string, unknown>, draft = false, context = {}) =>
+    const update = (data: Record<string, unknown>, draft: boolean, context = {}) =>
       req.payload.update({
         collection: slug,
         id,
@@ -87,7 +90,11 @@ export const makeTransitionEndpoint = (collections: Set<string>): Endpoint => ({
         )
       }
       try {
-        await update({ ...data, reviewedBy: user.id }, decision !== 'approve', seenVersion(version, decision))
+        const approves = decision === 'approve'
+        await update({ ...data, reviewedBy: user.id }, !approves, {
+          ...seenVersion(version, decision),
+          [EDITORIAL_SKIP]: !approves,
+        })
       } catch (e) {
         if (e instanceof APIError && e.status === 409) return Response.json({ error: e.message }, { status: 409 })
         throw e
@@ -104,6 +111,13 @@ export const makeTransitionEndpoint = (collections: Set<string>): Endpoint => ({
       const reason = note?.trim()
       if (!reason) return Response.json({ error: 'Bitte einen Grund angeben.' }, { status: 400 })
       return decide('request-changes', { reviewStatus: 'changes_requested', reviewNote: reason })
+    }
+
+    if (action === 'cancel-schedule') {
+      const cancelled = await cancelSchedule(req, { collection, id: Number(id) } as ScheduleTarget)
+      return cancelled
+        ? Response.json({ ok: true })
+        : Response.json({ error: 'Es ist nichts geplant.' }, { status: 409 })
     }
 
     return Response.json({ error: 'Unknown action' }, { status: 400 })

@@ -1,16 +1,20 @@
 'use client'
 
-import { Popup, useAuth, useDocumentInfo } from '@payloadcms/ui'
+import { Popup, useDocumentInfo } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { berlinMoment } from '@/lib/eventTime'
+import type { ScheduledPublication } from '@/payload-types'
+import { useMainButton } from './mainButton'
 
-type Tone = 'neutral' | 'review' | 'rejected' | 'live'
+type Tone = 'neutral' | 'review' | 'rejected' | 'live' | 'planned'
 
 const TONE: Record<Tone, string> = {
   neutral: 'var(--theme-elevation-500)',
   review: '#b7791f',
   rejected: '#c0392b',
   live: 'var(--theme-success-500)',
+  planned: '#2b6cb0',
 }
 
 const box: React.CSSProperties = {
@@ -26,37 +30,80 @@ const text: React.CSSProperties = { margin: 0, fontSize: 13, lineHeight: 1.5 }
 const rejectButton: React.CSSProperties = { margin: 0, border: `1px solid ${TONE.rejected}` }
 const hint: React.CSSProperties = { ...text, fontSize: 12, color: 'var(--theme-elevation-500)' }
 
-const dateTime = (iso: unknown) =>
-  typeof iso === 'string'
-    ? new Date(iso).toLocaleString('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })
-    : null
+type Doc = Record<string, unknown>
+type State = { tone: Tone; label: string; lines: string[] }
 
 /** What state is the version in this form, and is something else online meanwhile? */
-function describe(doc: Record<string, unknown> | undefined, hasPublishedDoc: boolean, hasNewerDraft: boolean) {
+function describe(doc: Doc | undefined, hasPublishedDoc: boolean, hasNewerDraft: boolean): State {
   const status = (doc?.reviewStatus as string | undefined) ?? 'draft'
   const live = hasPublishedDoc
     ? 'Die veröffentlichte Version bleibt online, bis die Änderungen freigegeben sind.'
     : 'Noch nicht online.'
 
   if (status === 'in_review') {
-    const at = dateTime(doc?.submittedAt)
+    const at = doc?.submittedAt ? berlinMoment(String(doc.submittedAt)) : null
     return {
-      tone: 'review' as Tone,
+      tone: 'review',
       label: 'In Prüfung',
       lines: [`${at ? `Eingereicht am ${at}.` : 'Nach dem Einreichen geändert.'} ${live}`],
     }
   }
   if (status === 'changes_requested') {
     return {
-      tone: 'rejected' as Tone,
+      tone: 'rejected',
       label: 'Abgelehnt',
       lines: ['Überarbeiten und erneut zur Prüfung einreichen.', live],
     }
   }
   if (doc?._status === 'published' && !hasNewerDraft) {
-    return { tone: 'live' as Tone, label: 'Veröffentlicht', lines: ['Diese Version ist online.'] }
+    return { tone: 'live', label: 'Veröffentlicht', lines: ['Diese Version ist online.'] }
   }
-  return { tone: 'neutral' as Tone, label: 'Entwurf', lines: [live] }
+  return { tone: 'neutral', label: 'Entwurf', lines: [live] }
+}
+
+/** The same with an approved version waiting for its time (S5.22): this one, or one behind a newer draft. */
+function describePlanned(plan: ScheduledPublication, doc: Doc | undefined, state: State): State {
+  const at = berlinMoment(plan.publishAt)
+  if (plan.problem) {
+    const why =
+      plan.problem === 'missing'
+        ? 'Die freigegebene Version gibt es nicht mehr. Bitte noch einmal freigeben.'
+        : 'Das CMS versucht es jede Minute wieder.'
+    return { tone: 'rejected', label: 'Planung fehlgeschlagen', lines: [`Sollte am ${at} online gehen. ${why}`] }
+  }
+  if (doc?._status === 'published') {
+    return { tone: 'planned', label: 'Geplant', lines: [`Eine freigegebene Änderung geht am ${at} online.`] }
+  }
+  if (doc?.reviewStatus === 'approved') {
+    const meanwhile = plan.replacesLive
+      ? 'Bis dahin bleibt die bisherige Version online.'
+      : 'Bis dahin ist der Eintrag nicht auf der Website.'
+    return { tone: 'planned', label: 'Geplant', lines: [`Geht am ${at} online.`, meanwhile] }
+  }
+  return {
+    tone: state.tone,
+    label: `Geplant + ${state.label}`,
+    lines: [
+      `Die freigegebene Version geht am ${at} online.`,
+      'Diese Änderung wartet und braucht eine eigene Freigabe.',
+    ],
+  }
+}
+
+/** The plan for this entry, if there is one; `reload` after changing it. */
+function useSchedule(slug: string | undefined, id: string | number | undefined, updatedAt: unknown) {
+  const [plan, setPlan] = useState<ScheduledPublication | null>(null)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: updatedAt only triggers a reload after each save
+  const reload = useCallback(async () => {
+    if (!slug || id === undefined) return
+    const query = `where[docCollection][equals]=${slug}&where[docId][equals]=${id}&limit=1&depth=0`
+    const res = await fetch(`/api/scheduled-publications?${query}`, { credentials: 'include' }).catch(() => null)
+    setPlan(res?.ok ? ((await res.json()).docs?.[0] ?? null) : null)
+  }, [slug, id, updatedAt])
+  useEffect(() => {
+    void reload()
+  }, [reload])
+  return { plan, reload }
 }
 
 type Version = { id: string | number; version?: { _status?: string } }
@@ -95,33 +142,36 @@ function usePublishedComparison(slug: string | undefined, id: string | number | 
 /**
  * "Redaktion" status chip in the document controls bar (it stays in reach while
  * the live preview is open, unlike the sidebar). Its popup shows the state of the version in the form
- * (Entwurf / In Prüfung / Abgelehnt + reason / Veröffentlicht), what the main
+ * (Entwurf / In Prüfung / Abgelehnt + reason / Veröffentlicht / Geplant), what the main
  * button does for this user, a diff link when a newer draft differs from the
- * live version, and — for reviewers — rejecting with a required reason.
+ * live version, and — for reviewers — rejecting with a required reason and
+ * taking back a planned publication.
  * Submitting and publishing happen only through the main button (it saves the
  * form; the publish gate decides what it means, see hooks/publishGate.ts).
  */
 export function ReviewPanel() {
   const { id, collectionSlug, data, hasPublishedDoc, unpublishedVersionCount } = useDocumentInfo()
-  const { user } = useAuth()
+  const { label: buttonLabel, isReviewer, plannedFor } = useMainButton()
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
   const [error, setError] = useState<string | null>(null)
 
-  const compare = usePublishedComparison(collectionSlug, id, (data as { updatedAt?: unknown } | undefined)?.updatedAt)
+  const updatedAt = (data as { updatedAt?: unknown } | undefined)?.updatedAt
+  const compare = usePublishedComparison(collectionSlug, id, updatedAt)
+  const { plan, reload: reloadPlan } = useSchedule(collectionSlug, id, updatedAt)
 
   if (!id || !collectionSlug) return null // hide on the "create" screen
 
-  const doc = data as Record<string, unknown> | undefined
-  const isReviewer = Boolean((user as { canReview?: boolean } | undefined)?.canReview)
+  const doc = data as Doc | undefined
   const hasNewerDraft = hasPublishedDoc && unpublishedVersionCount > 0
-  const state = describe(doc, hasPublishedDoc, hasNewerDraft)
+  const ownState = describe(doc, hasPublishedDoc, hasNewerDraft)
+  const state = plan ? describePlanned(plan, doc, ownState) : ownState
   const status = doc?.reviewStatus as string | undefined
   const reviewNote = typeof doc?.reviewNote === 'string' ? doc.reviewNote : ''
 
-  const reject = async () => {
+  const transition = async (body: Record<string, unknown>) => {
     setBusy(true)
     setError(null)
     try {
@@ -129,13 +179,7 @@ export function ReviewPanel() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({
-          collection: collectionSlug,
-          id,
-          action: 'request-changes',
-          note: reason,
-          version: doc?.updatedAt, // the version in this form; the server refuses if there is a newer one
-        }),
+        body: JSON.stringify({ collection: collectionSlug, id, ...body }),
       })
       if (!res.ok) {
         const message = (await res.json().catch(() => null))?.error || `HTTP ${res.status}`
@@ -150,12 +194,16 @@ export function ReviewPanel() {
       setBusy(false)
     }
   }
+  // `version`: the one in this form; the server refuses if there is a newer one
+  const reject = () => transition({ action: 'request-changes', note: reason, version: doc?.updatedAt })
+  const cancelPlan = async () => {
+    await transition({ action: 'cancel-schedule' })
+    await reloadPlan()
+  }
 
   const buttonHint = isReviewer
-    ? status === 'in_review'
-      ? '„Freigeben & veröffentlichen“ speichert und stellt diese Version sofort online.'
-      : '„Veröffentlichen“ speichert und stellt diese Version sofort online.'
-    : `„${status === 'in_review' ? 'Erneut zur Prüfung einreichen' : 'Zur Prüfung einreichen'}“ speichert und gibt den Entwurf an die Redaktion. Online geht er erst nach der Freigabe.`
+    ? `„${buttonLabel}“ speichert und stellt diese Version ${plannedFor ? `am ${berlinMoment(plannedFor)}` : 'sofort'} online.`
+    : `„${buttonLabel}“ speichert und gibt den Entwurf an die Redaktion. Online geht er erst nach der Freigabe${plannedFor ? ` und frühestens am ${berlinMoment(plannedFor)}` : ''}.`
 
   // data-popup-prevent-close: the popup closes on any button click inside it,
   // which would hide the rejection form the moment it opens.
@@ -185,6 +233,18 @@ export function ReviewPanel() {
       ) : null}
 
       <p style={hint}>{buttonHint}</p>
+
+      {isReviewer && plan ? (
+        <button
+          type="button"
+          className="btn btn--style-secondary btn--size-small"
+          style={{ margin: 0 }}
+          disabled={busy}
+          onClick={cancelPlan}
+        >
+          Planung aufheben
+        </button>
+      ) : null}
 
       {isReviewer && status === 'in_review' ? (
         rejecting ? (

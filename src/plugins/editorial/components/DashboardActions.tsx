@@ -11,11 +11,13 @@ type Props = {
   version: string
   /** Changed after it was submitted: approving is only possible in the document. */
   openFirst: boolean
+  /** Its publication date is still ahead: approving plans it. */
+  planned: boolean
 }
 
 /** Per-item reviewer actions on the dashboard: jump to the diff, or approve &
- *  publish right from the overview (no need to open the document). */
-export function DashboardActions({ collectionSlug, id, version, openFirst }: Props) {
+ *  publish (or plan) right from the overview (no need to open the document). */
+export function DashboardActions({ collectionSlug, id, version, openFirst, planned }: Props) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
 
@@ -87,7 +89,7 @@ export function DashboardActions({ collectionSlug, id, version, openFirst }: Pro
           className="btn btn--style-primary btn--size-small"
           style={{ margin: 0 }}
         >
-          Freigeben &amp; veröffentlichen
+          {planned ? 'Freigeben & einplanen' : 'Freigeben & veröffentlichen'}
         </button>
       )}
     </span>

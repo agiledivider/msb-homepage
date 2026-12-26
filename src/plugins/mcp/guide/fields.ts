@@ -13,6 +13,8 @@ const TAG_COLORS = '`green`, `orange` oder `neutral`'
 const IMAGE = 'ID aus der Mediathek (`findMedia` oder `uploadMedia`).'
 const WORKSHOPS = 'Liste der IDs aus `findWorkshops`; siehe „Werkstätten zuordnen“.'
 const SLUG = 'Adresse der Seite. Leer lassen: entsteht aus dem Titel. Bei Seiten, die schon online sind, nie ändern.'
+const PUBLISHED_AT =
+  'Ab wann der Eintrag online ist, in UTC: 8 Uhr in Deutschland ist im Winter `2027-01-14T07:00:00.000Z`, im Sommer `2027-07-14T06:00:00.000Z`. Nur eintragen, wenn die Person einen Zeitpunkt nennt; er gilt erst nach der Freigabe. Leer lassen: geht nach der Freigabe sofort online. Bei Einträgen, die schon online sind, sagt ein Datum in der Zukunft, wann die Änderung erscheint.'
 const RICH_TEXT = 'Aufbau siehe „Formatierter Text“.'
 
 export const COLLECTION_FIELDS: Record<'blog' | 'events' | 'series' | 'workshops' | 'pages', Described> = {
@@ -30,6 +32,7 @@ export const COLLECTION_FIELDS: Record<'blog' | 'events' | 'series' | 'workshops
       badge: 'Aufkleber am Bild im Karussell. Vorgabe „NEU IM BLOG“, normalerweise so lassen.',
       workshops: WORKSHOPS,
       hideFromHero: '`true`: nicht auf der Startseite zeigen, weder im Karussell noch an der Fotoleine.',
+      publishedAt: PUBLISHED_AT,
       slug: SLUG,
     },
   },
@@ -63,6 +66,7 @@ export const COLLECTION_FIELDS: Record<'blog' | 'events' | 'series' | 'workshops
       series: 'ID der Reihe aus `findSeries`, nur bei wiederkehrenden Terminen.',
       seriesNote: 'Was an diesem einen Termin der Reihe besonders ist. Steht als Kasten über dem Text.',
       workshops: WORKSHOPS,
+      publishedAt: PUBLISHED_AT,
       slug: SLUG,
     },
   },
@@ -118,6 +122,7 @@ export const COLLECTION_FIELDS: Record<'blog' | 'events' | 'series' | 'workshops
       'Seiten wie Verein oder Mitmachen bestehen aus Bausteinen. Ändere nur, worum du gebeten wurdest, und lass alle anderen Bausteine unverändert.',
     fields: {
       title: 'Titel der Seite. Pflicht.',
+      publishedAt: PUBLISHED_AT,
       slug: SLUG,
       layout:
         'Liste der Bausteine in der Reihenfolge der Seite. Jeder hat einen `blockType` (siehe „Bausteine“). Schick immer die ganze Liste, sonst fehlt der Rest.',
@@ -316,7 +321,6 @@ export const NOT_FOR_AI: Record<string, string> = {
   '*.lastEditedBy': 'Setzt das CMS selbst.',
   '*.lastEditedViaClaude': 'Setzt das CMS selbst.',
   '*.folder': 'Das CMS sortiert Beiträge und Events selbst ein; Ordner sieht man nur im CMS.',
-  'blog.publishedAt': 'Setzt das CMS beim Veröffentlichen.',
   'blog.legacyId': 'Leitet Adressen der alten Website um.',
   'events.legacyId': 'Leitet Adressen der alten Website um.',
   'events.seriesSlot': 'Setzt die Reihe selbst.',

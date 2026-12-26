@@ -4,6 +4,7 @@ import { checkPermission } from 'payload-rbac-plugin'
 import { publicRead } from '../access/publicRead'
 import { PolaroidCard } from '../blocks/PolaroidCard/config'
 import { hideFromHeroField } from '../fields/hideFromHero'
+import { publishedAtField } from '../fields/publishedAt'
 import { slugField } from '../fields/slug'
 import { TITLE_MAX, titleField } from '../fields/title'
 import { generatePreviewPath } from '../lib/preview'
@@ -68,11 +69,7 @@ export const Blog: CollectionConfig = {
         },
       ],
     },
-    {
-      name: 'publishedAt',
-      type: 'date',
-      label: 'Veröffentlicht am',
-      admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
+    publishedAtField({
       hooks: {
         // stamp on first publish if left empty
         beforeChange: [
@@ -82,7 +79,7 @@ export const Blog: CollectionConfig = {
           },
         ],
       },
-    },
+    }),
     { name: 'subtitle', type: 'text', label: 'Untertitel (kursive Zeile im Hero)' },
     { name: 'excerpt', type: 'textarea', label: 'Anrisstext' },
     { name: 'badge', type: 'text', label: 'Hero-Badge', defaultValue: 'NEU IM BLOG' },

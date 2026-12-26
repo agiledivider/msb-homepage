@@ -157,9 +157,10 @@ describe.each(COLLECTIONS)('review fields belong to reviewers (%s)', (collection
 describe('the publication date of a post', () => {
   const BACKDATED = '2020-01-01T00:00:00.000Z'
 
-  it('is not taken from an editor who creates or copies a post; approval stamps it', async () => {
+  it('is the editor’s wish until the approval, a copy starts without one, and approval stamps an empty one', async () => {
     const before = Date.now()
-    const created = await aSubmission('blog', { publishedAt: BACKDATED })
+    const dated = await aSubmission('blog', { publishedAt: BACKDATED })
+    const created = await aSubmission('blog')
     const live = await rest(reviewer.token, 'POST', '/blog?depth=0', {
       ...content('blog', { publishedAt: BACKDATED }),
       _status: 'published',
@@ -168,7 +169,8 @@ describe('the publication date of a post', () => {
       slug: `read-${randomUUID()}`,
     })
 
-    expect(created.publishedAt ?? null).toBeNull()
+    expect(dated.publishedAt).toBe(BACKDATED)
+    expect(await online('blog', dated.id)).toBeUndefined()
     expect(copy.status).toBe(200)
     expect((await newest('blog', copy.body.doc?.id as number)).publishedAt ?? null).toBeNull()
 

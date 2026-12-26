@@ -3,7 +3,14 @@ import type { Payload } from 'payload'
 /** What the start page lists (components/ReviewDashboard.tsx). */
 
 /** `version` names what the card shows, so approving it can't hit a newer one (hooks/seenVersion.ts). */
-type QueuedDoc = { id: string | number; title?: string; version: string; changedSinceSubmit: boolean }
+type QueuedDoc = {
+  id: string | number
+  title?: string
+  version: string
+  changedSinceSubmit: boolean
+  /** the publication date it asks for, if any */
+  publishAt?: string
+}
 export type QueueGroup = { slug: string; docs: QueuedDoc[] }
 
 /** The documents whose newest version has this review status, per collection. */
@@ -28,6 +35,7 @@ export const loadReviewQueue = (
         title: d.title as QueuedDoc['title'],
         version: String(d.updatedAt),
         changedSinceSubmit: status === 'in_review' && !d.submittedAt,
+        publishAt: (d.publishedAt as string | null) ?? undefined,
       }))
       return { slug, docs }
     }),

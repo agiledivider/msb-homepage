@@ -1,8 +1,11 @@
 import type { Payload } from 'payload'
 import { hasPermission } from 'payload-rbac-plugin'
 import { isReviewer } from '@/access/roles'
+import { isAhead } from '../publicationDate'
 import { loadOpenDrafts, loadReviewQueue, type OpenDraft, type QueueGroup } from '../queues'
+import { loadSchedules } from '../schedule'
 import { DashboardActions } from './DashboardActions'
+import { ScheduledBox } from './ScheduledBox'
 
 type Props = { payload: Payload; user?: unknown }
 
@@ -121,9 +124,15 @@ function SectionBox({ section }: { section: Section }) {
                   {g.docs.map((doc) => (
                     <li
                       key={doc.id}
-                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap', // the buttons go below a title that doesn't fit beside them
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 8,
+                      }}
                     >
-                      <span style={{ minWidth: 0 }}>
+                      <span style={{ minWidth: 0, maxWidth: '100%' }}>
                         <a
                           href={`/admin/collections/${g.slug}/${doc.id}`}
                           style={{
@@ -151,6 +160,7 @@ function SectionBox({ section }: { section: Section }) {
                           id={doc.id}
                           version={doc.version}
                           openFirst={doc.changedSinceSubmit}
+                          planned={isAhead(doc.publishAt, new Date())}
                         />
                       ) : null}
                     </li>
@@ -169,6 +179,7 @@ function SectionBox({ section }: { section: Section }) {
  * holds — a reviewer sees "Zur Freigabe" (in_review), an editor sees "Zu
  * überarbeiten" (changes_requested); someone with both roles sees both. Both
  * also see "Offene Entwürfe": drafts nobody has submitted yet, their own first, then those of others (S9.5).
+ * Everybody sees "Geplant", what goes online by itself (S5.22).
  */
 export async function ReviewDashboard({ payload, user: sessionUser }: Props) {
   const collections = workflowCollections(payload)
@@ -181,7 +192,6 @@ export async function ReviewDashboard({ payload, user: sessionUser }: Props) {
   // review box → editorial:review; edit box → content-edit permission on any workflow collection
   const canReview = isReviewer(user)
   const canEdit = collections.some((slug) => hasPermission(user as never, `${slug}:update`))
-  if (!canReview && !canEdit) return null
 
   const bases: Omit<Section, 'groups' | 'total'>[] = []
   if (canReview) {
@@ -200,16 +210,16 @@ export async function ReviewDashboard({ payload, user: sessionUser }: Props) {
       status: 'changes_requested',
     })
   }
-  if (bases.length === 0) return null
 
   // S9.5: reviewers see every open draft, editors those in collections they may edit.
   const draftCollections = canReview
     ? collections
     : collections.filter((slug) => hasPermission(user as never, `${slug}:update`))
-  const [sections, own, others] = await Promise.all([
+  const [sections, own, others, planned] = await Promise.all([
     Promise.all(bases.map((b) => loadSection(payload, collections, b))),
     loadOpenDrafts(payload, draftCollections, 25, { userId: id, own: true }),
     loadOpenDrafts(payload, draftCollections, 25, { userId: id, own: false }),
+    loadSchedules(payload),
   ])
 
   return (
@@ -224,7 +234,8 @@ export async function ReviewDashboard({ payload, user: sessionUser }: Props) {
       {sections.map((s) => (
         <SectionBox key={s.key} section={s} />
       ))}
-      <DraftsBox own={own} others={others} />
+      <ScheduledBox entries={planned} />
+      {bases.length > 0 ? <DraftsBox own={own} others={others} /> : null}
     </div>
   )
 }

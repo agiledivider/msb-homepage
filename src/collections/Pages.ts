@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { checkPermission } from 'payload-rbac-plugin'
 import { publicRead } from '../access/publicRead'
 import { msbBlocks } from '../blocks'
+import { publishedAtField } from '../fields/publishedAt'
 import { slugField } from '../fields/slug'
 import { generatePreviewPath } from '../lib/preview'
 
@@ -27,6 +28,7 @@ export const Pages: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true },
     slugField(),
+    publishedAtField(),
     {
       name: 'layout',
       type: 'blocks',

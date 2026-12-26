@@ -1,4 +1,5 @@
 import type { Endpoint } from 'payload'
+import { heldManyOf } from '../hooks/holdUntilDate'
 import { LEFT_OUT_REASONS, type LeftOut, leftOutOf } from '../hooks/publishMany'
 import { payloadsOwn } from './payloadsOwn'
 
@@ -14,6 +15,15 @@ const explain = (leftOut: LeftOut[]): string => {
   return [...sentences, 'Du kannst jeden Eintrag öffnen und dort veröffentlichen.'].join(' ')
 }
 
+const withHeld = (answer: BulkAnswer, held: ReturnType<typeof heldManyOf>): BulkAnswer =>
+  held
+    ? {
+        docs: [...answer.docs, ...held.docs],
+        errors: [...answer.errors, ...held.errors],
+        message: `${answer.docs.length} veröffentlicht, ${held.docs.length} eingeplant.`,
+      }
+    : answer
+
 /**
  * PATCH /api/<collection>?where=… — the list view's bulk update.
  *
@@ -21,7 +31,8 @@ const explain = (leftOut: LeftOut[]): string => {
  * publish left entries out (hooks/publishMany.ts): one text grouped by reason
  * instead of one error per entry. The list shows `errors` as one toast each when
  * nothing was published and otherwise below `message`; the bulk edit form shows
- * `message` alone.
+ * `message` alone. Entries planned for later (hooks/holdUntilDate.ts) were saved
+ * by an update of their own and are added to the answer.
  */
 export const updateManyEndpoint: Endpoint = {
   path: '/',
@@ -29,22 +40,26 @@ export const updateManyEndpoint: Endpoint = {
   handler: async (req) => {
     const res = await payloadsOwn(req, updateManyEndpoint)(req)
     const leftOut = leftOutOf(req.context)
-    if (leftOut.length === 0) return res
+    const held = heldManyOf(req.context)
+    if (leftOut.length === 0 && !held) return res
 
-    const answer = (await res.json()) as BulkAnswer
+    const answer = withHeld((await res.json()) as BulkAnswer, held)
     const { docs, errors } = answer
+    const reply = (body: BulkAnswer) =>
+      Response.json(body, { status: docs.length > 0 ? 200 : res.status, headers: res.headers })
+    if (leftOut.length === 0) return reply(answer)
+
     const headline = `${errors.length} von ${docs.length + errors.length} Einträgen nicht veröffentlicht.`
     const reasons = explain(leftOut)
     const fromEditForm = Object.keys(req.data ?? {}).some((field) => field !== '_status')
     const ids = new Set(leftOut.map((e) => e.id))
-    const body = {
+    return reply({
       ...answer,
       message: fromEditForm ? `${headline} ${reasons}` : headline,
       errors: [
         { message: docs.length > 0 ? reasons : `${headline} ${reasons}`, isPublic: true },
         ...errors.filter((e) => !ids.has(e.id)),
-      ],
-    }
-    return Response.json(body, { status: res.status, headers: res.headers })
+      ] as BulkAnswer['errors'],
+    })
   },
 }

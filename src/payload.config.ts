@@ -95,11 +95,7 @@ export default buildConfig({
     push: process.env.NODE_ENV === 'test',
   }),
   plugins: [
-    editorialWorkflow({
-      collections: ['blog', 'events', 'series', 'pages', 'workshops'],
-      // fields only reviewers may set (editors see them locked)
-      lockedFields: { blog: ['publishedAt'] },
-    }),
+    editorialWorkflow({ collections: ['blog', 'events', 'series', 'pages', 'workshops'] }),
     // Publish the static site from the admin (button + auto-publish on change).
     // The build runs in the separate publisher container; see docs/PUBLISHING.md.
     sitePublishing({ collections: ['blog', 'events', 'series', 'pages', 'workshops'] }),

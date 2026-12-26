@@ -667,11 +667,16 @@ An AI working in the CMS can only add images from a public web address or as tex
 
 **On hold (Falk 2026-12-25):** check again later. MCP is getting its own file uploads (extension `io.modelcontextprotocol/files`), but on 2026-12-25 it is an experimental draft and Claude offers it only for connectors in Anthropic's directory, not for servers members add themselves. Until then Claude Code users upload with the skill `msb-cms-bilder`, everyone else puts the photo into the media library and gives their AI the file name; the help page explains both.
 
-### ⏳ S5.22 — Editors schedule content to go live at a set time (M)
+### ✅ S5.22 — Editors schedule content to go live at a set time (M) — 2026-12-26
+**Status:** ✅ done 2026-12-26 (Falk).
 **Source:** Falk 2026-11-26.
 Blog posts, events and pages go live only when someone presses "publish" at that moment. A post announcing something on a given day, or a page that should appear after a Mitgliederversammlung, needs someone at the computer at that time. The publish date on a blog post does not help: a post with a future date is visible right away. Editors should be able to choose a date and time when approved content goes live by itself.
 
 **AC:** for a blog post, event or page, the editor or reviewer can choose a date and time for it to go live; content that has not been approved never goes live this way; until that time the content is not visible on the website (start page, lists, search, its own address), and from that time it is, without anyone doing anything; the CMS shows which items are scheduled and for when, and a schedule can be changed or cancelled; scheduled changes to content that is already live replace the live version only at the chosen time; times are entered and shown in German local time, also across the change to and from summer time.
+
+**Decided (Falk 2026-12-26):** the publication date decides, no extra field; the approved version goes online at its time even if it was changed since, the change waits for its own approval; a planned blog post carries the planned time as its date.
+
+**Implementation notes:** `publishedAt` on blog, events and pages (`src/fields/publishedAt.ts`), always in German time; editors may set it, it counts from the approval on. A reviewer's publish with a date ahead is saved as an approved draft, and a row in the hidden collection `scheduled-publications` names that version (`src/plugins/editorial/schedule.ts`). A timer (`publishDue.ts`, every minute, 5 s after the start) puts it online and keeps a newer draft waiting. A post that was online before keeps its date. Box "Geplant" on the CMS start page, "Planung aufheben" in the review panel. Migration `20261226_012221_scheduled_publications`. Known: lists show a planned new entry as "Entwurf" and "Freigegeben"; the help videos for events and blog posts don't explain planning yet.
 
 
 ### ✅ S5.23 — The search button works when a map is underneath it (S) — 2026-11-26

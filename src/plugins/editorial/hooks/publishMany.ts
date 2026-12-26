@@ -19,7 +19,12 @@ import { EDITORIAL_SKIP, REVIEW_FIELDS } from '../types'
  */
 
 /** Why an entry was left out, in the reviewer's words. */
-export const LEFT_OUT_REASONS = ['Noch nicht eingereicht', 'Abgelehnt', 'Nach dem Einreichen geändert'] as const
+export const LEFT_OUT_REASONS = [
+  'Noch nicht eingereicht',
+  'Abgelehnt',
+  'Nach dem Einreichen geändert',
+  'Schon eingeplant',
+] as const
 type Reason = (typeof LEFT_OUT_REASONS)[number]
 export type LeftOut = { id: number | string; title: string; reason: Reason }
 
@@ -32,6 +37,7 @@ export const leftOutOf = (context: RequestContext): LeftOut[] => (context[LEFT_O
 const reasonToLeaveOut = (newest: Record<string, unknown>): Reason | undefined => {
   if (newest._status === 'published') return undefined
   if (newest.reviewStatus === 'changes_requested') return 'Abgelehnt'
+  if (newest.reviewStatus === 'approved') return 'Schon eingeplant'
   if (newest.reviewStatus !== 'in_review') return 'Noch nicht eingereicht'
   // publishGate.ts empties the date when a submitted draft is changed
   return newest.submittedAt ? undefined : 'Nach dem Einreichen geändert'

@@ -32,12 +32,14 @@ import { EDITORIAL_SKIP } from '../types'
  *  - unpublish       refused
  *  - file            only moved to another folder: takes effect live
  *  - fileBeside      the same with a newer draft waiting: both versions move
+ * And one a reviewer's save can mean, for new content too:
+ *  - schedule        approved, goes online at its date (holdUntilDate.ts)
  */
-export type EditorIntent = 'submit' | 'submitIfLive' | 'draft' | 'unpublish' | 'file' | 'fileBeside'
+export type EditorIntent = 'submit' | 'submitIfLive' | 'draft' | 'unpublish' | 'file' | 'fileBeside' | 'schedule'
 
 type Data = Record<string, unknown>
 /** The arguments of Payload's update operations this hook reads and changes. */
-type UpdateArgs = {
+export type UpdateArgs = {
   id?: number | string
   where?: Where
   sort?: string | string[]
@@ -52,18 +54,18 @@ type UpdateArgs = {
 
 const INTENT = 'editorIntent'
 
-/** Set for an editor's update of live content, undefined for every other write. */
+/** Set for an editor's update of live content and for a planned publication, undefined for every other write. */
 export const editorIntent = (collection: Pick<SanitizedCollectionConfig, 'custom'>): EditorIntent | undefined =>
   collection.custom?.[INTENT]
 
 /**
  * The intent travels on a copy of the collection config that only this one
  * operation uses. `req.context` would be shared with every nested write of the
- * same request. The copy also validates a submitted draft like a publish.
+ * same request. The copy also validates a submitted or planned draft like a publish.
  */
 const withIntent = (args: UpdateArgs, intent: EditorIntent): UpdateArgs => {
   const { config } = args.collection
-  const submits = intent === 'submit' || intent === 'submitIfLive'
+  const submits = intent === 'submit' || intent === 'submitIfLive' || intent === 'schedule'
   return {
     ...args,
     collection: {
@@ -80,7 +82,7 @@ const withIntent = (args: UpdateArgs, intent: EditorIntent): UpdateArgs => {
 }
 
 /** Save beside the live version, never over it. */
-const asDraft = (args: UpdateArgs, intent: EditorIntent): UpdateArgs => ({
+export const asDraft = (args: UpdateArgs, intent: EditorIntent): UpdateArgs => ({
   ...withIntent(args, intent),
   draft: true,
   data: { ...args.data, _status: 'draft' },
@@ -91,15 +93,16 @@ const asDraft = (args: UpdateArgs, intent: EditorIntent): UpdateArgs => ({
 export const mayNotPublish = (req: PayloadRequest, context: RequestContext): boolean =>
   Boolean(req.user) && !context?.[EDITORIAL_SKIP] && !isReviewer(req.user)
 
-/** Asks the live document, not the newest version, which may be a draft beside it. */
-const isLive = async (req: PayloadRequest, collection: string, id: number | string): Promise<boolean> => {
-  const doc = await req.payload.db.findOne<Data & { id: number | string }>({
+/** The document the site reads, not the newest version, which may be a draft beside it. */
+export const findCurrent = (req: PayloadRequest, collection: string, id: number | string) =>
+  req.payload.db.findOne<Data & { id: number | string }>({
     collection: collection as CollectionSlug,
     where: { id: { equals: id } },
     req,
   })
-  return doc?._status === 'published'
-}
+
+const isLive = async (req: PayloadRequest, collection: string, id: number | string): Promise<boolean> =>
+  (await findCurrent(req, collection, id))?._status === 'published'
 
 const isFolderOnly = ({ data, draft }: UpdateArgs): boolean =>
   !draft && data !== undefined && Object.keys(data).length === 1 && 'folder' in data

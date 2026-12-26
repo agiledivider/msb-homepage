@@ -50,30 +50,59 @@ export function parseTimeLabel(label?: string | null): TimeSpec {
 
 type YMD = { y: number; m: number; d: number }
 
+const BERLIN_CLOCK = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TZ,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** What calendar and clock in Europe/Berlin show at an instant. */
+function berlinClock(date: Date): YMD & { h: number; min: number } {
+  const parts = BERLIN_CLOCK.formatToParts(date)
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0)
+  return { y: get('year'), m: get('month'), d: get('day'), h: get('hour'), min: get('minute') }
+}
+
 /** Calendar Y/M/D of an instant as seen in Europe/Berlin. */
 function berlinYMD(date: Date): YMD {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: TZ,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(date)
-  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0)
-  return { y: get('year'), m: get('month'), d: get('day') }
+  const { y, m, d } = berlinClock(date)
+  return { y, m, d }
 }
 
 /** Milliseconds Europe/Berlin is ahead of UTC at the given instant (CET +1h / CEST +2h). */
-function berlinOffsetMs(date: Date): number {
-  const utc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }))
-  const local = new Date(date.toLocaleString('en-US', { timeZone: TZ }))
-  return local.getTime() - utc.getTime()
+function berlinOffsetMs(ms: number): number {
+  const { y, m, d, h, min } = berlinClock(new Date(ms))
+  return Date.UTC(y, m - 1, d, h, min) - Math.floor(ms / 60_000) * 60_000
 }
 
-/** Convert a Berlin wall-clock (y/m/d h:min) to the matching absolute UTC instant. */
+/**
+ * Convert a Berlin wall-clock (y/m/d h:min) to the matching absolute UTC instant.
+ * The hour skipped in spring counts on from before the change (2:30 → 3:30); of
+ * the hour that comes twice in autumn, the second one is meant.
+ */
 function berlinWallClockToUTC({ y, m, d }: YMD, { h, m: min }: HM): Date {
   const guess = Date.UTC(y, m - 1, d, h, min)
-  return new Date(guess - berlinOffsetMs(new Date(guess)))
+  // the offset may change between the guess and the real instant, so look it up once more there
+  return new Date(guess - berlinOffsetMs(guess - berlinOffsetMs(guess)))
 }
+
+/**
+ * Date pickers show and return the browser's own time. These two swap it for the
+ * Berlin clock: a Date whose local fields read like the Berlin time, and back.
+ */
+export function toPickerDate(iso: string): Date {
+  const { y, m, d, h, min } = berlinClock(new Date(iso))
+  return new Date(y, m - 1, d, h, min)
+}
+export const fromPickerDate = (picked: Date): string =>
+  berlinWallClockToUTC(
+    { y: picked.getFullYear(), m: picked.getMonth() + 1, d: picked.getDate() },
+    { h: picked.getHours(), m: picked.getMinutes() },
+  ).toISOString()
 
 const pad = (n: number) => String(n).padStart(2, '0')
 /** Format Y/M/D as an iCal DATE value: YYYYMMDD. */
@@ -109,6 +138,12 @@ export function lastBerlinHour(hour: number, now: Date): Date {
 const berlinTimeFmt = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short', timeZone: TZ })
 /** "25.12.2026, 03:10 Uhr", for texts in the CMS. */
 export const berlinTime = (iso: string): string => `${berlinTimeFmt.format(new Date(iso))} Uhr`
+
+/** "3.1. um 08:00 Uhr", with the year when it isn't this one ("3.1.2027 um 08:00 Uhr"). */
+export function berlinMoment(iso: string, now: Date = new Date()): string {
+  const { y, m, d, h, min } = berlinClock(new Date(iso))
+  return `${d}.${m}.${y === berlinYMD(now).y ? '' : y} um ${pad(h)}:${pad(min)} Uhr`
+}
 
 /**
  * UTC instants bounding a Berlin calendar month `[start, end)` for the 1-based

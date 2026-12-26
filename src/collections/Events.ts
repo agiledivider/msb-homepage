@@ -4,6 +4,7 @@ import { checkPermission } from 'payload-rbac-plugin'
 import { publicRead } from '../access/publicRead'
 import { PolaroidCard } from '../blocks/PolaroidCard/config'
 import { hideFromHeroField } from '../fields/hideFromHero'
+import { publishedAtField } from '../fields/publishedAt'
 import { slugField } from '../fields/slug'
 import { TITLE_MAX, titleField } from '../fields/title'
 import { validateSignupUrl } from '../lib/eventSignup'
@@ -193,6 +194,7 @@ export const Events: CollectionConfig = {
       }),
     },
     slugField(),
+    publishedAtField(),
     {
       name: 'legacyId',
       type: 'number',
