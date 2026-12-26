@@ -71,7 +71,10 @@ export const Workshops: CollectionConfig = {
       name: 'promise',
       type: 'textarea',
       label: 'Einleitung der Seite',
-      admin: { description: 'Ein, zwei Sätze: was du hier machen kannst. Steht groß oben auf der Werkstatt-Seite.' },
+      admin: {
+        description: 'Ein, zwei Sätze: was du hier machen kannst. Steht groß oben auf der Werkstatt-Seite.',
+        components: { afterInput: ['/components/admin/WorkshopTextHints#WorkshopIntroHint'] },
+      },
     },
     {
       type: 'row',
@@ -100,6 +103,14 @@ export const Workshops: CollectionConfig = {
           ],
         },
       ],
+    },
+    {
+      name: 'pageTextHint',
+      type: 'ui',
+      admin: {
+        disableListColumn: true,
+        components: { Field: '/components/admin/WorkshopTextHints#WorkshopPageTextHint' },
+      },
     },
     {
       name: 'makes',

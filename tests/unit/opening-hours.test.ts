@@ -9,6 +9,7 @@ import {
   DEFAULT_ROWS,
   isOpeningTime,
   loadOpeningHours,
+  parseOpenDoors,
   parseOpeningHours,
   pickHourRows,
   shortTitle,
@@ -61,6 +62,54 @@ describe('parseOpeningHours', () => {
     ['a vcard', 'BEGIN:VCARD\r\nVERSION:4.0\r\nEND:VCARD\r\n'],
   ])('returns null for %s', (_n, body) => {
     expect(parseOpeningHours(body, WED_NOON)).toBeNull()
+  })
+})
+
+describe('parseOpenDoors (S10.5, for search engines)', () => {
+  const entry = (title: string, start = '20261027T180000', end = '20261027T210000') =>
+    [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'BEGIN:VEVENT',
+      'UID:x',
+      `DTSTART;TZID=Europe/Berlin:${start}`,
+      `DTEND;TZID=Europe/Berlin:${end}`,
+      `SUMMARY:${title}`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n')
+
+  it('keeps only the Offene Tür, never the hours for members', () => {
+    expect(parseOpenDoors(ICS, WED_NOON)).toEqual([
+      { start: new Date('2026-10-24T08:00:00Z'), end: new Date('2026-10-24T12:00:00Z') },
+    ])
+  })
+
+  it('reads Berlin time after the change to winter time', () => {
+    const [door] = parseOpenDoors(entry('Offene Tür (für Interessierte, Gäste und Mitglieder)'), WED_NOON) ?? []
+    expect(door.start.toISOString()).toBe('2026-10-27T17:00:00.000Z')
+  })
+
+  it.each([
+    'Offene Tür abgesagt',
+    'Offene Tür - fällt heute leider aus',
+    'Offene Tür – entfällt',
+    'Heute geschlossen (keine Offene Tür)',
+  ])('leaves out "%s"', (title) => {
+    expect(parseOpenDoors(entry(title), WED_NOON)).toEqual([])
+  })
+
+  it('leaves out a date that is over, but not one that is running', () => {
+    expect(parseOpenDoors(ICS, new Date('2026-10-24T11:59:00Z'))).toHaveLength(1)
+    expect(parseOpenDoors(ICS, new Date('2026-10-24T12:00:00Z'))).toEqual([])
+  })
+
+  it('leaves out a date without an end', () => {
+    expect(parseOpenDoors(entry('Offene Tür', '20261027T180000', '20261027T180000'), WED_NOON)).toEqual([])
+  })
+
+  it('returns null when the text is not a calendar', () => {
+    expect(parseOpenDoors('<html></html>', WED_NOON)).toBeNull()
   })
 })
 

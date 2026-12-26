@@ -141,6 +141,9 @@ export function berlinIso(date: Date): string {
   return `${y}-${pad(m)}-${pad(d)}T${pad(h)}:${pad(min)}:00+${pad(offsetHours)}:00`
 }
 
+/** The Berlin day an instant falls on: "2027-01-12". */
+export const berlinDay = (date: Date): string => berlinIso(date).slice(0, 10)
+
 /** The most recent `hour`:00 on the Berlin clock, at or before `now`. */
 export function lastBerlinHour(hour: number, now: Date): Date {
   const today = berlinYMD(now)

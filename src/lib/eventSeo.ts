@@ -1,9 +1,10 @@
 import type { Event } from '@/payload-types'
 import { cancelledTitle } from './cancellation'
 import { eventSignup } from './eventSignup'
-import { BERLIN_TZ, berlinIso, isPastEvent, resolveEventTimes } from './eventTime'
+import { BERLIN_TZ, berlinDay, berlinIso, isPastEvent, resolveEventTimes } from './eventTime'
 import { socialImageUrl } from './mappers'
 import { postDate } from './postMeta'
+import { SPACE_ADDRESS, SPACE_NAME } from './space'
 
 /** How an event page shows up in search results, browser tabs and shared links (S5.31). */
 
@@ -11,7 +12,7 @@ const monthName = new Intl.DateTimeFormat('de-DE', { month: 'long', timeZone: BE
 
 /** Many old titles end in their date: "… am 17.11.2018", "(25.04 - 26.04.2026)", "23. und 24. November 2024". */
 function namesItsDate(title: string, date: string): boolean {
-  const [year, month, day] = berlinIso(new Date(date)).slice(0, 10).split('-')
+  const [year, month, day] = berlinDay(new Date(date)).split('-')
   const months = `0?${Number(month)}\\b|${monthName.format(new Date(date))}`
   // The day, then the month, then the year; between them only what a range of days needs.
   const pattern = `\\b0?${Number(day)}\\b[\\d\\s.&+–-]*(?:und [\\d\\s.]*)?(?:${months})[\\d\\s.&+–-]*?\\b(?:${year}|${year.slice(2)})\\b`
@@ -24,19 +25,11 @@ export function eventPageTitle({ title, date, cancelled }: Pick<Event, 'title' |
   return cancelledTitle(!day || namesItsDate(title, date) ? title : `${title} am ${day}`, cancelled)
 }
 
-const OWN_ADDRESS = {
-  '@type': 'PostalAddress',
-  streetAddress: 'Kennedyallee 18',
-  postalCode: '53175',
-  addressLocality: 'Bonn',
-  addressCountry: 'DE',
-}
-
 /** The free-text place; undefined when there is none to go to (Google lists no online-only events). */
 function eventPlace(location: string | null | undefined) {
   const text = location?.trim()
   if (!text) return undefined
-  if (/Kennedyallee 18\b/i.test(text)) return { '@type': 'Place', name: 'MakerSpace Bonn', address: OWN_ADDRESS }
+  if (/Kennedyallee 18\b/i.test(text)) return { '@type': 'Place', name: SPACE_NAME, address: SPACE_ADDRESS }
   if (/online|webinar|virtuell/i.test(text)) return undefined
   // Somewhere else: as the editor wrote it, without guessing which part is the street.
   return { '@type': 'Place', address: { '@type': 'PostalAddress', streetAddress: text } }
@@ -45,8 +38,8 @@ function eventPlace(location: string | null | undefined) {
 /** Start and end as Google wants them: a day alone when no time is known, and no end we would have to make up. */
 function eventDates({ date, endDate, timeLabel }: Pick<Event, 'date' | 'endDate' | 'timeLabel'>) {
   const times = resolveEventTimes(date, endDate, timeLabel)
-  const firstDay = berlinIso(new Date(date)).slice(0, 10)
-  const endDay = endDate ? berlinIso(new Date(endDate)).slice(0, 10) : firstDay
+  const firstDay = berlinDay(new Date(date))
+  const endDay = endDate ? berlinDay(new Date(endDate)) : firstDay
   const lastDay = endDay > firstDay ? endDay : undefined
   if (times.allDay) return { startDate: firstDay, endDate: lastDay }
   return { startDate: berlinIso(times.start), endDate: times.endStated ? berlinIso(times.end) : lastDay }

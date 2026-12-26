@@ -755,6 +755,17 @@ html[data-theme] {
   color: var(--theme-elevation-500);
 }
 
+// ── Hint that a workshop says too little (S10.5) ───────────────────────────
+.msb-text-hint {
+  margin: 8px 0 0;
+  padding: 10px 14px;
+  max-width: 80ch;
+  border: 1px solid var(--theme-warning-500);
+  border-radius: 8px;
+  background: var(--theme-warning-50);
+  color: var(--theme-text);
+}
+
 // ── Error messages of a bulk action (S9.9) ─────────────────────────────────
 // Payload puts one error per line into the description, but shows it as one line.
 .payload-toast-item [data-description] {

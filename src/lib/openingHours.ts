@@ -26,6 +26,10 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 /** Entries with this in the title get the green "Offene Tür" highlight. */
 const HIGHLIGHT_RE = /offene\s*t(ü|ue)r/i
+/** The evening for everyone, by its title in the calendar or in the CMS. */
+export const isOpenDoor = (title: string) => HIGHLIGHT_RE.test(title)
+/** Words that call an entry off without deleting it. */
+const OFF_RE = /geschlossen|abgesagt|entf(ä|ae)llt|f(ä|ae)llt\b.*\baus\b/i
 
 /** Which calendar entries the box shows (CMS setting, S5.12). */
 export const SHOW_MODES = ['all', 'opening'] as const
@@ -64,7 +68,14 @@ const BERLIN_VTIMEZONE = [
   'END:VTIMEZONE',
 ].join('\r\n')
 
-type Occurrence = { start: Date; end: Date; allDay: boolean; title: string }
+type Occurrence = {
+  start: Date
+  end: Date
+  allDay: boolean
+  title: string
+  /** As in the calendar, with what `shortTitle` cuts off. */
+  fullTitle: string
+}
 
 const weekdayFmt = new Intl.DateTimeFormat('de-DE', { weekday: 'short', timeZone: BERLIN_TZ })
 const dayFmt = new Intl.DateTimeFormat('de-DE', { day: '2-digit', timeZone: BERLIN_TZ })
@@ -97,7 +108,7 @@ function toRow(o: Occurrence, windowStart: Date): HourRow {
     day: `${weekdayFmt.format(shown).replace('.', '')} ${dayFmt.format(shown)}.`,
     note: o.title,
     time: o.allDay ? 'ganztägig' : `${shortTime(o.start)}–${shortTime(o.end)}`,
-    highlight: HIGHLIGHT_RE.test(o.title),
+    highlight: isOpenDoor(o.title),
   }
 }
 
@@ -119,8 +130,9 @@ function occurrencesOf(ev: ICAL.Event, from: Date, to: Date): Occurrence[] {
     if (isCancelled(item)) return
     const s = toInstant(start)
     const e = toInstant(end)
+    const fullTitle = item.summary ?? ''
     if (e > from && s < to)
-      out.push({ start: s, end: e, allDay: start.isDate, title: shortTitle(item.summary ?? '') || 'Offen' })
+      out.push({ start: s, end: e, allDay: start.isDate, title: shortTitle(fullTitle) || 'Offen', fullTitle })
   }
 
   if (!ev.isRecurring()) {
@@ -138,11 +150,8 @@ function occurrencesOf(ev: ICAL.Event, from: Date, to: Date): Occurrence[] {
   return out
 }
 
-/**
- * The rows for the WINDOW_DAYS days starting at Berlin midnight of `now`, soonest
- * first. Returns null when the text isn't a calendar (so the caller falls back).
- */
-export function parseOpeningHours(ics: string, now: Date, show: ShowMode = 'all'): HourRow[] | null {
+/** Everything in the WINDOW_DAYS days from `from` on, soonest first; null when the text isn't a calendar. */
+function parseOccurrences(ics: string, from: Date): Occurrence[] | null {
   let cal: ICAL.Component
   try {
     cal = new ICAL.Component(ICAL.parse(ics))
@@ -155,7 +164,6 @@ export function parseOpeningHours(ics: string, now: Date, show: ShowMode = 'all'
   if (!ICAL.TimezoneService.has(BERLIN_TZ))
     ICAL.TimezoneService.register(new ICAL.Timezone(new ICAL.Component(ICAL.parse(BERLIN_VTIMEZONE))))
 
-  const from = startOfBerlinDay(now)
   const to = new Date(from.getTime() + WINDOW_DAYS * DAY_MS)
 
   // Masters first, then attach each "this date only" override to its series.
@@ -183,22 +191,52 @@ export function parseOpeningHours(ics: string, now: Date, show: ShowMode = 'all'
         return [] // one broken entry must not blank the whole box
       }
     })
-    .filter((o) => show === 'all' || isOpeningTime(o.title))
     .sort((a, b) => a.start.getTime() - b.start.getTime())
-    .slice(0, MAX_ROWS)
-    .map((o) => toRow(o, from))
+}
+
+/**
+ * The rows for the WINDOW_DAYS days starting at Berlin midnight of `now`, soonest
+ * first. Returns null when the text isn't a calendar (so the caller falls back).
+ */
+export function parseOpeningHours(ics: string, now: Date, show: ShowMode = 'all'): HourRow[] | null {
+  const from = startOfBerlinDay(now)
+  return (
+    parseOccurrences(ics, from)
+      ?.filter((o) => show === 'all' || isOpeningTime(o.title))
+      .slice(0, MAX_ROWS)
+      .map((o) => toRow(o, from)) ?? null
+  )
+}
+
+export type OpenTime = { start: Date; end: Date }
+
+/**
+ * When the Offene Tür takes place in the same days, for search engines (S10.5):
+ * only dates that aren't over, with a stated beginning and end on the clock.
+ */
+export function parseOpenDoors(ics: string, now: Date): OpenTime[] | null {
+  const hasHours = ({ start, end, allDay }: Occurrence) =>
+    !allDay && end > start && end.getTime() - start.getTime() < DAY_MS
+  return (
+    parseOccurrences(ics, startOfBerlinDay(now))
+      ?.filter((o) => isOpenDoor(o.title) && !OFF_RE.test(o.fullTitle) && hasHours(o) && o.end > now)
+      .map(({ start, end }) => ({ start, end })) ?? null
+  )
 }
 
 /** Last good feed per URL, plus when we last tried (successful or not). */
 type CacheEntry = { fetchedAt: number; ics: string | null; triedAt: number }
 const cache = new Map<string, CacheEntry>()
+/** Fetches still running, so visitors at the same moment share one. */
+const running = new Map<string, Promise<CacheEntry>>()
 
 /** Test hook: forget every fetched feed. */
 export function clearOpeningHoursCache() {
   cache.clear()
+  running.clear()
 }
 
-type LoadDeps = { now: Date; fetchFn?: typeof fetch; show?: ShowMode }
+type FeedDeps = { now: Date; fetchFn?: typeof fetch }
 
 async function fetchIcs(url: string, fetchFn: typeof fetch): Promise<string> {
   const res = await fetchFn(url, {
@@ -212,16 +250,27 @@ async function fetchIcs(url: string, fetchFn: typeof fetch): Promise<string> {
   return text
 }
 
+/** Fetches the feed and remembers it; after a failure the last good copy stays. */
+async function refresh(url: string, t: number, fetchFn: typeof fetch): Promise<CacheEntry> {
+  const prev = cache.get(url)
+  let entry: CacheEntry
+  try {
+    entry = { fetchedAt: t, ics: await fetchIcs(url, fetchFn), triedAt: t }
+  } catch {
+    entry = { fetchedAt: prev?.fetchedAt ?? t, ics: prev?.ics ?? null, triedAt: t }
+  }
+  cache.set(url, entry)
+  running.delete(url)
+  return entry
+}
+
 /**
- * Rows from the feed at `rawUrl`, or null when there is no usable feed (no URL,
+ * The feed at `rawUrl`, or null when there is no usable feed (no URL,
  * not a calendar, unreachable with no good copy from the last day). Fetched at
  * most every 15 minutes per URL; after a failure the next try waits a minute, so
  * a slow Google doesn't hold up every page view.
  */
-export async function loadOpeningHours(
-  rawUrl: string | null | undefined,
-  { now, fetchFn = fetch, show = 'all' }: LoadDeps,
-): Promise<HourRow[] | null> {
+async function loadFeed(rawUrl: string | null | undefined, { now, fetchFn = fetch }: FeedDeps): Promise<string | null> {
   const url = IcsUrlSchema.safeParse(rawUrl ?? '')
   if (!url.success) return null
 
@@ -231,15 +280,26 @@ export async function loadOpeningHours(
   const due = !prev || (stale && t - prev.triedAt >= RETRY_MS)
   let entry = prev
   if (due) {
-    try {
-      entry = { fetchedAt: t, ics: await fetchIcs(url.data, fetchFn), triedAt: t }
-    } catch {
-      entry = { fetchedAt: prev?.fetchedAt ?? t, ics: prev?.ics ?? null, triedAt: t }
-    }
-    cache.set(url.data, entry)
+    const fetching = running.get(url.data) ?? refresh(url.data, t, fetchFn)
+    running.set(url.data, fetching)
+    entry = await fetching
   }
-  if (!entry?.ics || t - entry.fetchedAt >= STALE_MAX_MS) return null
-  return parseOpeningHours(entry.ics, now, show)
+  return entry?.ics && t - entry.fetchedAt < STALE_MAX_MS ? entry.ics : null
+}
+
+/** Rows for the start-page box from the feed at `rawUrl`, or null when there is no usable feed. */
+export async function loadOpeningHours(
+  rawUrl: string | null | undefined,
+  { show = 'all', ...deps }: FeedDeps & { show?: ShowMode },
+): Promise<HourRow[] | null> {
+  const ics = await loadFeed(rawUrl, deps)
+  return ics === null ? null : parseOpeningHours(ics, deps.now, show)
+}
+
+/** The next dates of the Offene Tür from the feed at `rawUrl`, or null when there is no usable feed. */
+export async function loadOpenDoorTimes(rawUrl: string | null | undefined, deps: FeedDeps): Promise<OpenTime[] | null> {
+  const ics = await loadFeed(rawUrl, deps)
+  return ics === null ? null : parseOpenDoors(ics, deps.now)
 }
 
 type FallbackRow = { day?: string | null; note?: string | null; time?: string | null; highlight?: boolean | null }

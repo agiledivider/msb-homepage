@@ -1,4 +1,5 @@
 import { TITLE_MAX } from '../../../fields/title'
+import { MIN_INTRO_CHARS, MIN_PAGE_WORDS } from '../../../lib/workshopSeo'
 import type { GuideChapter, GuideSection } from './format'
 
 /**
@@ -94,11 +95,12 @@ export const COLLECTION_FIELDS: Record<'blog' | 'events' | 'series' | 'workshops
   },
   workshops: {
     title: 'Werkstatt (workshops)',
+    intro: `Damit Suchende die Seite finden, braucht sie zusammen mindestens ${MIN_PAGE_WORDS} Wörter in Einleitung, Tätigkeiten, Maschinen, Sicherheit, Material und den übrigen Texten. Fehlt dafür Wissen, frag; füll nie mit Erfundenem auf.`,
     fields: {
       title: 'Name der Werkstatt, höchstens 40 Zeichen. Pflicht.',
       verbs: 'Was man hier tut, mit Verben, höchstens 60 Zeichen: „Löten, messen, reparieren“.',
       summary: 'Zwei, drei Maschinen für die Karte: „Lötstationen · Oszilloskope · Reflowofen“.',
-      promise: 'Einleitung oben auf der Seite, ein bis zwei Sätze: was du hier machen kannst.',
+      promise: `Einleitung oben auf der Seite, ein bis zwei Sätze: was du hier machen kannst. Mindestens ${MIN_INTRO_CHARS} Zeichen, denn Suchmaschinen zeigen sie unter dem Link. „in Bonn“ ergänzt die Website dort selbst.`,
       cover: `Foto im Kopf der Seite. ${IMAGE}`,
       coverCaption: 'Bildunterschrift, ein paar Wörter, z. B. „Spielzeug-Reparatur · 2021“.',
       facts: 'Kurzinfos: `where` (Raum, Etage), `hours` (wann offen), `cost` (Kosten). Unbekanntes leer lassen.',

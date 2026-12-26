@@ -2,7 +2,7 @@
 
 Generated from [BACKLOG.md](BACKLOG.md) by `scripts/backlog-summary.sh`; don't edit by hand.
 
-**37 open · 89 done** · ✅ 89 · ⏳ 36 · ⏭️ 1
+**36 open · 90 done** · ✅ 90 · ⏳ 35 · ⏭️ 1
 
 ## Blockers (2/2 done)
 
@@ -71,6 +71,6 @@ All done.
 - ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1051)
 - ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1077)
 
-## E10 — Werkstätten (4/5 done)
+## E10 — Werkstätten (5/5 done)
 
-- ⏳ [S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)](BACKLOG.md#L1132)
+All done.

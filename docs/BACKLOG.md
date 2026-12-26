@@ -1129,11 +1129,16 @@ Blog posts show what members built, but nothing connects them to the workshop wh
 
 **Implementation notes:** built with S10.1: blog posts get a "Werkstätten" field; the page shows the 3 newest linked posts, hidden when none.
 
-### ⏳ S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S)
+### ✅ S10.5 — People searching for a workshop "in Bonn" find our workshop pages (S) — 2026-12-26
+**Status:** ✅ done 2026-12-26 (Falk).
 **Source:** workshop SEO review 2026-12-11.
 People search for "Lasercutter Bonn", "3D-Druck Bonn" or "offene Werkstatt Bonn". Our workshop pages name Bonn only in the Verein's name, search engines aren't told where the space is, four of seven pages have no preview image for shared links, and two (Elektronik, Textil) have a three-word description and little text.
 
 **AC:** each workshop page's title and description say what you can do there and that it is in Bonn; search engines get the space's address and opening hours in a form they can read; every workshop page has a preview image for shared links (a sensible fallback when the editor sets none); editors see when a workshop's description or text is too short to be useful; the pages look unchanged for visitors.
+
+**Decided (Falk 2026-12-26):** titles read "Holzwerkstatt in Bonn" or "3D-Druck: offene Werkstatt in Bonn"; a workshop without a photo gets a card with logo, drawing and name; search engines are told only the Offene Tür, not the members' hours.
+
+**Implementation notes:** `src/lib/workshopSeo.ts` (title, description, limits for the hints: 80 characters of intro, 100 words on the page), `src/lib/space.ts` and `spaceData.ts` (address, phone, open dates; a date cancelled in the CMS is left out, a slow calendar is not waited for), `src/lib/workshopCard/` (`/werkzeug/<slug>/karte.png`). Google documents single open dates only for special cases, so it may not show them. Still to check on the server: Google's rich results test and a shared link in a chat. Elektronik and Textil still need someone to write their texts.
 
 ---
 
