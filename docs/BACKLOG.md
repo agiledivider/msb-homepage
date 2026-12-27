@@ -671,6 +671,14 @@ The opening hours on the start page come from the Verein's Google Calendar, canc
 
 **Open (ask Falk first):** is the entry left out, or shown struck through with "Abgesagt"? What makes a calendar entry and an event match, if times or titles differ slightly?
 
+### ⏳ S5.47 — Editors pin a blog post or an event in the start-page carousel (S)
+**Source:** Falk 2026-12-27 (voice note).
+The carousel always shows the newest blog post and the next upcoming event. Editors can only keep items out of it (S5.2), so an important post or event further ahead loses its place as soon as something newer or earlier comes along.
+
+**AC:** an editor pins a blog post, and the carousel shows it instead of the newest post; an editor pins an upcoming event, and the carousel shows it instead of the next one; after unpinning, the carousel picks as it does today; a pinned event that is over no longer holds its place; the lists on the start page, the blog and the events page stay unchanged; with nothing pinned, the start page looks exactly as today.
+
+**Open:** what happens when a second post or event is pinned (does it replace the first?); whether a pin can have an end date.
+
 ### ⏳ S5.21 — Members hand their AI a photo of any size (S)
 An AI working in the CMS can only add images from a public web address or as text-encoded file content inside the conversation. A phone photo is too large for the second way, and members don't have a public address for their own photos. Today only a developer with the code on their machine can upload such a photo. A member should be able to give their AI a photo of any normal size, and the AI then uses it for a post, event or workshop page.
 

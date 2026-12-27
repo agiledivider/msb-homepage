@@ -2,7 +2,7 @@
 
 Generated from [BACKLOG.md](BACKLOG.md) by `scripts/backlog-summary.sh`; don't edit by hand.
 
-**31 open · 96 done** · ✅ 96 · ⏳ 30 · ⏭️ 1
+**32 open · 96 done** · ✅ 96 · ⏳ 31 · ⏭️ 1
 
 ## Blockers (2/2 done)
 
@@ -33,7 +33,7 @@ All done.
 
 All done.
 
-## E5 — Visitor and editor features (29/46 done)
+## E5 — Visitor and editor features (29/47 done)
 
 - ⏳ [S5.3 — Editors can set every label on the homepage carousel and lists (M)](BACKLOG.md#L510)
 - ⏳ [S5.5 — People apply for membership on the website (S)](BACKLOG.md#L523)
@@ -41,21 +41,22 @@ All done.
 - ⏳ [S5.18 — The hero preview says when an item will not appear in the hero (S)](BACKLOG.md#L629)
 - ⏳ [S5.45 — Claude gets the CMS skills straight from the connection (S)](BACKLOG.md#L659)
 - ⏳ [S5.46 — A cancelled Offene Tür no longer looks open in the opening hours (S)](BACKLOG.md#L666)
-- ⏳ [S5.21 — Members hand their AI a photo of any size (S)](BACKLOG.md#L674)
-- ⏳ [S5.24 — Visitors see when the MakerSpace is usually open (M)](BACKLOG.md#L702)
-- ⏳ [S5.26 — The hero preview shows an editor's change as soon as the draft is saved (S)](BACKLOG.md#L717)
-- ⏳ [S5.27 — Editors give a photo in a text its own visible caption (S)](BACKLOG.md#L723)
-- ⏳ [S5.28 — Editors check the focal point in the shapes the site crops to (S)](BACKLOG.md#L729)
-- ⏳ [S5.29 — Event pages fit a phone screen (S)](BACKLOG.md#L735)
-- ⏳ [S5.30 — Editors' AI fills a draft from an existing text without retyping it (M)](BACKLOG.md#L741)
-- ⏳ [S5.41 — A series with ticket sign-up creates its pretix dates too (M)](BACKLOG.md#L802)
-- ⏳ [S5.33 — Blog posts lead readers on and show up well in search (S)](BACKLOG.md#L830)
-- ⏳ [S5.35 — Visitors and members pay a donation or the membership fee with Wero (S)](BACKLOG.md#L847)
-- ⏳ [S5.36 — Multi-day events span their days in the calendar view (S)](BACKLOG.md#L853)
+- ⏳ [S5.47 — Editors pin a blog post or an event in the start-page carousel (S)](BACKLOG.md#L674)
+- ⏳ [S5.21 — Members hand their AI a photo of any size (S)](BACKLOG.md#L682)
+- ⏳ [S5.24 — Visitors see when the MakerSpace is usually open (M)](BACKLOG.md#L710)
+- ⏳ [S5.26 — The hero preview shows an editor's change as soon as the draft is saved (S)](BACKLOG.md#L725)
+- ⏳ [S5.27 — Editors give a photo in a text its own visible caption (S)](BACKLOG.md#L731)
+- ⏳ [S5.28 — Editors check the focal point in the shapes the site crops to (S)](BACKLOG.md#L737)
+- ⏳ [S5.29 — Event pages fit a phone screen (S)](BACKLOG.md#L743)
+- ⏳ [S5.30 — Editors' AI fills a draft from an existing text without retyping it (M)](BACKLOG.md#L749)
+- ⏳ [S5.41 — A series with ticket sign-up creates its pretix dates too (M)](BACKLOG.md#L810)
+- ⏳ [S5.33 — Blog posts lead readers on and show up well in search (S)](BACKLOG.md#L838)
+- ⏳ [S5.35 — Visitors and members pay a donation or the membership fee with Wero (S)](BACKLOG.md#L855)
+- ⏳ [S5.36 — Multi-day events span their days in the calendar view (S)](BACKLOG.md#L861)
 
 ## E6 — Playbook retrofit (12/13 done)
 
-- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L930)
+- ⏳ [S6.6 — Key user journeys are covered end to end (L)](BACKLOG.md#L938)
 
 ## E7 — Legacy migration (1/1 done)
 
@@ -63,8 +64,8 @@ All done.
 
 ## E9 — Admin area polish (9/11 done)
 
-- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1081)
-- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1107)
+- ⏳ [S9.7 — Editors browse the media library as a grid of pictures (S)](BACKLOG.md#L1089)
+- ⏳ [S9.10 — Editors and reviewers are told when something needs their attention (M)](BACKLOG.md#L1115)
 
 ## E10 — Werkstätten (5/5 done)
 
