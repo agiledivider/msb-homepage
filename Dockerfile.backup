@@ -10,19 +10,21 @@ ARG TARGETOS TARGETARCH
 WORKDIR /src
 COPY tools/restic/ ./
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
-  go build -trimpath -ldflags='-s -w' -o /restic github.com/restic/restic/cmd/restic
+  go build -trimpath -ldflags='-s -w' -o /layers/usr/local/bin/restic github.com/restic/restic/cmd/restic \
+  # fixed times, so the same program is the same layer (S6.13)
+  && find /layers -exec touch -d @0 {} +
 
 # Same base as the app image, so the server stores it only once.
 FROM node:26.15.1-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
-COPY scripts/install-apt.sh /tmp/
-RUN sh /tmp/install-apt.sh ca-certificates curl openssh-client sqlite3 && rm /tmp/install-apt.sh \
-  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+RUN --mount=source=scripts/install-apt.sh,target=/tmp/install-apt.sh \
+  sh /tmp/install-apt.sh ca-certificates curl openssh-client sqlite3
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
   # Debian ships an unused system user called `backup`; ours takes the name, with
   # the same uid/gid as the app's `nextjs` user, so it can read and restore the volumes
   && userdel backup && groupadd -g 1001 nodejs && useradd -u 1001 -g nodejs -m backup \
   && mkdir -p /volumes/db /volumes/media /work /repo \
   && chown backup:nodejs /volumes/db /volumes/media /work /repo
-COPY --from=restic /restic /usr/local/bin/restic
+COPY --link --from=restic /layers /
 
 COPY --chmod=755 scripts/backup/msb-backup.sh /usr/local/bin/msb-backup
 # Internal API for the CMS backups view (E8), started by `msb-backup schedule`.

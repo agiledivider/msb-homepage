@@ -46,6 +46,10 @@ docker buildx build --platform linux/amd64 -t <registry>/msb-homepage:TAG --push
 
 ## Run on a server
 
+Needs Docker Engine 23.0 or newer: CI packs the image layers with zstd, which older
+versions can't unpack (S6.13; the switch back to gzip is one line in
+`.github/workflows/ci.yml`).
+
 1. Copy `docker-compose.prod.yml` and create a `.env` next to it
    (see `.env.production.example`):
 

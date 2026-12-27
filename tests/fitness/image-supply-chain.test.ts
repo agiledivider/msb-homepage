@@ -106,6 +106,11 @@ describe('image supply chain (fitness)', () => {
     expect(JSON.parse(read('package.json')).packageManager).toMatch(/^pnpm@\d+\.\d+\.\d+\+sha512\.[0-9a-f]{128}$/)
   })
 
+  it('has no install scripts of its own: the image builds install without them (S6.13)', () => {
+    const own = Object.keys(JSON.parse(read('package.json')).scripts)
+    expect(own.filter((name) => /^(pre|post)?(install|prepare)$/.test(name))).toEqual([])
+  })
+
   it('uses one Node major in images, CI, types, engines and docs', () => {
     const pkg = JSON.parse(read('package.json'))
     const found = [

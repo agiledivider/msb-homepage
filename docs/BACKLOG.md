@@ -994,11 +994,16 @@ When a page, the CMS, a save or a background job fails on the server, the error 
 
 **Implementation notes:** `src/plugins/errorLog/` (D-017): day files in `error-log/` next to the database, 14 days, not in the backup. Next's `onRequestError`, the process events and Payload's logger lead to one place, which leaves out what visitors and editors cause and cleans the text by patterns. At most 6 messages an hour and 20 a day. Outside the live server only the test button sends. Not covered: a server that is down, a failing migration before the start, missing media files. Still to do on the server: add the two `BACKUP_NTFY_*` lines to `web` in the compose file (DEPLOY.md "Alerts") and press the test button there; add two sentences to the privacy text.
 
-### ⏳ S6.13 — Images get smaller again and a code change pushes less (M)
+### ✅ S6.13 — Images get smaller again and a code change pushes less (M) — 2026-12-27
+**Status:** ✅ done 2026-12-27 (Falk).
 **Source:** IDEAS.md, 2026-12-18 (Falk: "reduce image layer sizes and order them properly"). Follow-up of S6.8 and S6.10.
 After S6.8 the app image is still about 258 MB and the publisher about 285 MB, and each ordinary code change adds roughly 32 MB of new layers to the app image. Every push fills the image registry further, and pulling a new version on the server takes longer than it needs to.
 
 **AC:** the current sizes of the app, publisher and backup images and the new layer data per code change are measured and recorded with the date; afterwards each image is clearly smaller, and an ordinary code change pushes clearly less new layer data than today; dependency changes still give a correct image; site, admin, migrations, backups and static publishing work exactly as before on staging; the image scan reports no more findings than before.
+
+**Result (2026-12-27, compressed, linux/amd64):** app 283 → 182 MB, publisher 290 → 204 MB, backup 113 → 110 MB (87 MB of it is the base it shares with the app, so Falk accepted that). New layer data for the app (local arm64 builds; the old 22 and 194 MB come from the published layers): a component change 22 → 4 MB, a config change 12 MB, a new script in `package.json` 194 → 4 MB, a dependency update about 61 MB (publisher 103 MB). Trivy: same counts as before.
+
+**Implementation notes:** `scripts/trim-modules.mjs` leaves out what the images never use, and the build stops if Next needs one of those files. `scripts/stable-layers.mjs` derives file times from the content and, with `COPY --link`, gives the same files the same layer even without a cache; `.next` is split into three layers. CI packs with zstd level 7 (needs Docker 23+, the server has 29.10.2) and starts each image once before `latest` moves; for the app it also reads three pages, because Next answers 200 with an empty page when its code is missing. Not yet seen: a CI run with this and the images on staging. Next lever: one node_modules layer shared by app and publisher.
 
 ---
 

@@ -24,3 +24,10 @@ sed -i -e '/^URIs:/d' \
 apt-get -o Acquire::Retries=5 update
 DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 install -y --no-install-recommends "$@"
 rm -rf /var/lib/apt/lists/*
+
+# The same packages should be the same layer in every build (S6.13): drop the
+# logs and the linker's cache of file times, and date what was just written with
+# that day. Keep this script the last thing in its RUN, or later files get a new time.
+rm -rf /var/log/apt /var/log/dpkg.log /var/log/alternatives.log /var/cache/ldconfig/aux-cache
+day="$(sed -n 's|^URIs: .*/\([0-9]\{8\}\)T.*|\1|p' "$sources" | head -1)"
+find /etc /run /usr /var -xdev -newermt "$day" ! -path /etc/hosts ! -path /etc/resolv.conf -exec touch -h -d "$day" {} +

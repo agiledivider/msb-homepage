@@ -5,7 +5,8 @@
 #   images     pull requests only (S2.17): builds every image without pushing it and
 #              starts its programs once, so Renovate's proposals are really tried
 #   build      main only, runs alongside the gate (S6.10): build + push each image
-#              under its immutable sha-<short> tag only, then a Trivy scan of it
+#              under its immutable sha-<short> tag only, starts it once (S6.13), then a
+#              Trivy scan of it
 #              (report in the job summary)
 #   promote    main only, needs gate + build: moves `latest` onto those sha tags
 #              (a manifest retag, no rebuild). A red gate leaves `latest` alone;
@@ -34,6 +35,24 @@ concurrency:
 
 permissions:
   contents: read
+
+env:
+  # Starts each image's programs once: before `latest` moves, and in pull requests.
+  # The images leave out what they don't need (S6.13); this notices when that was too much.
+  # It reads the pages too: Next answers 200 with an empty page when its code is missing.
+  TRY_app: >-
+    node_modules/.bin/payload migrate && node_modules/.bin/payload run src/seed/prod.ts &&
+    { node_modules/.bin/next start & } &&
+    node -e "const until = Date.now() + 60000;
+    const get = (url) => fetch('http://localhost:3000' + url).then(async (r) => ({ url, status: r.status, text: await r.text() }));
+    const up = () => get('/').catch(() => { if (Date.now() > until) throw Error('no answer'); return new Promise((ok) => setTimeout(ok, 500)).then(up); });
+    up().then(() => Promise.all(['/', '/admin/login', '/api/access'].map(get))).then((all) => {
+    const bad = all.filter((a) => a.status !== 200 || !/<\/html>|^{/.test(a.text));
+    console.log(all.map((a) => [a.url, a.status, a.text.length].join(' ')).join(', '));
+    process.exit(bad.length ? 1 : 0); })"
+  TRY_publisher: crane version && ssh -V && node_modules/.bin/tsx --version && node_modules/.bin/next --version
+  TRY_backup: restic version && sqlite3 --version && ssh -V && node --version
+  TRY_static: nginx -t
 
 jobs:
   gate:
@@ -86,16 +105,12 @@ jobs:
         include:
           - name: app
             dockerfile: Dockerfile
-            try: node_modules/.bin/payload migrate && node_modules/.bin/payload run src/seed/prod.ts
           - name: publisher
             dockerfile: Dockerfile.publisher
-            try: crane version && ssh -V && node_modules/.bin/tsx --version
           - name: backup
             dockerfile: Dockerfile.backup
-            try: restic version && sqlite3 --version && ssh -V && node --version
           - name: static
             dockerfile: Dockerfile.static
-            try: nginx -t
     name: images (${{ matrix.name }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -114,7 +129,7 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.name }}
       - name: Try
         env:
-          TRY: ${{ matrix.try }}
+          TRY: ${{ env[format('TRY_{0}', matrix.name)] }}
         run: >
           docker run --rm -e PAYLOAD_SECRET=ci-placeholder-ci-placeholder-0123 -e DATABASE_URI=file:/tmp/ci.db
           -e MEDIA_DIR=/tmp/media --entrypoint sh msb-try -c "$TRY"
@@ -179,12 +194,24 @@ jobs:
           file: ${{ matrix.dockerfile }}
           target: ${{ matrix.target }}
           platforms: linux/amd64
-          push: true
+          # zstd makes our layers about a quarter smaller than gzip, in less time
+          # (S6.13); 7 is its best useful level. The server needs Docker 23 or newer
+          # (DEPLOY.md). Back to gzip: replace this line with `push: true`.
+          outputs: type=image,push=true,compression=zstd,compression-level=7
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           # Per-image cache scope so the builds don't clobber each other.
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+      # `promote` waits for this, so an image that doesn't start never becomes `latest`.
+      - name: Try
+        env:
+          TRY: ${{ env[format('TRY_{0}', matrix.name)] }}
+          IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}@${{ steps.push.outputs.digest }}
+        run: >
+          docker run --rm -e PAYLOAD_SECRET=ci-placeholder-ci-placeholder-0123 -e DATABASE_URI=file:/tmp/ci.db
+          -e MEDIA_DIR=/tmp/media --entrypoint sh "$IMAGE" -c "$TRY"
 
       - name: Trivy (image)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
