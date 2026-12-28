@@ -25,7 +25,7 @@ import { adminMeta } from './lib/adminMeta'
 import { devLoginEnabled } from './lib/devLogin'
 import { passwordLoginEnabled } from './lib/passwordLogin'
 import { payloadSecret } from './lib/payloadSecret'
-import { trustedOrigins } from './lib/requestSecurity'
+import { csrfOrigins, trustedOrigins } from './lib/requestSecurity'
 import { startSeriesDatesTimer } from './lib/seriesDatesTimer'
 import { autofilePlugin } from './plugins/autofile/plugin'
 import { backupsAdmin } from './plugins/backups'
@@ -175,8 +175,8 @@ export default buildConfig({
   // Fails fast instead of running with an empty secret; see src/lib/payloadSecret.ts.
   secret: payloadSecret(process.env),
   // S2.5: only the site itself may act with an editor's login cookie (Payload
-  // checks Origin / Sec-Fetch-Site against this list); API keys are unaffected.
-  csrf: trustedOrigins(process.env),
+  // checks Origin / Sec-Fetch-Site against this list, not in development); API keys are unaffected.
+  csrf: csrfOrigins(process.env),
   cors: trustedOrigins(process.env),
   // S2.5: nothing uses GraphQL (admin, site, publisher and MCP all use REST or the Local API).
   graphQL: { disable: true },

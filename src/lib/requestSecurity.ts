@@ -22,6 +22,16 @@ export function trustedOrigins(env: Env): string[] {
   return env.NODE_ENV === 'development' && own !== DEV_ORIGIN ? [own, DEV_ORIGIN] : [own]
 }
 
+/**
+ * Payload's `csrf` list. In development it is empty, which switches the check
+ * off: a phone opens the dev server by its LAN address, and over plain http it
+ * sends neither an Origin nor Sec-Fetch-Site, so every login was dropped at once.
+ * The images run with NODE_ENV=production and always check.
+ */
+export function csrfOrigins(env: Env): string[] {
+  return env.NODE_ENV === 'development' ? [] : trustedOrigins(env)
+}
+
 /** Login cookie: HTTPS-only whenever the site runs on https; Lax so the Kanidm redirect back still logs in. */
 export function authCookies(env: Env): { secure: boolean; sameSite: 'Lax' } {
   return { secure: siteOrigin(env).startsWith('https://'), sameSite: 'Lax' }

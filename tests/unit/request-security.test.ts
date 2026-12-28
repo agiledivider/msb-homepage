@@ -1,6 +1,6 @@
 /** S2.5: only the site itself may act with an editor's login cookie; the cookie is HTTPS-only on https sites. */
 import { describe, expect, it } from 'vitest'
-import { authCookies, trustedOrigins } from '@/lib/requestSecurity'
+import { authCookies, csrfOrigins, trustedOrigins } from '@/lib/requestSecurity'
 
 describe('trusted origins (csrf/cors)', () => {
   it.each([
@@ -24,6 +24,17 @@ describe('trusted origins (csrf/cors)', () => {
 
   it('never ends up empty (an empty list turns the check off)', () => {
     expect(trustedOrigins({}).length).toBeGreaterThan(0)
+  })
+})
+
+describe('csrf check', () => {
+  it('is off only in development, so a phone on the LAN can stay signed in', () => {
+    expect(csrfOrigins({ NODE_ENV: 'development' })).toEqual([])
+  })
+
+  it.each(['production', 'test', undefined])('is on with NODE_ENV %s', (NODE_ENV) => {
+    const env = { NODE_ENV, NEXT_PUBLIC_SERVER_URL: 'https://site.example' }
+    expect(csrfOrigins(env)).toEqual(['https://site.example'])
   })
 })
 

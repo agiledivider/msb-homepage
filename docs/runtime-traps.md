@@ -110,6 +110,7 @@ Collected 2026-11-12 from `LEARNINGS.md` and the session notes kept since July 2
 | check several viewport widths quickly | load the page in a same-origin `<iframe width=375 height=667>` | media queries and `svh` evaluate against the iframe box | — · 2026-07 |
 | build a class name from a runtime value | set a CSS var inline and reference it with a literal class (`lg:rotate-[var(--pl-rot)]`) | the JIT can't see concatenated class names | Tailwind 4 · 2026-07 |
 | size a nested element with `100vw` math | use `w-full` | `100vw - Npx` forgot ancestor padding; the Polaroid overflowed the mat | — · 2026-07 |
+| sign in to the dev server's CMS from a phone over the LAN | use the test account buttons; Kanidm always returns to `localhost`. The CSRF check is off in development (`csrfOrigins` in `src/lib/requestSecurity.ts`) | over plain http a browser sends no `Sec-Fetch-Site` to a LAN address, so with a `csrf` list Payload drops the login cookie on every GET and the login page comes back | Payload 3.97 · 2026-12-28 |
 | cap width with `max-w-*` | put it on a block child, not on a flex/grid item | the cap silently didn't apply on the flex item on short/landscape screens | — · 2026-07 |
 | absolutely position a caption in a frame's bottom padding | `inset-x-0 bottom-0 flex h-6 items-center leading-none` with `h-*` == the frame's `pb-*` | `bottom-3` + line box made text ride over the photo | — · 2026-07 |
 | load web fonts | `next/font/google` in `(frontend)/layout.tsx`, mapped in `@theme` | Turbopack strips remote CSS `@import` | Next 16 · 2026-07 |
