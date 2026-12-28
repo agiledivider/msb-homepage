@@ -38,10 +38,10 @@ faces and passes them to the presentational `HeroComponent`:
 | Face | Source | Query |
 |------|--------|-------|
 | 0 · Werkstatt | `HeroSettings` global | `findGlobal('heroSettings')` |
-| 1 · Blog | latest published post | `blog` sort `-publishedAt` limit 1 |
-| 2 · Event | next upcoming event | `events` where `date >= now` sort `date` limit 1 (fallback: most recent past) |
+| 1 · Blog | post pinned in `HeroSettings`, else the latest published one | `heroContent()` |
+| 2 · Event | event pinned in `HeroSettings`, else the next upcoming one (fallback: most recent past) | `heroContent()` |
 
-Mapping lives in `src/lib/mappers.ts`. The carousel **requires exactly 3 faces**, so
+`heroContent()` is in `src/lib/heroContent.ts`; mapping lives in `src/lib/mappers.ts`. The carousel **requires exactly 3 faces**, so
 if there's no post or no event, a static fallback face fills the slot. The Start
 "Was läuft" feed and the `/events` list are likewise fed from the Events collection.
 

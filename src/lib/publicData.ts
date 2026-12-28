@@ -11,6 +11,7 @@ import {
 } from 'payload'
 import { cache } from 'react'
 import { isCmsUser } from '@/access/admin'
+import { PUBLIC_WHERE } from '@/access/publicRead'
 import { getPayloadClient } from '@/lib/getPayload'
 import { isShareToken } from '@/lib/previewShare'
 import { type PreviewTarget, verifyPreviewToken } from '@/lib/previewToken'
@@ -52,11 +53,6 @@ export type PublicFindArgs<S extends PublicCollection> = {
 }
 
 type Docs<S extends PublicCollection> = PaginatedDocs<DataFromCollectionSlug<S>>
-
-/** Live = published and approved by a reviewer. */
-export const PUBLIC_WHERE: Where = {
-  and: [{ _status: { equals: 'published' } }, { reviewStatus: { equals: 'approved' } }],
-}
 
 /** With `select`, only those fields (and the id) are loaded. */
 export async function findPublic<S extends PublicCollection, F extends SelectType & TypedCollectionSelect[S]>({

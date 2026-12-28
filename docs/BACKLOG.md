@@ -671,13 +671,16 @@ The opening hours on the start page come from the Verein's Google Calendar, canc
 
 **Open (ask Falk first):** is the entry left out, or shown struck through with "Abgesagt"? What makes a calendar entry and an event match, if times or titles differ slightly?
 
-### ⏳ S5.47 — Editors pin a blog post or an event in the start-page carousel (S)
+### ✅ S5.47 — Editors pin a blog post or an event in the start-page carousel (S) — 2026-12-28
+**Status:** ✅ done 2026-12-28 (Falk).
 **Source:** Falk 2026-12-27 (voice note).
 The carousel always shows the newest blog post and the next upcoming event. Editors can only keep items out of it (S5.2), so an important post or event further ahead loses its place as soon as something newer or earlier comes along.
 
 **AC:** an editor pins a blog post, and the carousel shows it instead of the newest post; an editor pins an upcoming event, and the carousel shows it instead of the next one; after unpinning, the carousel picks as it does today; a pinned event that is over no longer holds its place; the lists on the start page, the blog and the events page stay unchanged; with nothing pinned, the start page looks exactly as today.
 
-**Open:** what happens when a second post or event is pinned (does it replace the first?); whether a pin can have an end date.
+**Decided (Falk 2026-12-28):** one pinned post and one pinned event at most, a new pin replaces the old one; "Angepinnt bis" is optional and for posts only; pins take effect at once, without review; they are set on the hero page and, after Falk looked for them there, in every post and event too; a pinned event's label is "TERMIN-TIPP".
+
+**Implementation notes:** the pins are fields of the hero settings (`src/fields/heroPins.ts`, migration `20261228_001946_hero_pins`); `src/lib/heroContent.ts` picks for the start page and now for the hero preview too. The button in posts and events (`HeroPinButton`, `src/lib/heroPinControl.ts`) uses the settings' normal REST API and writes nothing when the pins have changed since the page was loaded. A pin beats "Nicht … zeigen"; one that can't take effect is ignored, and the CMS says why. Visitors can't read the pin fields. Not checked on an iPhone. Known: a pinned event over several days loses its place after the first day; saving a hero page that was opened before a pin changed probably writes the old pin back; on a static site a pin shows only after the next publish.
 
 ### ⏳ S5.21 — Members hand their AI a photo of any size (S)
 An AI working in the CMS can only add images from a public web address or as text-encoded file content inside the conversation. A phone photo is too large for the second way, and members don't have a public address for their own photos. Today only a developer with the code on their machine can upload such a photo. A member should be able to give their AI a photo of any normal size, and the AI then uses it for a post, event or workshop page.

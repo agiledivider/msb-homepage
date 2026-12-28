@@ -1,5 +1,6 @@
 import { BerlinDateTimeCell as BerlinDateTimeCell_4ed621d189db1896c56b4fafa84f5def } from '../../../components/admin/BerlinDateTimeCell'
 import { BerlinDateTimeField as BerlinDateTimeField_cc7c33ec41337743c819b472c9f45d74 } from '../../../components/admin/BerlinDateTimeField'
+import { HeroPinButton as HeroPinButton_146ca148c8947d0505715038d7aa5e4e } from '../../../components/admin/HeroPinButton'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -37,6 +38,8 @@ import { WorkshopIntroHint as WorkshopIntroHint_189d02aa6493d815579b6abd42983074
 import { WorkshopPageTextHint as WorkshopPageTextHint_189d02aa6493d815579b6abd42983074 } from '../../../components/admin/WorkshopTextHints'
 import { MediaUsage as MediaUsage_37496de85f8616f72cf2999ceb1e940e } from '../../../components/admin/MediaUsage'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
+import { PostPinNote as PostPinNote_166c3f7a83c3212351e973ec1e913fbe } from '../../../components/admin/HeroPinNotes'
+import { EventPinNote as EventPinNote_166c3f7a83c3212351e973ec1e913fbe } from '../../../components/admin/HeroPinNotes'
 import { Nav as Nav_965175d01b56876a09418037afb35340 } from '../../../components/admin/Nav'
 import { AdminIcon as AdminIcon_80ebcb12978a9db9a1c04af0af89c7ec } from '../../../components/admin/Graphics'
 import { AdminLogo as AdminLogo_80ebcb12978a9db9a1c04af0af89c7ec } from '../../../components/admin/Graphics'
@@ -62,6 +65,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 export const importMap = {
   "/components/admin/BerlinDateTimeCell#BerlinDateTimeCell": BerlinDateTimeCell_4ed621d189db1896c56b4fafa84f5def,
   "/components/admin/BerlinDateTimeField#BerlinDateTimeField": BerlinDateTimeField_cc7c33ec41337743c819b472c9f45d74,
+  "/components/admin/HeroPinButton#HeroPinButton": HeroPinButton_146ca148c8947d0505715038d7aa5e4e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -99,6 +103,8 @@ export const importMap = {
   "/components/admin/WorkshopTextHints#WorkshopPageTextHint": WorkshopPageTextHint_189d02aa6493d815579b6abd42983074,
   "/components/admin/MediaUsage#MediaUsage": MediaUsage_37496de85f8616f72cf2999ceb1e940e,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
+  "/components/admin/HeroPinNotes#PostPinNote": PostPinNote_166c3f7a83c3212351e973ec1e913fbe,
+  "/components/admin/HeroPinNotes#EventPinNote": EventPinNote_166c3f7a83c3212351e973ec1e913fbe,
   "/components/admin/Nav#Nav": Nav_965175d01b56876a09418037afb35340,
   "/components/admin/Graphics#AdminIcon": AdminIcon_80ebcb12978a9db9a1c04af0af89c7ec,
   "/components/admin/Graphics#AdminLogo": AdminLogo_80ebcb12978a9db9a1c04af0af89c7ec,

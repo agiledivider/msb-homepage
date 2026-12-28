@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { checkPermission } from 'payload-rbac-plugin'
 import { publicRead } from '../access/publicRead'
 import { PolaroidCard } from '../blocks/PolaroidCard/config'
+import { heroPinButton } from '../fields/heroPins'
 import { hideFromHeroField } from '../fields/hideFromHero'
 import { publishedAtField } from '../fields/publishedAt'
 import { slugField } from '../fields/slug'
@@ -142,6 +143,7 @@ export const Events: CollectionConfig = {
     },
     { name: 'image', type: 'upload', relationTo: 'media', label: 'Bild' },
     hideFromHeroField(),
+    heroPinButton,
     {
       name: 'series',
       type: 'relationship',

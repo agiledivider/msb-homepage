@@ -766,6 +766,31 @@ html[data-theme] {
   color: var(--theme-text);
 }
 
+// ── Pin control in the sidebar of a post or an event (S5.47) ───────────────
+.msb-hero-pin {
+  margin-bottom: 20px;
+  h3 {
+    margin: 0 0 6px;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  p {
+    margin: 0 0 10px;
+    overflow-wrap: anywhere;
+  }
+}
+.msb-hero-pin__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  .btn {
+    min-height: 44px; // a finger's width on a phone
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+}
+
 // ── Error messages of a bulk action (S9.9) ─────────────────────────────────
 // Payload puts one error per line into the description, but shows it as one line.
 .payload-toast-item [data-description] {

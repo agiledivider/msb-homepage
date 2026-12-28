@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload'
 import { linkField } from '../blocks/fields'
+import { heroPinFields } from '../fields/heroPins'
 import { generatePreviewPath } from '../lib/preview'
 
 /** HeroSettings — the editable content for hero face 0 (Werkstatt).
@@ -13,7 +14,7 @@ export const HeroSettings: GlobalConfig = {
   admin: {
     group: 'Inhalte',
     description:
-      'Die erste Seite des Karussells oben auf der Startseite. Blog- und Event-Seiten füllen sich automatisch.',
+      'Die erste Seite des Karussells oben auf der Startseite. Blog- und Event-Seite füllen sich automatisch; im Tab „Anpinnen“ kannst du sie selbst belegen.',
     livePreview: { url: () => generatePreviewPath({ path: '/' }) },
     preview: () => generatePreviewPath({ path: '/' }),
     components: { elements: { beforeDocumentControls: ['/components/HeroPreviewButton#HeroPreviewButton'] } },
@@ -164,6 +165,12 @@ export const HeroSettings: GlobalConfig = {
               ],
             },
           ],
+        },
+        {
+          label: 'Anpinnen',
+          description:
+            'Halte einen Beitrag oder ein Event im Karussell, auch wenn etwas Neueres oder Früheres dazukommt. Wirkt gleich nach dem Speichern, ohne Freigabe. Geht auch direkt im Beitrag oder Event. Listen und Fotoleine bleiben, wie sie sind.',
+          fields: heroPinFields,
         },
       ],
     },

@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { checkPermission } from 'payload-rbac-plugin'
 import { publicRead } from '../access/publicRead'
 import { PolaroidCard } from '../blocks/PolaroidCard/config'
+import { heroPinButton } from '../fields/heroPins'
 import { hideFromHeroField } from '../fields/hideFromHero'
 import { publishedAtField } from '../fields/publishedAt'
 import { slugField } from '../fields/slug'
@@ -88,6 +89,7 @@ export const Blog: CollectionConfig = {
       description:
         'Erscheint weiter in der Blogliste und auf der eigenen Seite, aber weder im großen Karussell noch an der Fotoleine.',
     }),
+    heroPinButton,
     { name: 'cover', type: 'upload', relationTo: 'media', label: 'Titelbild' },
     {
       name: 'workshops',

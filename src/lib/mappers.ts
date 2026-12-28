@@ -64,7 +64,7 @@ export function heroToFace(h: HeroSetting): Face {
   }
 }
 
-/** Face 1 — latest blog post. */
+/** Face 1 — the pinned or newest blog post. */
 export function blogToFace(post: Blog): Face {
   const meta = [post.author, post.publishedAt ? longDate(new Date(post.publishedAt)) : null, post.readingTime]
     .filter(Boolean)
@@ -90,8 +90,8 @@ export function blogToFace(post: Blog): Face {
   }
 }
 
-/** Face 2 — next upcoming event. */
-export function eventToFace(ev: Event): Face {
+/** Face 2 — the pinned or next upcoming event. A pinned one needn't be the next, so its label says "tip" (S5.47). */
+export function eventToFace(ev: Event, isPinned = false): Face {
   const d = new Date(ev.date)
   // Members-only (S5.15): no public invitation, point to membership instead.
   const members = ev.membersOnly === true
@@ -115,7 +115,7 @@ export function eventToFace(ev: Event): Face {
     membersOnly: members,
     accent: 'green',
     variant: 'event',
-    eyebrow: members ? '◆ NÄCHSTER TERMIN' : '◆ NÄCHSTER TERMIN · EVENT',
+    eyebrow: `◆ ${isPinned ? 'TERMIN-TIPP' : 'NÄCHSTER TERMIN'}${members ? '' : ' · EVENT'}`,
     pillLabel: 'EVENT',
     // No corner label on the event face (Falk 2026-11-22: the time in the corner can go).
     eventDay: day2(d),
@@ -159,6 +159,16 @@ export const fallbackEventFace: Face = {
   imagePlaceholder: 'Foto von der Offenen Tür',
   caption: 'Offene Tür',
 }
+
+/** The hero's faces. ALWAYS exactly 3: the carousel requires it. */
+export const heroFaces = (
+  hero: HeroSetting,
+  { post, event, eventIsPinned }: { post?: Blog; event?: Event; eventIsPinned?: boolean },
+): Face[] => [
+  heroToFace(hero),
+  post ? blogToFace(post) : fallbackBlogFace,
+  event ? eventToFace(event, eventIsPinned) : fallbackEventFace,
+]
 
 // ---- event feed / list -----------------------------------------------------
 

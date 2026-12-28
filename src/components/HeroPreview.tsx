@@ -1,9 +1,9 @@
-import { type Face, HeroComponent } from '@/blocks/Hero/Component'
-import { TAKES_PLACE } from '@/lib/cancellation'
+import { HeroComponent } from '@/blocks/Hero/Component'
+import { startOfTodayBerlin } from '@/lib/eventTime'
 import { getPayloadClient } from '@/lib/getPayload'
-import { blogToFace, eventToFace, fallbackBlogFace, fallbackEventFace, heroToFace } from '@/lib/mappers'
+import { heroContent } from '@/lib/heroContent'
+import { heroFaces } from '@/lib/mappers'
 import { PHONES } from '@/lib/phoneSizes'
-import { findPublic } from '@/lib/publicData'
 import type { Blog, Event } from '@/payload-types'
 
 type Props = {
@@ -22,21 +22,7 @@ type Props = {
 
 const FRAME = 8 // px border around each phone
 
-async function latestPostFace(): Promise<Face> {
-  const { docs } = await findPublic({ collection: 'blog', sort: '-publishedAt', limit: 1, depth: 2 })
-  return docs[0] ? blogToFace(docs[0]) : fallbackBlogFace
-}
-
-async function nextEventFace(): Promise<Face> {
-  const { docs } = await findPublic({
-    collection: 'events',
-    where: { and: [TAKES_PLACE, { date: { greater_than_equal: new Date().toISOString() } }] },
-    sort: 'date',
-    limit: 1,
-    depth: 2,
-  })
-  return docs[0] ? eventToFace(docs[0]) : fallbackEventFace
-}
+const FACE_OF = { hero: 0, blog: 1, events: 2 } as const
 
 /**
  * How a blog post / event looks in the homepage hero carousel: the real 3-face
@@ -45,28 +31,20 @@ async function nextEventFace(): Promise<Face> {
  */
 export async function HeroPreview({ edited, draftGlobal, bare, mobileSrc }: Props) {
   const payload = await getPayloadClient()
-  const hero = await payload.findGlobal({ slug: 'heroSettings', depth: 2, draft: draftGlobal })
+  const [hero, live] = await Promise.all([
+    payload.findGlobal({ slug: 'heroSettings', depth: 2, draft: draftGlobal }),
+    heroContent(startOfTodayBerlin().toISOString()),
+  ])
 
   // A cancelled event leaves the carousel (S5.34): the preview shows who takes its place.
   const cancelled = edited.collection === 'events' && edited.doc?.cancelled === true
-  let blogFace: Face
-  let eventFace: Face
-  let initialFace: number
-
-  if (edited.collection === 'blog') {
-    blogFace = edited.doc ? blogToFace(edited.doc) : fallbackBlogFace
-    eventFace = await nextEventFace()
-    initialFace = 1
-  } else if (edited.collection === 'hero') {
-    ;[blogFace, eventFace] = await Promise.all([latestPostFace(), nextEventFace()])
-    initialFace = 0
-  } else {
-    eventFace = cancelled ? await nextEventFace() : edited.doc ? eventToFace(edited.doc) : fallbackEventFace
-    blogFace = await latestPostFace()
-    initialFace = 2
-  }
-
-  const faces: Face[] = [heroToFace(hero), blogFace, eventFace]
+  const event = edited.collection === 'events' && !cancelled ? edited.doc : live.event
+  const faces = heroFaces(hero, {
+    post: edited.collection === 'blog' ? edited.doc : live.post,
+    event,
+    eventIsPinned: live.eventIsPinned && event?.id === live.event?.id,
+  })
+  const initialFace = FACE_OF[edited.collection]
 
   // Each iframe's own viewport makes the CSS md: breakpoints + isMobile resolve to the real mobile layout.
   // Same padding as the homepage (px-4, nothing on top), so the frames show the real margins.

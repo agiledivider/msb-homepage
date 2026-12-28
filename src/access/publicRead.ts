@@ -1,4 +1,4 @@
-import type { Access } from 'payload'
+import type { Access, Where } from 'payload'
 
 /**
  * Public read for draft-enabled collections.
@@ -11,3 +11,8 @@ import type { Access } from 'payload'
  * would return them to the public.
  */
 export const publicRead: Access = ({ req: { user } }) => (user ? true : { _status: { equals: 'published' } })
+
+/** Live = published and approved by a reviewer. */
+export const PUBLIC_WHERE: Where = {
+  and: [{ _status: { equals: 'published' } }, { reviewStatus: { equals: 'approved' } }],
+}

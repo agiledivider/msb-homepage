@@ -30,6 +30,11 @@ describe('hero face (start page)', () => {
     expect(JSON.stringify(face)).not.toMatch(/kostenlos|Platz sichern/)
   })
 
+  it('says "tip" instead of "next" when it is pinned (S5.47)', () => {
+    expect(eventToFace(anEvent({ membersOnly: true })).eyebrow).toBe('◆ NÄCHSTER TERMIN')
+    expect(eventToFace(anEvent({ membersOnly: true }), true).eyebrow).toBe('◆ TERMIN-TIPP')
+  })
+
   it('keeps the public invitation for everyone else', () => {
     const face = eventToFace(anEvent({ membersOnly: false }))
     expect(face.note).toBe('kostenlos ✦')

@@ -41,6 +41,7 @@ import * as migration_20261225_220239_retire_verein_intro from './20261225_22023
 import * as migration_20261225_221912_jump_bar from './20261225_221912_jump_bar';
 import * as migration_20261225_233135_event_cancelled from './20261225_233135_event_cancelled';
 import * as migration_20261226_012221_scheduled_publications from './20261226_012221_scheduled_publications';
+import * as migration_20261228_001946_hero_pins from './20261228_001946_hero_pins';
 
 export const migrations = [
   {
@@ -256,6 +257,11 @@ export const migrations = [
   {
     up: migration_20261226_012221_scheduled_publications.up,
     down: migration_20261226_012221_scheduled_publications.down,
-    name: '20261226_012221_scheduled_publications'
+    name: '20261226_012221_scheduled_publications',
+  },
+  {
+    up: migration_20261228_001946_hero_pins.up,
+    down: migration_20261228_001946_hero_pins.down,
+    name: '20261228_001946_hero_pins'
   },
 ];

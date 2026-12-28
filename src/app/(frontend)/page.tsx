@@ -1,6 +1,6 @@
 import { CtaBandComponent } from '@/blocks/CtaBand/Component'
 import { EventFeedSidebar } from '@/blocks/EventFeed/Sidebar'
-import { type Face, HeroComponent } from '@/blocks/Hero/Component'
+import { HeroComponent } from '@/blocks/Hero/Component'
 import { WorkshopsComponent } from '@/blocks/Workshops/Component'
 import { PhotoLine } from '@/components/blog/PhotoLine'
 import { EditButton } from '@/components/EditButton'
@@ -11,7 +11,7 @@ import { getPayloadClient } from '@/lib/getPayload'
 import { heroContent } from '@/lib/heroContent'
 import { latestPosts } from '@/lib/latestPosts'
 import { isLightSeason } from '@/lib/lightSeason'
-import { blogToFace, eventToFace, fallbackBlogFace, fallbackEventFace, heroToFace } from '@/lib/mappers'
+import { heroFaces } from '@/lib/mappers'
 import { loadOpeningHours, pickHourRows } from '@/lib/openingHours'
 import { isDraftRequest } from '@/lib/publicData'
 import { startPageEvents } from '@/lib/startPageEvents'
@@ -49,17 +49,10 @@ export default async function StartPage() {
     latestPosts(),
   ])
 
-  // ALWAYS exactly 3 faces (the carousel requires it)
-  const faces: Face[] = [
-    heroToFace(hero),
-    heroItems.post ? blogToFace(heroItems.post) : fallbackBlogFace,
-    heroItems.event ? eventToFace(heroItems.event) : fallbackEventFace,
-  ]
-
   return (
     <>
       <main className="mx-auto max-w-shell px-4 pb-[72px] md:px-8">
-        <HeroComponent faces={faces} />
+        <HeroComponent faces={heroFaces(hero, heroItems)} />
 
         <section className="grid grid-cols-1 items-start gap-10 pt-14 first:pt-0 lg:grid-cols-[1fr_340px]">
           <div>
