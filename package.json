@@ -58,7 +58,7 @@
     "@payloadcms/richtext-lexical": "3.97.0",
     "@payloadcms/translations": "3.97.0",
     "@payloadcms/ui": "3.97.0",
-    "graphql": "16.14.2",
+    "graphql": "16.16.0",
     "ical.js": "2.2.1",
     "jose": "6.3.1",
     "next": "16.5.3",
@@ -80,7 +80,7 @@
     "bufferutil": "4.3.0",
     "postcss": "8.5.35",
     "tailwindcss": "4.3.5",
-    "tsx": "4.23.16",
+    "tsx": "4.23.18",
     "typescript": "7.1.2",
     "utf-8-validate": "6.2.0",
     "vitest": "5.1.2"

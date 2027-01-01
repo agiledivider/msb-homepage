@@ -37,8 +37,8 @@ overrides:
   # line, the one part that uses esbuild. The old versions are Go programs built
   # with an outdated Go: 65 known vulnerabilities in each image. Same version as
   # tsx uses, so the images carry a single copy.
-  'drizzle-kit>esbuild': 0.28.1
-  '@esbuild-kit/core-utils>esbuild': 0.28.1
+  'drizzle-kit>esbuild': 0.28.2
+  '@esbuild-kit/core-utils>esbuild': 0.28.2
 # Advisories that don't apply here, each with the reason. The daily check
 # (.github/workflows/audit.yml) opens a ticket for anything else. List them in
 # .trivyignore.yaml as well, with an end date: that covers the image scan.
